@@ -1,0 +1,60 @@
+# gitleaks rules for this public repository: the default rules plus what CLAUDE.md forbids and
+# the default rules do not see. Taken from project50 and project51; their exceptions are left out.
+# Every value in an allowlist below is an exact documented one; widen none of them to a pattern class.
+# The default rules skip a file with this name: nothing scans it, so never write a real value here.
+title = "project52"
+
+[extend]
+useDefault = true
+
+# Ignored tool folders. "gitleaks dir" does not read .gitignore, and none of these can be committed.
+[[allowlists]]
+description = "ignored tool folders"
+paths = [
+  '''(^|/)\.venv/''',
+  '''(^|/)\.terraform/''',
+  '''(^|/)\.pytest_cache/''',
+  '''(^|/)\.ruff_cache/''',
+  '''(^|/)__pycache__/''',
+  '''(^|/)\.tools/''',
+  '''(^|/)\.scratch/''',
+]
+
+[[rules]]
+id = "aws-arn-with-account"
+description = "AWS ARN that contains an account ID"
+regex = '''arn:aws[a-z-]*:[a-z0-9-]+:[a-z0-9-]*:[0-9]{12}:'''
+keywords = ["arn:aws"]
+
+[[rules]]
+id = "aws-account-id"
+description = "12-digit number (AWS account ID)"
+regex = '''(?:^|[^0-9A-Za-z_.-])([0-9]{12})(?:$|[^0-9A-Za-z_])'''
+secretGroup = 1
+[rules.allowlist]
+# The AWS documentation example ID, named in review/ and in the open question N1. Tests use <ACCT>.
+regexes = ['''^111122223333$''']
+
+# The rule above skips a number after "-", "_" or ".", because the last group of a UUID can be 12
+# digits. A bucket or role name puts the account ID in the same place, but after a word: a group with a
+# letter that no hexadecimal number has.
+[[rules]]
+id = "aws-account-id-in-name"
+description = "AWS account ID inside a name, for example <bucket>-<account ID>-<region>"
+regex = '''[0-9A-Za-z]*[g-zG-Z][0-9A-Za-z]*[_.-]([0-9]{12})(?:$|[^0-9A-Za-z])'''
+secretGroup = 1
+
+[[rules]]
+id = "personal-email"
+description = "E-mail address other than a GitHub noreply or example address"
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'''
+keywords = ["@"]
+[rules.allowlist]
+regexes = [
+  '''@users\.noreply\.github\.com$''',
+  '''@example\.(com|org|net)$''',
+  '''^noreply@(anthropic|github)\.com$''',
+  '''^git@github\.com$''',
+  # Made-up user name in clone URLs that the security agent names
+  '''^user@github\.com$''',
+]

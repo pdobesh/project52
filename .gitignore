@@ -1,0 +1,90 @@
+# Terraform working directories and state
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+tfplan.*
+plan.out
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform plans in JSON form (terraform show -json) hold the account ID
+plan.json
+tfplan.json
+*.plan.json
+*.tfplan.json
+
+# Terraform CLI configuration can hold registry tokens
+.terraformrc
+terraform.rc
+
+# Terraform inputs stay on the owner's machine (account ID, principal ARNs, state bucket name)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+*.auto.tfvars
+*.auto.tfvars.json
+backend.hcl
+
+# Holdout of triage-v1: Git holds only the hash of the labels (holdout_labels_sha256).
+# tasks.holdout.ndjson is public and is committed.
+labels.holdout.ndjson
+*holdout*seed*
+*seed*holdout*
+
+# Rows of stream-v1, about 2.2 million: rebuilt from the seed, never committed
+brief-19/fixtures/labsim/v1/stream-v1/data/
+
+# Models are ONNX or JSON; a pickle is never committed
+*.pkl
+*.pickle
+*.joblib
+
+# Build output: function packages are rebuilt from source by terraform.yml
+build/
+dist/
+*.zip
+
+# Demo video
+*.mp4
+*.mov
+*.webm
+*.mkv
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local scratch output, downloaded wheels and third-party data (never committed, see DATA-LICENCES.md)
+.scratch/
+
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials*
+
+# Local tooling
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+.tools/
