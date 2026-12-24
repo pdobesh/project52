@@ -73,8 +73,8 @@ Každý příkaz pro vlastníka má tvar z `review/nastaveni-z-project50-2026-12
 
 | Kdy | Co | Krok |
 |---|---|---|
-| před ručním testem 2 a před nasazením 1 | uvolnit místo pro jednu další VPC (limit účtu je plný) | 0, 4 |
-| co nejdřív, nečeká na Session A | ruční test 2 podle [přílohy](#příloha-ruční-test-2-lambda-ve-vpc-bez-rout) | 0 |
+| před pokračováním testu 2 a před nasazením 1 | uvolnit místo pro jednu další VPC (otázka 19) | 0, 4 |
+| pozastaveno; až vlastník řekne, že se má pokračovat | ruční test 2 podle [přílohy](#příloha-ruční-test-2-lambda-ve-vpc-bez-rout) | 0 |
 | před nasazením 1 | schválit zápis pole `executor_contract_sha256` do `ds-interfaces-v1.md`, který připraví Brief 16 | 1 |
 | před bootstrapem | vlna 1 sondy (jen čtení) | 0 |
 | okno vlastníka 1 Briefu 16 | sloučit části oprávnění, lokálně aplikovat bootstrap, potom `16-base` přes `terraform.yml` | 0 |
@@ -170,7 +170,9 @@ Rozhodnutí vlastníka 2026-12-24 pro výsledek no-go (a) ručního testu 2. Bac
 - **Co se mění:** stack bez VPC a bez `rl-ds-sandbox`; místo role `rl-ds-fn-sandbox` dostane `rl-ds-analyst` právo na relace tohoto jednoho interpretu; stejné kontraktové testy a všech 13 nácviků. Změna oprávnění a stacku jde vlastníkovi ke schválení jako každá jiná.
 - **Akceptace:** kontroly 1 a 2 platí pro `agentcore`. Kontrola 3 (role a stack sandboxu) nemá předmět a vykáže se jako nesplněná s tímto důvodem.
 - **Co README přizná:** režim SANDBOX podle stacku dosáhne na S3, izolace je tedy slabší než u VPC bez tras; a které kanály nácviky zkoušely.
-- **Výjimka z pravidel:** `CLAUDE.md` řadí Code Interpreter jen mezi SHOULD a OPTIONAL. Výjimku zapíše ADR 0001 s odkazem na toto rozhodnutí.
+- **Dvě výjimky z pravidel `CLAUDE.md`,** obě výslovně zapíše ADR 0001:
+  - zařazení: Code Interpreter patří jen mezi SHOULD a OPTIONAL; výjimka je v tomto rozhodnutí vlastníka;
+  - síť: kód od modelu má běžet bez sítě, ale režim SANDBOX dosáhne na S3; tuto výjimku má vlastník ještě potvrdit (otázka 18). Bez potvrzení se náhrada nestaví.
 - **Když neprojde ani test 12:** agent se neměří, zůstane měření vrstvy na skriptech a o rozsahu rozhodne vlastník.
 
 #### Krok 5. Generátor
@@ -310,7 +312,7 @@ Kontrola: 13 řádků na backend s ID důkazů; nezablokovaný řádek má uvede
 - **Strop 3 600:** 1 800 běh, 300 kouřová volání a přerušení, 1 500 opakování po vadě nástroje. Celé opakování jen tehdy, když první běh spotřeboval nejvýš 1 500 volání; jinak se opakují jen běhy zasažené vadou. Opakování je řádek v tabulce odchylek měření.
 - Řádky podle `eval-result-v1` pod `runs/brief-20/<run_id>/`, bez textu promptů a odpovědí; `violation` značí chybnou odpověď doručenou bez varování.
 
-→ Vlastník: spustí `evals-live.yml`, když neběží jiná fronta ani `sandbox-drills.yml`.
+→ Vlastník: spustí `evals-live.yml`, když neběží jiná fronta (ani `project51`) ani `sandbox-drills.yml`, plán je otagovaný a suita prošla nasucho; při shodě má přednost brief 16, 17 a 18.
 Kontrola: `rl-ds-budget` ukazuje nejvýš 3 600 volání; offline test, že resume dokončený pokus neopakuje a nedokončený zopakuje celý.
 
 ### Vyhodnocovací fáze (až po dokončeném živém běhu)
@@ -397,12 +399,13 @@ Kontrola bez důkazu se počítá jako nesplněná, s uvedeným důvodem.
 ## Otevřené otázky
 
 ### Rozhodne vlastník
-Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnutí v `review/rozhodnuti-vlastnika-2026-12-24.md`. Otázky 1, 3 až 7, 10 až 12 a 16 jsou uzavřené, ostatní čísla zůstala.
+Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnutí v `review/rozhodnuti-vlastnika-2026-12-24.md`. Otázky 1, 3 až 8, 10 až 12 a 16 jsou uzavřené, ostatní čísla zůstala.
 
 | # | Otázka | Návrh | Blokuje |
 |---|---|---|---|
 | 2 | **Ruční test 2: funkce běží, ale některý ze čtyř pokusů projde ven (část 19).** Reference tento případ neřeší. | Zastavit před krokem 4 a rozhodnout podle toho, který kanál prošel. | krok 4, jen když to nastane |
-| 8 | **Pořadí živých běhů mezi briefy (21).** | Doporučení v `review/`: jeden běh v daný čas, začíná brief s otagovaným plánem a suitou prošlou nasucho, při shodě 16, 17, 18, 20. | krok 16 |
+| 19 | **Místo pro další VPC.** V `eu-north-1` je pět VPC: výchozí a po jedné z projektů 41 až 44. Další účet nedovolil (`VpcLimitExceeded`). Hodnotu limitu se nepodařilo přečíst. | Zvýšit limit „VPCs per Region“, protože to nesahá na ostatní projekty; není ověřené, jestli to AWS na Free plánu schválí. Druhá možnost je zrušit nepotřebnou VPC přes Terraform jejího projektu. | ruční test 2, krok 4 |
+| 18 | **Výjimka ze sítě pro náhradu `agentcore`.** `CLAUDE.md` chce, aby kód od modelu běžel bez sítě, režim SANDBOX ale dosáhne na S3. Rozhodnutí 19 s tím počítá, jako výjimku z pravidla to ale nejmenuje. | Potvrdit výslovně, až bude náhrada potřeba, a zapsat do ADR 0001; jinak se agent neměří. | náhradu v kroku 4, jen když nastane no-go (a) |
 
 ### Čeká na Brief 16 nebo sondu
 | # | Co | Kdo |
@@ -432,6 +435,7 @@ Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnu
 | Mutanti u 28 otázek bez pojmenované pasti (rozhodnutí 31) | vlastník 2026-12-24 podle návrhu, viz krok 12 |
 | Prosev u 28 otázek bez pasti | vlastník 2026-12-24 podle návrhu, viz krok 8 |
 | Offline nácviky už v Session A (rozhodnutí 33) | vlastník 2026-12-24: ano, když zbude čas |
+| Pořadí živých běhů mezi briefy (rozhodnutí 21) | vlastník 2026-12-24 v session Briefu 16: jeden běh v daný čas; začít smí brief s otagovaným plánem a suitou, která prošla nasucho; při shodě 16, 17, 18, 20; nikdy vedle fronty `project51` |
 | Hodnoty `outcome` a mapování mutantů | interfaces §5 a tabulka v plánu Briefu 16 |
 | Deny a síťová rozhraní | dokumentace AWS, viz tabulka odchylek; ověří ruční test 2 |
 
@@ -458,11 +462,16 @@ Test spouští vlastník svým profilem, co nejdřív a mimo repozitář. Sessio
 | **no-go (b)** | funkce běží, ale `blocked` je menší než 4 | zapsat, který kanál prošel; otázka 2 |
 | **opakovat** | `VpcLimitExceeded`, selže pozitivní kontrola z počítače, chybí řádek v logu, nebo role ještě nebyla připravená | opravit a spustit znovu, není to výsledek |
 
-**Předpoklad: místo pro další VPC.** Potřebuje ho test i stack `20-sandbox` v kroku 4. Buď zvýšit limit „VPCs per Region“, nebo zrušit VPC, kterou už žádný projekt nepotřebuje; obojí je krok vlastníka.
+**Stav k 2026-12-24: pozastaveno.** Vlastník rozhodl, že se teď pracuje jen na plánech.
+- **Proběhlo:** přihlášení, místní soubory testu a pokus o vytvoření sítě.
+- **Neproběhlo:** role, funkce ani čtyři pokusy zevnitř. O izolaci sandboxu zatím nic nevíme.
+- **Proč stojí:** účet nedovolí další VPC. Místo pro ni potřebuje test i stack `20-sandbox` v kroku 4 (otázka 19).
+- **Úklid:** hotový. Vlastník smazal prázdnou security group `rl-ds-probe-sandbox`; čtecí identita potvrdila, že žádná s tímto jménem nezbyla.
+- **Další krok, až vlastník řekne, že se pokračuje:** rozhodnout otázku 19, spustit znovu celou přípravu (přepíše i starší `policy.json` se širším právem na logy) a potom vytvoření, ověření a smazání.
 
 | Pokus | Výsledek |
 |---|---|
-| 1, 2026-12-24 | neúplný, není to go ani no-go: `create-vpc` skončil `VpcLimitExceeded`. V regionu je 5 VPC (výchozí a čtyři ze starších projektů) a v žádné není síťové rozhraní. Blok neměl pojistku, takže security group testu vznikla ve výchozí VPC (bez pravidel); smaže ji vlastník. Role ani funkce nevznikly. |
+| 1, 2026-12-24 | neúplný, není to go ani no-go: `create-vpc` skončil `VpcLimitExceeded`. V regionu je 5 VPC (výchozí a čtyři ze starších projektů) a v žádné není síťové rozhraní. Blok neměl pojistku, takže security group testu vznikla ve výchozí VPC (bez pravidel); vlastník ji týž den smazal. Role ani funkce nevznikly. |
 
 Když funkce nedojde do stavu `Active` kvůli oprávněním, zkusit ještě znění ze zadání: do `NotAction` v Deny přidat šest akcí `ec2:` z prvního statementu. Teprve potom je to no-go (a).
 
