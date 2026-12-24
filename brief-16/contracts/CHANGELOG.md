@@ -2,6 +2,10 @@
 
 One entry per version of `ds-interfaces-v1.md`. The file name stays; the title carries the version.
 
+## 1.2 (2026-12-24, approved by the owner)
+
+- New runtime role `rl-ds-fn-probe` for the test functions of the probe.
+
 ## 1.1 (2026-12-24, approved by the owner)
 
 New names and fields only; no existing field changed.

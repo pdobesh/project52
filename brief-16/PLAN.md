@@ -2,8 +2,9 @@
 
 Stav: hotovo
 
-Toto znění, porovnané s originály v repozitáři, schválil vlastník 2026-12-24. Schválení se týká plánu;
-otázky 5 a 8 až 12 v oddílu [Rozhodne vlastník](#rozhodne-vlastník) zůstávají k rozhodnutí.
+Znění porovnané s originály v repozitáři schválil vlastník 2026-12-24 a týž den rozhodl i otázky 1 až
+4 a 6 až 14; jsou zapracované. V oddílu [Rozhodne vlastník](#rozhodne-vlastník) zbývá otázka 5, která
+čeká na konec omezení na plány.
 
 Zadání je [BRIEF.md](BRIEF.md) a nemění se. Tento dokument je plán, nic z něj není postavené. Kroky 0
 až 19 mají stejná čísla jako v zadání; co přibylo navíc, má jméno místo čísla. Dřívější ID (A1 až
@@ -114,6 +115,10 @@ briefu a zapisuje výsledky. Testy, vlny a kdo je spouští, jsou v oddílu
   připojené k `rl-ds-ci-apply` a `rl-ds-operator` a k žádné jiné roli. Rozhodl vlastník 2026-12-24:
   bez něj by operátor nevytvořil zkušební funkce sondy. Vytvořit smí jen ty, které přesným jménem
   povolí část některého briefu;
+- pro zkušební funkce testů 1 a 5 založí roli `rl-ds-fn-probe`, která smí jen zapisovat do jejich dvou
+  log groups. Roli schválil vlastník 2026-12-24 v session Briefu 17; šablonu a záznam v `roles.yaml`
+  odevzdá Brief 17. S rolí ostré funkce by zkušební funkce mohla přesunout alias `live`. Ve výčtu
+  v interfaces §3 je od verze 1.2;
 - načítá části `<role>.brief-NN.json.tftpl` od ostatních. Každá je samostatná managed policy,
   nejvýš 6 144 znaků. Kontrola odmítne Deny, `iam:PassRole` a název `rl-ds-*`;
 - trust: jen `StringEquals`, `aud = sts.amazonaws.com`, subjekt s číselnými ID, `job_workflow_ref`
@@ -172,15 +177,16 @@ stejné konfigurace se při `rho_T=0.5` liší na 0,32 úloh. Navíc logisticko-
 `eval-result-v1` se zdrojem `sim` ve složce `data/`.
 
 Scénář nafitovaný na Brief 10 v `evalruns-v1` nebude, protože data nejsou (rozhodnutí 8). Přidat ho
-později by změnilo hash zmrazené sady; přijde proto jako nová sada (otázka 9).
+později by změnilo hash zmrazené sady; přijde proto jako nová sada se svým ID (rozhodl vlastník
+2026-12-24).
 
 ### Krok 4: rodina `triage`
 Řádky úloh a labelů podle interfaces §4. `dgp.yaml` zveřejňuje každé nastavení šumu; sada pravidel
 selže na uvedeném podílu úloh. `triage-v1`: `train` 3 000 (750 skupin po 4 variantách),
 `calibration`, `test` a `holdout` po 1 000 (jedna úloha na skupinu). `triage-llm-v1`: `development`
-60, `calibration` 200, `test` 200. Holdout vzniká z druhého seedu, který nikdy nevstoupí do Gitu; v
-repozitáři je `tasks.holdout.ndjson` a z labelů jen `holdout_labels_sha256`. Pole `seed` v manifestu
-nese jen veřejný seed. Postup je v oddílu
+60, `calibration` 200, `test` 200. Holdout vzniká z druhého seedu, který má aspoň 128 náhodných bitů a
+nikdy nevstoupí do Gitu; v repozitáři je `tasks.holdout.ndjson` a z labelů jen `holdout_labels_sha256`.
+Pole `seed` v manifestu nese jen veřejný seed. Postup je v oddílu
 [Holdout](#holdout-jen-vlastník-mimo-sdílený-checkout) (X-16).
 
 ### Krok 5: `evalstats`
@@ -222,6 +228,15 @@ baseline. `plan_sha256` je SHA-256 kanonického tvaru (seřazené klíče, LF). 
 Změna po tagu je `analysis-plan-v2.yaml` s novým hashem, tagem a řádkem v té tabulce
 (B16-01).
 
+Prompty A a B (rozhodl vlastník 2026-12-24) se liší jedinou věcí:
+- **A:** řádek úlohy, úplný seznam tříd a tvar odpovědi.
+- **B:** totéž a navíc jeden blok, který vysvětlí význam polí `x_01` až `x_10` a jak se která třída
+  obvykle projeví.
+
+Oba napíše session v tomto kroku, bez pohledu do labelů a `dgp.yaml`, bez příkladů s řešením a bez
+ladění na úlohách. Vlastník je schválí před tagem, potom se nemění. Návrhový bod (A 0,60, B 0,75,
+neshoda 0,35) je předpoklad zadání, ne měření.
+
 ### Krok 8: pravidlo zastavení
 A i B odpoví na každou úlohu jednou; `b` = jen B správně, `c` = jen A. `E = 2^(b+c+1) * I`, kde `I`
 je integrál `t^b*(1-t)^c` od 0,5 do 1. Stop pro B při `E >= 20`, k čemuž je potřeba nejméně 7
@@ -231,11 +246,26 @@ simulace odhaduje podíl falešně pozitivních 0,018, sílu 0,82 a průměrně 
 74, když není; pro zisk 10 bodů je síla 0,47.
 
 ### Krok 9: simulační studie
-`brief-16/sim/` s kartou ADEMP. Mřížka: 30 až 200 úloh, 1 až 5 pokusů, míry 0,3 až 0,95, `rho_T` 0,3
-až 0,7, `rho_I` 0 nebo 0,2, rozdíly 0 až 20 bodů. Konkrétní úrovně navrhne karta (otázka 11).
-- **Plná mřížka:** 10 000 běhů na buňku (chyba Monte Carlo 0,22 bodu), mimo povinný check, výsledný
-  soubor je commitnutý.
-- **Malá mřížka** v `brief-16/ci/offline.sh`: pevná, 2 000 běhů (chyba 0,49 bodu).
+`brief-16/sim/` s kartou ADEMP. Úrovně v rozsazích ze zadání schválil vlastník 2026-12-24:
+
+| Veličina | Úrovně |
+|---|---|
+| úlohy | 30, 60, 100, 200 |
+| pokusy na úlohu | 1, 3, 5 |
+| míra úspěchu A | 0,3, 0,6, 0,85, 0,9, 0,95 |
+| `rho_T` | 0,3, 0,5, 0,7 |
+| `rho_I` | 0, 0,2 |
+| rozdíl B − A | 0, 5, 10, 15, 20 bodů, jen když míra B nepřesáhne 0,95 |
+
+- **Plná mřížka:** všechny kombinace, tedy 1 152 buněk, z toho 360 s rozdílem 0; 10 000 běhů na buňku
+  (chyba Monte Carlo 0,22 bodu), mimo povinný check, výsledný soubor je commitnutý.
+- **Druhé dva modely** z kroku 3, logisticko-normální a směs: každý na 4 buňkách (30 a 100 úloh, míra
+  0,6 a 0,9, 3 pokusy), také po 10 000 bězích.
+- **Malá mřížka** v `brief-16/ci/offline.sh`: pevná, 2 000 běhů (chyba 0,49 bodu), 3 pokusy, `rho_T`
+  0,5, `rho_I` 0, 30 a 100 úloh. Míra 0,6, 0,9 a 0,95 s rozdílem 0 a míra 0,6 s rozdílem 15, tedy
+  8 buněk.
+- **Doba běhu** není známá, změří se napřed na malé mřížce. Když odhad plné přesáhne 6 hodin, session
+  navrhne vlastníkovi méně úrovní, ne méně běhů na buňku.
 - **Pravidlo:** metoda, která tvrdí 0,95, musí ve svém uvedeném rozsahu dosáhnout 0,93. Očekává se:
   t-interval asi 0,95, od míry 0,90 ale jen 0,88 až 0,92; tam ho nahradí beta-binomický interval
   (0,96 až 0,97).
@@ -592,19 +622,14 @@ Navíc podle pravidel, nálezů a rozhodnutí:
 ### Rozhodne vlastník
 Seřazeno podle toho, co blokuje dřív. Návrh je výchozí volba, ne rozhodnutí. Číslo v závorce je bod z
 `review/rozhodnuti-vlastnika-2026-12-24.md`, R je dřívější číslo otázky v tomto plánu.
-Otázky 1 až 4, 6, 7 a 13 jsou uzavřené.
+Otázky 1 až 4 a 6 až 14 jsou uzavřené.
 
 | # | Otázka | Návrh | Blokuje |
 |---|---|---|---|
-| 5 | **První push a další soubory mimo `brief-16/`.** Commit 0 i s `review/` povolil vlastník 2026-12-24, bez pushe. Zbývá: první push a potom `tools/` a `.github/workflows/`. | První push po bráně nad commitem 0, na slovo vlastníka. | Fáze 0 |
-| 8 | **Entropie druhého seedu (10, R12).** Generátor, `dgp.yaml` i úlohy holdoutu jsou veřejné; krátký seed by šel uhodnout zkoušením. | Náhodný seed s aspoň 128 bity. `seed_for` bere libovolné celé číslo, pravidlo se tedy nemění; jednotlivé odvozené seedy mají i tak 64 bitů. | okno vlastníka 2 |
-| 9 | **`evalruns-v1` bez scénáře Briefu 10.** Pozdější doplnění by změnilo zmrazený hash. | Zmrazit teď, scénář přidat později jako novou sadu se svým ID (nový řádek v interfaces §4). | krok 3 |
-| 10 | **Prompty A a B (9, R6).** Kdo je napíše a čím se liší? Návrhový bod (A 0,60, B 0,75, neshoda 0,35) je předpoklad zadání, ne měření. | Bez návrhu. | krok 7 a tag |
-| 11 | **Úrovně mřížky (35, R9).** Zadání dává jen rozsahy. Doba běhu plné mřížky na nich závisí a zatím ji neumím odhadnout. | Navrhne karta ADEMP, vlastník ji schválí. | krok 9 |
-| 12 | **Pořadí živých běhů (21).** | Jeden běh v daný čas; začít smí brief s otagovaným plánem a suitou, která prošla nasucho; při shodě 16, 17, 18, 20. Nikdy vedle fronty `project51`. | okno vlastníka 3 |
+| 5 | **Další soubory mimo `brief-16/`:** `tools/` a `.github/workflows/`. Commit 0 i první push povolil vlastník 2026-12-24 a obojí je hotové. | Až vlastník zruší omezení na plány, viz [Fáze 0](#fáze-0-před-session-a-x-15). | krok 1 |
 
-Tyto body Brief 16 neblokují a čekají na ně jiné briefy: náhrada, když test 2 neprojde (19; Brief 20,
-doporučení je `agentcore` jako MUST), a počet alarmů (22; Briefy 17 a 19, návrh zůstat u 7).
+Tyto body Brief 16 neblokují a čekají na ně jiné briefy: co dál, když funkce v testu 2 běží, ale
+některý kanál projde ven (zbytek bodu 19; Brief 20), a počet alarmů (22; Briefy 17 a 19, návrh zůstat u 7).
 
 ### Uzavřené
 
@@ -618,9 +643,15 @@ doporučení je `agentcore` jako MUST), a počet alarmů (22; Briefy 17 a 19, n�
 | 4: nová verze interfaces (body 20, 23, 24, 25, 27, 28) | verze 1.1 podle [návrhu](docs/interfaces-1.1-navrh.md); schválil vlastník 2026-12-24, zapsáno v `ds-interfaces-v1.md` a v `brief-16/contracts/CHANGELOG.md` |
 | 6: komu patří jediný `iam:PassRole` | `rl-ds-ci-apply` a `rl-ds-operator`, jen pro `rl-ds-fn-*` a Lambdu; rozhodl vlastník 2026-12-24 |
 | 7, X-12: rozsah povinného checku (12) | plná mřížka a čtyři útoky na zdroje běží mimo něj; rozhodl vlastník 2026-12-24. Plnou přestavbu `stream-v1` tam dává zadání Briefu 19. Ostatní testy jsou povinné |
+| 8, R12: entropie druhého seedu (10) | náhodný seed s aspoň 128 bity, protože generátor, `dgp.yaml` i úlohy holdoutu jsou veřejné a krátký by šel uhodnout zkoušením; pravidlo `seed_for` se nemění, odvozené seedy mají dál 64 bitů; rozhodl vlastník 2026-12-24 |
+| 9: `evalruns-v1` bez scénáře Briefu 10 | zmrazit po kroku 3 bez něj; scénář přijde později jako nová sada se svým ID, tedy novým řádkem v interfaces §4, který schválí vlastník; rozhodl vlastník 2026-12-24 |
+| 10, R6: prompty A a B (9) | liší se jen blokem v B, který vysvětluje pole a třídy; píše je session, schvaluje vlastník před tagem, viz krok 7; rozhodl vlastník 2026-12-24 |
+| 11, R9: úrovně mřížky (35) | 1 152 buněk plné mřížky a 8 buněk malé, viz krok 9; schválil vlastník 2026-12-24 |
+| 12: pořadí živých běhů (21) | jeden běh v daný čas; začít smí brief s otagovaným plánem a suitou, která prošla nasucho; při shodě 16, 17, 18, 20; nikdy vedle fronty `project51`; rozhodl vlastník 2026-12-24 |
 | 13, P5, P6 a N1: profily, Python a číslo účtu v testech | `tf-admin` pro bootstrap, vlnu 1 a ruční test 2, `rl-ds-operator` pro vlnu 2 a ruční kroky; Python ve WSL pro hashované soubory, `python.exe` pro nástroje s profilem vlastníka; v testech `<ACCT>`, a jen když ho Terraform odmítne, ukázkové číslo z dokumentace AWS; rozhodl vlastník 2026-12-24 podle [návrhu](docs/nastaveni-z-project50-navrh.md) |
 | 13, P1 až P4: nastavení z `project50` | příkazy pro WSL bash, gitleaks a `pre-commit`, kontrola e-mailů po sloučení, `sts get-caller-identity`; schválil vlastník 2026-12-24, zapsáno v `docs/lab-settings.md`, `.gitleaks.toml` a `.pre-commit-config.yaml` |
-| R1, B16-21: repozitář | `pdobesh/project52`, veřejný; commit 0 je místní, první push čeká na vlastníka |
+| 14: role `rl-ds-fn-probe` | interfaces 1.2, jen tato role; schválil vlastník 2026-12-24 jako výjimku z omezení na plány, zapsáno v `ds-interfaces-v1.md` a v `brief-16/contracts/CHANGELOG.md` |
+| R1, B16-21: repozitář | `pdobesh/project52`, veřejný; commit 0 (`200e0a6`) je od 2026-12-24 na `main` |
 | R2, B16-12, X-14: reference a uspořádání | originály, `BRIEF.md` a `PLAN.md` jsou na místě (rozhodnutí 1 a 2); `docs/lab-settings.md` schválil vlastník 2026-12-24 |
 | R3, P4: připnuté commity | `project45` a `project51` (rozhodnutí 3); Brief 10 se zatím nepřipíná |
 | R4: cesty nástrojů | tabulka ve [Vstupech](#vstupy-prvního-dne), ověřeno na připnutém commitu (rozhodnutí 4) |
@@ -692,6 +723,18 @@ Ostatní čtyři sessions začínají offline ze stubů podle interfaces a na ž
 Session může připravit návrhy souborů; schvaluje, commituje a pushuje jen na pokyn vlastníka. Nezávisle
 na tom může vlastník hned spustit ruční test 2 a vlnu 1 sondy (příkazy Day-0 jsou ve stacku A3).
 
+**Omezení od 2026-12-24:** podle rozhodnutí vlastníka se pracuje jen na plánech, dokud neřekne jinak.
+Mimo plán zůstalo toto:
+
+- Commit 0 (`200e0a6`) je na GitHubu; brána nad ním skončila WARN bez BLOCK. Zůstává, jak je.
+- Nastavení GitHubu z bodu 5 není opravené, `pre-commit install` se nespouštěl. Větve a worktree
+  (bod 6), ruleset (bod 7) ani prostředí `ds` (bod 8) nejsou založené.
+- `tools/`, `.github/workflows/`, `brief-16/bootstrap/` ani žádný kód nejsou začaté.
+- V `CLAUDE.md` chybí balíček `evalqueue` mezi balíčky Briefu 16 a věta o přepínači nezná režim
+  `certified`. Opravuje vlastník.
+
+Další krok, až vlastník omezení zruší: body 5 až 8 níže a potom krok 1.
+
 1. **Rozhodnutí:** otázka 5.
 2. **Obsah commitu 0:** čtyři referenční soubory, zadání a plány, které v repozitáři už leží, i s
    návrhem a changelogem interfaces 1.1; anglický kořenový `README.md` bez starých čísel briefů
@@ -701,7 +744,7 @@ na tom může vlastník hned spustit ruční test 2 a vlnu 1 sondy (příkazy Da
    `.pre-commit-config.yaml` (hook se zatím neinstaluje, protože by odmítal commity přes `git.exe`);
    `.claude/settings.json` a agent `public-repo-security`. Agent musí být hotový před commitem, jinak
    brána nemá podle čeho běžet.
-   Tyto soubory jsou commit 0, místní, bez pushe. Celá brána, i s dotazy na AWS pod
+   Tyto soubory jsou commit 0. Celá brána, i s dotazy na AWS pod
    `claude-ro`, na nich ten den skončila WARN bez BLOCK. Nálezy: politika logů v ručním testu 2
    (`brief-20/PLAN.md`, předáno Briefu 20) a nastavení GitHubu z bodu 5. Soubory změněné po bráně se
    kontrolovaly znovu před commitem.
@@ -734,7 +777,7 @@ před každým pushem.
 | 11 **G** | Stack `16-base`: dva buckety, tři tabulky, `rpm_cap` = 8, teardown skript | kontroly Terraformu; testy s mock providerem; souhrn plánu a měsíční cena pro vlastníka | Briefy 17 až 20 |
 | 12 **G** | `evals-live.yml`, modul `evalqueue`, suite `b16-probe`, `pull_results.py` | ověřovací případy kontraktu projdou; offline testy: druhý držitel odmítnut, obnova po minutě, uvolnění po chybě, převzetí prošlého lease, zastavení po ztrátě lease, odmítnutí nad strop, resume neopakuje volání, kód 75; každý záporný test má kladný protějšek; `pull_results.py` pod Windows zapíše soubor se stejným hashem, jaký má zdroj | Briefy 17, 18, 20 |
 | → | **Okno vlastníka 1** (níže) | role, `16-base` a fronta existují | Briefy 17 až 20 |
-| 4 **G** | Rodina `triage`, `dgp.yaml`, generátor pro veřejný i druhý seed | veřejné části se přestaví na stejné hashe; test úniku třídy z ID, názvů a souhrnů; generátor odmítne zapsat labely holdoutu do git stromu | Briefy 17 a 18 |
+| 4 **G** | Rodina `triage`, `dgp.yaml`, generátor pro veřejný i druhý seed | veřejné části se přestaví na stejné hashe; test úniku třídy z ID, názvů a souhrnů; generátor odmítne zapsat labely holdoutu do git stromu a odmítne druhý seed kratší než 32 hexadecimálních číslic | Briefy 17 a 18 |
 | → | **Okno vlastníka 2** (níže) | holdout, zmrazení labsim v1 | Briefy 17 a 18 |
 | 3 **G** | Rodina `evalruns` (tři modely) a `evalruns-v1` | testy korelací 0,33, 0,49, 0,71 a neshody 0,32 z dvourozměrné normály | kroky 5 až 9 |
 | 5 | `evalstats` a `stats-golden-v1.json` | shoda se scipy nebo statsmodels; chyba při řádcích bez klíče úlohy | všichni |
@@ -746,7 +789,8 @@ závisí ostatní. Zmrazení labsim v1 v okně 2 pokrývá `triage`; `evalruns-v
 ### Okno vlastníka 1: role, `16-base`, fronta
 1. Vlna 1 sondy, pokud ještě neproběhla.
 2. Sloučit pull requesty kroků 0, 11 a 12 spolu s částmi bootstrapu, které už ostatní briefy odevzdaly.
-   Lepší je jeden apply po všech než pět apply po jednom; kdo části nestihne, jde do dalšího.
+   Lepší je jeden apply po všech než pět apply po jednom; kdo části nestihne, jde do dalšího. Role
+   `rl-ds-fn-probe` od Briefu 17 ale musí být už v prvním, bez ní nejdou ve vlně 2 testy 1 a 5.
 3. Přečíst souhrn plánu a cenu, aplikovat bootstrap lokálně, potom `16-base` přes `terraform.yml`.
 4. Vlna 2 sondy pod `rl-ds-operator`.
 5. Spustit suitu `b16-probe`: 4 volání, claims `evals-live.yml` a délka relace.
@@ -758,8 +802,10 @@ Postup k X-16:
 
 1. Vlastník si naklonuje repozitář do samostatné složky mimo `C:\pokusy\project52`, mimo všechny
    worktree a mimo složky, ke kterým má přístup kterákoli session.
-2. Vytvoří náhodný seed (otázka 8). Generátor ho čte ze souboru nebo skrytého dotazu, nikdy z argumentu
-   nebo proměnné prostředí, a vypisuje jen počty a hashe. Napřed vše vyzkouší na zkušebním seedu.
+2. Vytvoří seed: 16 náhodných bajtů z kryptografického generátoru systému, zapsaných jako 32
+   hexadecimálních číslic. Generátor ho čte ze souboru nebo skrytého dotazu, nikdy z argumentu nebo
+   proměnné prostředí, kratší zápis odmítne a vypisuje jen počty a hashe. Napřed vše vyzkouší na
+   zkušebním seedu.
 3. Do pull requestu jdou jen `tasks.holdout.ndjson` a `holdout_labels_sha256` v manifestu.
 4. Seed a labely zůstávají u vlastníka. Bucket `rl-ds-holdout` vzniká až ve stacku `18-decide`; teprve
    potom vlastník porovná SHA-256 s manifestem a labely nahraje.
@@ -782,7 +828,8 @@ Postup k X-16:
 2. `pilot`: 360 volání, asi 45 minut. **Během něj spustit `evals-live.yml` podruhé;** odmítnutí na
    drženém lease je akceptační důkaz, uloží se maskovaný (B16-06).
 3. `ab` (nejvýš 400), potom `aa` (nejvýš 400). Při kódu 75 spustit znovu s `resume_run_id`.
-4. Během živých běhů nesmí běžet fronta `project51`. Pořadí mezi briefy je otázka 12.
+4. Běží vždy jen jeden živý běh a nikdy vedle fronty `project51`. Začít smí brief, který má otagovaný
+   plán a suitu, která prošla nasucho; když je jich připravených víc, platí pořadí 16, 17, 18, 20.
 5. Stáhnout řádky nástrojem `pull_results.py`.
 
 ### Session B: vyhodnocení (krátké, po živých bězích)
