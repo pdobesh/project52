@@ -1,6 +1,6 @@
 # Brief 17: Release cesta modelu s měřeným rollbackem – plán realizace
 
-Stav: hotovo (znění porovnané s originály vlastník odsouhlasil 2026-12-24 a na jeho pokyn jsou doplněné odpovědi Briefů 16 a 18; rozhodnutí vlastníka z téhož dne zavřela otázky 1, 5, 6 a 8, k rozhodnutí zůstávají 2, 3, 4, 7 a 9 až 12)
+Stav: hotovo (znění porovnané s originály vlastník odsouhlasil 2026-12-24 a na jeho pokyn jsou doplněné odpovědi Briefů 16 a 18; rozhodnutí vlastníka z téhož dne zavřela otázky 1, 2, 5, 6 a 8, k rozhodnutí zůstávají 3, 4, 7 a 9 až 12)
 
 Zadání je `brief-17/BRIEF.md` a nemění se. Tento dokument je plán, ne realizace. Přednost před ním mají `CLAUDE.md`, `ds-interfaces-v1.md` (dál *interfaces*) a `reference-ds-stack.md` (dál *stack*). `docs/lab-settings.md` (dál *lab-settings*) vlastník schválil 2026-12-24; u nastavení má také přednost před plánem, u názvů platí interfaces. Rozhodnutí vlastníka jsou v `review/rozhodnuti-vlastnika-2026-12-24.md` (dál *rozhodnutí 1 až 8*) a v oddílu Rozhodnuto (D1 až D9). Označení B17-xx a X-xx odkazuje na nálezy v `review/konzistence-2026-12-24.md`.
 
@@ -38,7 +38,7 @@ Session A nepotřebuje AWS. Vše ostatní čeká na tyto brány (B17-04, B17-05)
 
 | Brána | Co za ní čeká | Podmínky |
 |---|---|---|
-| G0 | první commit | referenční soubory a zadání v repozitáři (splněno); schválené lab-settings (splněno); vlastník zkontroloval připravený `.claude/agents/public-repo-security.md`, bez něj bezpečnostní brána neprošla |
+| G0 | první commit | splněno 2026-12-24 commitem `200e0a6`: reference, zadání, lab-settings i `.claude/agents/public-repo-security.md`. Commit je od téhož dne i na GitHubu, tedy veřejný. Další push jen po bezpečnostní bráně a na slovo vlastníka |
 | G1 | tag `plan-b17-v1` | `triage-v1` a `triage-llm-v1` zmrazené (Brief 16: krok 4 a okno vlastníka 2); krok 12 hotový |
 | G2 | apply `17-serve` | bootstrap s částmi Briefu 17 a `16-base` aplikované (Brief 16: okno vlastníka 1); testy sondy 1, 3, 4 a 5 z vlny 2 zapsané; `terraform.yml` umí sestavit a nahrát balíky (Brief 16: krok 1) |
 | G3 | skeleton demo (krok 10) | G2; `model-release.yml` na `main`; prostředí `ds-release` existuje; test sondy 7 zapsaný; přepínač `/rl/ds/model/enabled` zapnutý |
@@ -56,7 +56,7 @@ Session A nepotřebuje AWS. Vše ostatní čeká na tyto brány (B17-04, B17-05)
 - Přečíst `CLAUDE.md`, `docs/lab-settings.md`, interfaces a stack.
 - Vyžádat souhlas vlastníka se souborem mimo `brief-17/`, tedy s `.github/workflows/model-release.yml`, a oznámit ho session Briefu 16 (B17-16).
 - První den commitnout minimální `brief-17/ci/offline.sh`. `ci.yml` má pevný job na každý brief a chybějící skript je chyba, jakmile je ve složce něco víc než `BRIEF.md` a `PLAN.md` (X-20).
-- **Bezpečnostní brána** `public-repo-security` běží před každým pushem a před každým commitem, který mění workflow, `bootstrap/`, `infra/`, `handover/`, `evals/`, politiky, záznamy, fixtures, výsledky, `tools/` nebo `probe.yaml` (B17-16). V tomto plánu to platí pro kroky 0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 14a, 15, 16, 17 a 19.
+- **Bezpečnostní brána** `public-repo-security` běží před každým pushem a před každým commitem, který mění něco ze seznamu v `CLAUDE.md`, oddíl „Security gate“ (B17-16). Patří tam i dokumenty s příkazy, tedy také tento plán a README. V tomto plánu to platí pro kroky 0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 14a, 15, 16, 17, 18 a 19.
 
 ### Session A: celá cesta offline
 
@@ -358,6 +358,7 @@ Odpovědi z plánů ostatních briefů, zapsané 2026-12-24:
 
 Rozhodnutí vlastníka z 2026-12-24, která zavřela otázky tohoto plánu (zapsaná v lab-settings a v `brief-16/PLAN.md`, oddíl „Uzavřené“):
 - **Otázka 1:** lab-settings jsou schválené. V testech je i podle nich `<ACCT>`, rozpor s `CLAUDE.md` tím odpadl.
+- **Otázka 2:** agent bezpečnostní brány je v repozitáři od commitu `200e0a6`; commit i první push povolil vlastník a obojí je hotové.
 - **Otázka 5:** číselné ID repozitáře a prefix subjektu pro trust policy jsou v lab-settings.
 - **Otázka 6:** `iam:PassRole` mají `rl-ds-ci-apply` a `rl-ds-operator`, jen pro `rl-ds-fn-*` a Lambdu.
 - **Otázka 8:** `actions/attest` je v lab-settings připnutá na SHA, jen pro `model-release.yml`.
@@ -365,11 +366,10 @@ Rozhodnutí vlastníka z 2026-12-24, která zavřela otázky tohoto plánu (zaps
 ## Otevřené otázky
 
 ### Rozhodne vlastník
-Seřazeno podle toho, co blokuje dřív. Návrh je výchozí volba, ne rozhodnutí. Čísla zůstávají původní; otázky 1, 5, 6 a 8 jsou uzavřené (viz Rozhodnuto).
+Seřazeno podle toho, co blokuje dřív. Návrh je výchozí volba, ne rozhodnutí. Čísla zůstávají původní; otázky 1, 2, 5, 6 a 8 jsou uzavřené (viz Rozhodnuto).
 
 | # | Otázka | Návrh | Blokuje |
 |---|---|---|---|
-| 2 | **Bezpečnostní brána.** `.claude/agents/public-repo-security.md` je připravený, ale necommitovaný a čeká na kontrolu vlastníka. | Zkontrolovat a dát do commitu 0 (otázka 5 v plánu Briefu 16). | Session A: první commit s `bootstrap/`, `probe.yaml` nebo fixtures |
 | 3 | **Souhlas se souborem mimo `brief-17/`:** `.github/workflows/model-release.yml`. | Ano, vlastní ho Brief 17 podle zadání. | Session A: krok 8 |
 | 4 | **Přijetí ADR 0001**, které jmenuje joby `train` a `release` s `id-token: write`. Lab-settings ho vyžadují. | Session ho napíše v kroku 8, vlastník ho přijme. | konec kroku 8: workflow nesmí na `main` dřív |
 | 7 | **Názvy mimo interfaces:** zkušební prostředky sondy (Brief 16 navrhuje `rl-ds-probe-<test>` a klíče pod `probe/`) a role jejich funkcí, schéma položek registru, atributy z D5 (bod 28 v rozhodnutích). | Schválit s novou verzí interfaces, kterou zapíše Brief 16 (jeho otázka 4). | bootstrap a vlna 2 sondy |
@@ -380,7 +380,7 @@ Seřazeno podle toho, co blokuje dřív. Návrh je výchozí volba, ne rozhodnut
 
 ### Potřebuji od Briefu 16
 Na dotazy odpověděl jeho plán (viz Rozhodnuto). Zbývají dodávky:
-- **Pro Session A:** agent bezpečnostní brány v commitu 0, `ci.yml` (krok 1), čtyři schémata a kontrakt živých volání s náhradou modulu bez AWS (vstupy).
+- **Pro Session A:** `ci.yml` (krok 1), čtyři schémata a kontrakt živých volání s náhradou modulu bez AWS (vstupy).
 - **Pro bránu mezi sessions:** oznámení po oknech vlastníka 1 a 2, připnutý commit `evalqueue` a fixture z `b16-probe`.
 - **Pro krok 11:** `stats-golden-v1.json` (jeho krok 5).
 
