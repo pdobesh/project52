@@ -1,6 +1,6 @@
 # Brief 18: Selektivní automatizace s certifikovanou mezí chyby – plán realizace
 
-Stav: rozpracováno (revize z 24. 12. 2026 srovnaná s originály a se schváleným `docs/lab-settings.md`; vlastník ji neschválil a jeho body 13 až 18 a otázka 16 blokují Session A)
+Stav: hotovo (revizi srovnanou s originály a se schváleným `docs/lab-settings.md` schválil vlastník 24. 12. 2026 a rozhodl otázky 4 až 8, 14 a 16; otázky 9, 11, 12, 19 a 20 Session A neblokují a čekají na něj)
 
 Podklady: zadání je `brief-18/BRIEF.md` (originál, nemění se). Pravidla jsou v `CLAUDE.md`, názvy a schémata v `ds-interfaces-v1.md` (dál „interfaces“), verze, limity a testy sondy v `reference-ds-stack.md` (dál „stack“). `docs/lab-settings.md` (dál „lab-settings“) schválil vlastník 24. 12. 2026: u nastavení má přednost před plánem, u jmen platí interfaces. Rozhodnutí vlastníka 1 až 8 a očíslované nerozhodnuté body jsou v `review/rozhodnuti-vlastnika-2026-12-24.md`. Nálezy B18-01 až B18-25 jsou z `review/konzistence-2026-12-24.md`; čísla řádků v ní platí pro starší znění plánu. Tvar příkazů pro vlastníka a porovnání nastavení s `project50` jsou v `review/nastaveni-z-project50-2026-12-24.md`.
 
@@ -21,7 +21,7 @@ Rozplánovat realizaci Briefu 18 do dvou sessions tak, aby bylo předem dané po
 
 ### Součástí není
 - Realizace: žádný kód, infrastruktura ani živá volání.
-- Body SHOULD a OPTIONAL ze zadání (předpoklad, otázka 4). Zadání jich má šest: druhý cíl X = 0,05, log-pravděpodobnosti jiného modelu v Regionu jako skóre, contextual grounding score, datové události CloudTrail na holdout bucketu, konformní množiny s MAPIE a Venn-Abersovy intervaly.
+- Body SHOULD a OPTIONAL ze zadání (rozhodl vlastník 24. 12. 2026, otázka 4). Zadání jich má šest: druhý cíl X = 0,05, log-pravděpodobnosti jiného modelu v Regionu jako skóre, contextual grounding score, datové události CloudTrail na holdout bucketu, konformní množiny s MAPIE a Venn-Abersovy intervaly.
 - Vše, co zadání samo vylučuje: certifikát pro LLM větev, záruky po úlohách nebo po třídách poruch, učený kombinátor skóre, UI pro lidskou frontu, přetrénování po drillu.
 
 ## Plán
@@ -39,21 +39,20 @@ Kroky nesou čísla ze zadání: 0 až 9 je Session A, 10 až 18 Session B. Dř�
 | 11, 12, 13, 10, 14 až 18 | kroky zadání pro Session B; krok 10 je záměrně až za krokem 13 | B0 až B7 |
 | D5 | úklid stacku | B8 |
 
-Časy jsou můj odhad. Session A vychází na 360 a Session B na 355 minut, tedy asi o hodinu víc než „zhruba pět hodin“ ze zadání (otázka 14).
+Časy jsou můj odhad. Session A vychází na 360 a Session B na 355 minut, tedy asi o hodinu víc než „zhruba pět hodin“ ze zadání. Vlastník to 24. 12. 2026 přijal (otázka 14).
 
 **Bezpečnostní brána.** Podle `CLAUDE.md` běží `public-repo-security` před každým pushem a před commitem, který mění `.github/workflows/`, `bootstrap/`, `infra/`, `evals/`, politiky, fixtures, výsledky, `tools/`, `ops/` nebo `probe.yaml`. V tabulkách je to slovo „brána“; počítám asi 5 minut na běh. BLOCK zastaví commit, WARN chce souhlas vlastníka. Důkazy z AWS se před uložením maskují (`<ACCT>`).
 
 ### Před Session A
-1. Vlastník rozhodne body 13 až 18 (otázky 4 až 8 a 14).
-2. Vlastník rozhodne jméno pomocného bucketu sondy (otázka 16); bez přesného jména nejde dopsat část operátora v kroku 0.
-3. Session Briefu 16 zveřejnila kontrakt volání a náhradu modulu fronty bez AWS (vstupy prvního dne v jejím plánu, dřív krok A1); bez nich nejde napsat D3.
+1. Rozhodnutí vlastníka k bodům 13 až 18 (otázky 4 až 8 a 14) a ke jménu pomocného bucketu sondy (otázka 16): hotovo 24. 12. 2026.
+2. Session Briefu 16 zveřejnila kontrakt volání a náhradu modulu fronty bez AWS (vstupy prvního dne v jejím plánu, dřív krok A1); bez nich nejde napsat D3.
 
 ### Session A: offline (procedura, simulace, rozhodovací funkce, plán)
 
 | Krok | Co vznikne | Čím se ověří | Min |
 |---|---|---|---|
 | D1 | Přečtené `CLAUDE.md`, `docs/lab-settings.md`, interfaces a stack. Kostra `brief-18/`, minimální `brief-18/ci/offline.sh` hned první den. Stub v `brief-18/fixtures/stub/`: 60 triage a 20 LLM případů podle seed rule a náhradní logistický model, který píše řádky `predictions-v1` | `offline.sh` běží z `brief-18/` na `ubuntu-24.04` s Pythonem 3.12, bez AWS, `boto3`, tajemství a proměnných `AWS_*`; validuje každou fixture proti schématu a kontroluje připnuté hashe sad. Kontrolní hodnota seed rule z interfaces sedí. Brána | 45 |
-| 0 | `brief-18/probe.yaml` (oddíl Sonda). `bootstrap/roles.yaml` a `bootstrap/policies/`: šablony nových rolí `rl-ds-ci-holdout.json.tftpl`, `rl-ds-fn-decide.json.tftpl`, `rl-ds-fn-audit.json.tftpl` a části `rl-ds-ci-apply.brief-18.json.tftpl`, `rl-ds-ci-plan.brief-18.json.tftpl`, `rl-ds-operator.brief-18.json.tftpl` (nahrát jeden objekt s labely holdoutu, volat `rl-ds-decide`, práva pro test sondy). Jediný výrok `iam:PassRole` drží bootstrap Briefu 16 pro `rl-ds-ci-apply` a `rl-ds-operator` (jen role `rl-ds-fn-*`, jen pro Lambdu); část Briefu 18 povolí vytvoření funkcí `rl-ds-decide` a `rl-ds-audit` přesným jménem. Zpráva session Briefu 16: `holdout-score.yml` je workflow Briefu 18 a jediný soubor, který smí převzít `rl-ds-ci-holdout` | Golden soubor ke každé šabloně. Části mají jen Allow, přesná jména zdrojů, žádné `rl-ds-*` ani `iam:PassRole` a každá má nejvýš 6 144 znaků. Trust `rl-ds-ci-holdout`: jen `StringEquals`, jeden výrok na subjekt, `aud = sts.amazonaws.com`, subjekt `environment:ds-holdout` s číselnými ID, `job_workflow_ref` připnutý na `holdout-score.yml` na `refs/heads/main` a `ref = refs/heads/main`; relace nejvýš 3 600 s. `s3:GetObject` na holdout bucket nedává žádná role kromě `rl-ds-ci-holdout`. Zákaz čtení se tady netestuje: Deny je v bucket policy stacku (krok 10) a naživo se ověří v kroku 14. Brána | 50 |
+| 0 | `brief-18/probe.yaml` (oddíl Sonda). `bootstrap/roles.yaml` a `bootstrap/policies/`: šablony nových rolí `rl-ds-ci-holdout.json.tftpl`, `rl-ds-fn-decide.json.tftpl`, `rl-ds-fn-audit.json.tftpl` a části `rl-ds-ci-apply.brief-18.json.tftpl`, `rl-ds-ci-plan.brief-18.json.tftpl`, `rl-ds-operator.brief-18.json.tftpl` (nahrát jeden objekt s labely holdoutu, volat `rl-ds-decide`, práva pro test sondy jen na bucketu `rl-ds-probe-b18-<account>-eu-north-1`, jehož jméno se skládá z proměnných `account_id` a `region`). Jediný výrok `iam:PassRole` drží bootstrap Briefu 16 pro `rl-ds-ci-apply` a `rl-ds-operator` (jen role `rl-ds-fn-*`, jen pro Lambdu); část Briefu 18 povolí vytvoření funkcí `rl-ds-decide` a `rl-ds-audit` přesným jménem. Zpráva session Briefu 16: `holdout-score.yml` je workflow Briefu 18 a jediný soubor, který smí převzít `rl-ds-ci-holdout` | Golden soubor ke každé šabloně. Části mají jen Allow, přesná jména zdrojů, žádné `rl-ds-*` ani `iam:PassRole` a každá má nejvýš 6 144 znaků. Trust `rl-ds-ci-holdout`: jen `StringEquals`, jeden výrok na subjekt, `aud = sts.amazonaws.com`, subjekt `environment:ds-holdout` s číselnými ID, `job_workflow_ref` připnutý na `holdout-score.yml` na `refs/heads/main` a `ref = refs/heads/main`; relace nejvýš 3 600 s. `s3:GetObject` na holdout bucket nedává žádná role kromě `rl-ds-ci-holdout`. Zákaz čtení se tady netestuje: Deny je v bucket policy stacku (krok 10) a naživo se ověří v kroku 14. Brána | 50 |
 | 1 | Skóre modelové větve: s = p_max + 1, když pravidla jmenují stejnou třídu jako model, jinak s = p_max. Pravidlo šesti cut-offů od přísného po volný, počítané jen ze skóre 200 zlatých úloh bez labelů tak, aby prošlo asi 0,20, 0,35, 0,50, 0,65, 0,80 a 0,95 z nich. Hodnoty vzniknou až v kroku 11 | Testy na stubu: výpočet nemá žádný vstup s labely a při opakování dá stejné hodnoty; první cut-off propustí aspoň 29 úloh | 10 |
 | 2 | Definice chyby: automatizované rozhodnutí je chybné, když se třída liší od `label_observed` nebo je úloha `ambiguous`; s pokusy je úloha chybná, je-li chybný kterýkoli pokus | Jednotka je úloha: test selže na intervalu přes slité pokusy a na řádcích pokusů bez klíče úlohy | 10 |
 | 3 | `brief-18/b18_certify/`: vlastní pomocné funkce `binom_cdf`, `cp_bound`, `cp_interval` a `mcnemar_exact_p` (asi 20 řádků, bez importu `evalstats`) a procedura: pro cut-off j v pořadí p_j = P(Bin(m_j, X) ≤ k_j), přijímat, dokud p_j ≤ delta, skončit u prvního neúspěchu. X = 0,10, delta = 0,05 | Případ `cp-0-30` z interfaces (`cp_interval`, 0 z 30 dává 0,0 až 0,1157) a fakta ze zadání: 29 (resp. 59) rozhodnutí bez chyby jako minimum pro 0,10 (resp. 0,05); při 200, 500 a 800 rozhodnutích certifikuje nejvýš 12, 38 a 65 chyb. Když neprojde první cut-off, výsledek je „nic certifikováno, eskalovat vše“ | 40 |
@@ -77,11 +76,11 @@ Zadání chce v plánu estimand, jednotku, skóre, cut-offy, X, delta, definici 
 - **Pravidlo zastavení:** první neúspěch postup ukončí a platí poslední přijatý cut-off. Na kalibrační data se hledí jednou. Živý běh má pevný rozsah 1 600 volání a podle výsledků se neprodlužuje ani nezkracuje.
 - **Detekovatelný rozdíl (přepočet):** s pravděpodobností 0,80 se X = 0,10 certifikuje, když je pravá chybovost nejvýš 0,050, 0,068 a 0,074 při 200, 500 a 800 automatizovaných rozhodnutích. Rozpor na holdoutu se s pravděpodobností 0,80 pozná při pravé chybovosti 0,141 (400 rozhodnutí) a 0,129 (770 rozhodnutí).
 - **Definice chyby:** podle kroku 2.
-- **Co tag chrání:** 800 nezlatých kalibračních labelů `triage-v1` a labely splitů `calibration` a `test` sady `triage-llm-v1` (otázka 8).
-- **LLM větev:** skóre je počet vzorků shodných s prvním (0 až 3); cut-offy podle otázky 5; větev je jen popis.
+- **Co tag chrání:** 800 nezlatých kalibračních labelů `triage-v1` a labely splitů `calibration` a `test` sady `triage-llm-v1`. Brief 17 před tagem čte jen labely 200 zlatých úloh a písemně to potvrdí (rozhodnuto, otázka 8).
+- **LLM větev:** skóre je počet vzorků shodných s prvním (0 až 3). Čtyři cut-offy v pevném pořadí: skóre 3, aspoň 2, aspoň 1, aspoň 0; stejné X a delta. Chyba podle kroku 2: úloha je chybná, je-li chybný kterýkoli ze čtyř vzorků (rozhodnuto, otázka 5). Větev je jen popis.
 - **Holdout:** jedno čtení na artefakt; certifikát je vyvrácen, když je přesná jednostranná dolní mez nad X.
 - **Auditní graf:** audit náhodné poloviny automatizovaných rozhodnutí se seedem; CUSUM podle D2. Že limit 6 je v jednotkách přirozeného logaritmu věrohodnostního poměru, je předpoklad.
-- **Drill:** 20 drillových a 20 kontrolních streamů, každý 1 000 úloh splitu `test` sady `triage-v1` v seedovaném pořadí; v drillovém streamu se po úloze 500 zamění labely `error_burst` a `latency_regression`. Reset mezi streamy podle otázky 6, postup při „nic certifikováno“ podle otázky 7.
+- **Drill:** 20 drillových a 20 kontrolních streamů, každý 1 000 úloh splitu `test` sady `triage-v1` v seedovaném pořadí; v drillovém streamu se po úloze 500 zamění labely `error_burst` a `latency_regression`. Na začátku každého streamu `rl-ds-audit` sám vrátí režim na `certified` a vynuluje CUSUM; labely auditovaných rozhodnutí má jen ve svém balíku a `rl-ds-decide` je nedostane (rozhodnuto, otázka 6). Vyjde-li „nic certifikováno“, drill proběhne s nejpřísnějším cut-offem označeným jako necertifikovaná politika a README to řekne (rozhodnuto, otázka 7).
 - **Baseline a kontroly:** ramena `rules` a `majority`, náhodný odklad při stejném automatizovaném podílu, naivní ladění jako metoda, která musí selhat, pozitivní kontroly z kroků 4 a 7.
 - **Strop volání:** 2 000 včetně kouřových. **Tag:** `plan-b18-v1`.
 
@@ -90,7 +89,7 @@ Rozhodnutí vlastníka 6 a 7: vlna 1 jsou jen čtecí volání před bootstrapem
 
 | Položka kroku 0 ze zadání | Test stacku A3 | Kdy a kdo |
 |---|---|---|
-| Bucket policy, která odpírá `GetObject` všem kromě jedné role (vytvořit, otestovat, smazat) | vlastní test Briefu 18 | Vlna 2. Zapisuje. „Go“: operátor objekt nahraje, ale nepřečte. Funkci nevytváří, takže `iam:PassRole` nepotřebuje. Potřebuje pomocný bucket s přesným jménem a práva k němu v části operátora (otázka 16) |
+| Bucket policy, která odpírá `GetObject` všem kromě jedné role (vytvořit, otestovat, smazat) | vlastní test Briefu 18 | Vlna 2. Zapisuje. „Go“: operátor objekt nahraje, ale nepřečte. Funkci nevytváří, takže `iam:PassRole` nepotřebuje. Pomocný bucket je `rl-ds-probe-b18-<account>-eu-north-1` a část operátora dává práva jen na něj: vytvořit, nastavit politiku, nahrát, zkusit přečíst, smazat (schválil vlastník 24. 12. 2026, otázka 16) |
 | Podmíněný zápis do DynamoDB | test 4 | Vlna 2. Podle tabulky sondy v `brief-16/PLAN.md` ho vede Brief 16 a běží jednou; položka v mém `probe.yaml` na něj odkáže |
 | Claims tokenu z prostředí `ds-holdout` | test 7 | Test 7 vede brief, kterému workflow patří, tedy Brief 18. Až je `holdout-score.yml` na `main` (krok 14): první spuštění jen vypíše claims nástrojem `tools/oidc_env.sh`, nepřebírá roli a nečte labely |
 | Požadavek Nova Lite nemá pole pro log-pravděpodobnosti | test 6 | Běží v suite `b16-probe` Briefu 16, ne z `brief-18/probe.yaml`. Brief 18 v kroku 11 přečte uloženou fixture a výsledek zapíše |
@@ -103,7 +102,7 @@ Běh `b18-llm-samples` se nesmí spustit, dokud neplatí všechno:
 3. Sdílený modul fronty je k dispozici na připnutém commitu a `run_live.sh` s ním prošel nasucho.
 4. Tag `plan-b18-v1` existuje a je starší než první živé volání včetně kouřového.
 5. Role `rl-ds-ci-eval` má relaci 21 600 s (lab-settings, rozhodnutí vlastníka z 24. 12. 2026), takže běh na asi 200 minut projde jedním jobem s limitem 300 minut. Skutečnou délku relace přečte první běh `b16-probe`; `--resume` zůstává pro kód 75.
-6. V daný čas běží jen jedna fronta a nikdy vedle fronty `project51`; pořadí briefů určí vlastník (otázka 15).
+6. V daný čas běží jen jeden běh a nikdy vedle fronty `project51`. Začít smí brief s otagovaným plánem a suitou, která prošla nasucho; při shodě je pořadí 16, 17, 18, 20 (rozhodl vlastník 24. 12. 2026, otázka 15).
 
 ### Příkazy pro vlastníka
 Vlastník 24. 12. 2026 rozhodl, že nastavení AWS, GitHubu a Terraformu se přebírá z `project50` a příkazy se píšou pro bash. Porovnání je v `review/nastaveni-z-project50-2026-12-24.md`. Nastavení z jeho oddílu 2 v `project52` už platí přes `CLAUDE.md`, lab-settings a `.claude/settings.json` a tento plán s nimi v rozporu není. Kde `project50` říká něco jiného než `CLAUDE.md`, platí `CLAUDE.md` (oddíl 4).
@@ -155,11 +154,11 @@ Session B začne, až platí všechno:
 |---|---|---|---|---|
 | 11 | Přepnutí ze stubu na předávky a znovu připnuté hashe. Zapsané výsledky sondy včetně fixture z `b16-probe`. Pomocné funkce otestované proti každému případu `brief-16/contracts/stats-golden-v1.json`. Hodnoty šesti cut-offů podle otagovaného pravidla, zapsané do `policy/policy-v1.json` a commitnuté | Hashe sedí s manifesty. Po oznámení Briefu 17, že nácvik skončil, přečte session položku `alias#live` (identita `claude-ro`): `artefact_sha256` je stejný jako v `predictions-v1`, jinak se session zastaví. Živý běh má 1 600 řádků a `rl-ds-budget` nejvýš 2 000. Commit s hodnotami je starší než první čtení kalibračních labelů kódem Briefu 18. Plán se nemění; nejde-li to, vznikne `analysis-plan-v2.yaml`, řádek v tabulce odchylek a tag `plan-b18-v2` před čtením labelů. Brána | tag v2 jen při odchylce | 40 |
 | 12 | Certifikát na 800 kalibračních úlohách, které nejsou zlaté: `brief-18/results/certificate-v1.json` a řádky `eval-result-v1` (výsledek `correct`, `wrong` nebo `escalated`). Konečná `policy-v1.json`. Baseline bez modelu: ramena `rules` a `majority` jako „automatizovat vše“ a náhodný odklad se stejným automatizovaným podílem. Cut-off, který by vybralo naivní ladění. Kalibrační report na skutečných datech | `plan_sha256` v každém řádku; počty „k z m“ s `cp_bound`; „nic certifikováno“ se vytiskne, pokud nastane. Brána | žádný | 45 |
-| 13 | LLM větev jako popis: stejná procedura na skóre shody vzorků; vedle ní rameno `rules` na stejných úlohách | Větev je označená „description“. Očekávaný výsledek „nic certifikováno“ je řečen výslovně a stojí vedle pozitivní kontroly z kroku 4 | žádný | 25 |
-| 10 | `brief-18/infra/18-decide/` a `.github/workflows/holdout-score.yml` v jednom pull requestu. `rl-ds-decide` (role `rl-ds-fn-decide`; zapisuje `decisions/dt=<day>/` a položky `rl-ds-escalations`; politika je v zipu). `rl-ds-audit` (role `rl-ds-fn-audit`; rozvrh `rl-ds-audit`; zapisuje `audit/`; smí nastavit `/rl/ds/cascade/mode`). Holdout bucket s explicitním Deny v bucket policy, tabulky `rl-ds-holdout-reads` a `rl-ds-escalations`, parametr, alarm `rl-ds-decide-audit`. `brief-18/tools/build_package.sh`, teardown skript a kontrola zbytků. ADR, které jmenuje job s `id-token: write` | `fmt -check -recursive`, `init -backend=false -lockfile=readonly`, `validate`, `test` s mock providerem: bucket policy odpírá `s3:GetObject` všem principálům kromě `rl-ds-ci-holdout`, tedy i apply roli a operátorovi; nikde není `reserved_concurrent_executions`. Dvojí stavba zipu dá stejný hash. Brána. Vlastník dostane souhrn plánu (vytvořeno, změněno, zrušeno) z `terraform plan -lock=false` a odhad měsíční ceny | schválit soubor mimo `brief-18/`; sloučit; apply přes `terraform.yml` | 70 |
+| 13 | LLM větev jako popis: stejná procedura na skóre shody vzorků se čtyřmi cut-offy (skóre 3, aspoň 2, aspoň 1, aspoň 0); vedle ní rameno `rules` na stejných úlohách | Větev je označená „description“. Očekávaný výsledek „nic certifikováno“ je řečen výslovně a stojí vedle pozitivní kontroly z kroku 4 | žádný | 25 |
+| 10 | `brief-18/infra/18-decide/` a `.github/workflows/holdout-score.yml` v jednom pull requestu. `rl-ds-decide` (role `rl-ds-fn-decide`; zapisuje `decisions/dt=<day>/` a položky `rl-ds-escalations`; politika je v zipu). `rl-ds-audit` (role `rl-ds-fn-audit`; rozvrh `rl-ds-audit`; zapisuje `audit/`; smí nastavit `/rl/ds/cascade/mode`). Holdout bucket s explicitním Deny v bucket policy, tabulky `rl-ds-holdout-reads` a `rl-ds-escalations`, parametr, alarm `rl-ds-decide-audit`. `brief-18/tools/build_package.sh`, teardown skript a kontrola zbytků. ADR, které jmenuje job s `id-token: write` | `fmt -check -recursive`, `init -backend=false -lockfile=readonly`, `validate`, `test` s mock providerem: bucket policy odpírá `s3:GetObject` všem principálům kromě `rl-ds-ci-holdout`, tedy i apply roli a operátorovi; nikde není `reserved_concurrent_executions`; role `rl-ds-fn-decide` nesmí číst balík funkce `rl-ds-audit` ani prefix `audit/`, protože v nich jsou labely auditovaných rozhodnutí. Dvojí stavba zipu dá stejný hash. Brána. Vlastník dostane souhrn plánu (vytvořeno, změněno, zrušeno) z `terraform plan -lock=false` a odhad měsíční ceny | schválit soubor mimo `brief-18/`; sloučit; apply přes `terraform.yml` | 70 |
 | 14 | Správa holdoutu. `holdout-score.yml` (ručně, prostředí `ds-holdout`, role `rl-ds-ci-holdout`) bere `artefact_sha256` a `policy_sha256`, podmíněně zapíše položku do `rl-ds-holdout-reads` a skončí, když už existuje; labely čte do paměti, ověří `holdout_labels_sha256`, oskóruje řádky `holdout` z `predictions-v1` a zapíše počty do `holdout-scores/` a do artefaktu jobu | Claims prvního tokenu sedí s trust policy (test 7). Těsně před skórováním nese `alias#live` stejný `artefact_sha256` jako vstup workflow. Jedna položka v `rl-ds-holdout-reads`; druhé spuštění odmítnuto; čtení operátorem a apply rolí odepřeno teď, když objekt existuje; chyby uložené maskovaně. Leak test se skutečným `holdout_labels_sha256` nenajde label v Gitu, logách ani artefaktech | spuštění pro výpis claims; porovnat SHA-256 a nahrát labely; spustit a schválit; spustit podruhé a schválit; pokus o čtení operátorem; pokus o čtení apply rolí (otázka 12) | 40 |
 | 15 | Čtení holdoutu: `brief-18/results/holdout-score-v1.json` commitnutý beze změny. Obsahuje dvě skóre (politika na holdoutu, prosté skóre vydaného modelu pro Brief 17) jen jako souhrnné počty; řádky po úlohách by s veřejnými vstupy prozradily labely | Chyby k z m s přesnou jednostrannou horní i dolní mezí. Pravidlo plánu: certifikát je vyvrácen, když je dolní mez nad X. Brána | žádný | 10 |
-| 16 | Drill: 40 streamů nejdřív offline v CI, potom replay přes `rl-ds-decide` nástrojem `brief-18/ops/replay.py`. Při alarmu `rl-ds-audit` nastaví `escalate_all` | Živé pozice alarmů se rovnají offline ve 40 ze 40 streamů. Spočítaná rozhodnutí automatizovaná po alarmu (cache parametru). Jeden živý záznam „eskalovat vše“ při jiném digestu modelu. Brána | replay s profilem operátora | 60 |
+| 16 | Drill: 40 streamů nejdřív offline v CI, potom replay přes `rl-ds-decide` nástrojem `brief-18/ops/replay.py`. Na začátku každého streamu `rl-ds-audit` vrátí režim na `certified` a vynuluje CUSUM; při alarmu nastaví `escalate_all`. Vyjde-li v kroku 12 „nic certifikováno“, běží drill s nejpřísnějším cut-offem jako necertifikovaná politika a každý záznam i tabulka to říká | Živé pozice alarmů se rovnají offline ve 40 ze 40 streamů. Spočítaná rozhodnutí automatizovaná po alarmu (cache parametru). Jeden živý záznam „eskalovat vše“ při jiném digestu modelu. Brána | replay s profilem operátora | 60 |
 | 17 | Tabulky v `brief-18/README.md`. Certifikát: větev, kalibrační úlohy, X a delta, zvolený cut-off, automatizováno m z n, chyby k z m, přesná horní mez, chyby na holdoutu k z m s oběma mezemi, cut-off naivního ladění. Drill: drillové streamy s alarmem k z 20 (dolní mez), kontrolní k z 20 (horní mez), auditovaná rozhodnutí od záměny po alarm (medián, rozpětí), rozhodnutí automatizovaná po alarmu. Patička doslova ze zadání | README v pořadí z `CLAUDE.md`; každá statistika pochází z commitnutého skriptu; každá tabulka jmenuje funkci a zdroj (`sim`, `measured`). Slovník: simulace „odhaduje“ nebo „ukazuje“; plán je „pre-specified, hashed and tagged“; mez je „certified under the stated assumptions on this data“; nikdy „compliant“ ani „validated“ | žádný | 25 |
 | 18 | `brief-18/DECISIONS.md` (co napsal agent, co vlastník zkontroloval nebo změnil, zamítnuté alternativy, tabulka odchylek), `brief-18/TALK.md`, `brief-18/validation/claims.yaml` (požadavek, riziko, test, cesta k důkazu), `brief-18/docs/adr/0001-selective-risk-not-conformal-sets.md` a ADR ke jménům mimo interfaces. Předávky Briefům 16 a 17 | `rl-ds-budget` ukazuje nejvýš 2 000 volání. Akceptační kontrola bez důkazu je zapsaná jako „not met“. Brána před pushem | sloučit pull request | 20 |
 | D5 | Úklid stacku `18-decide` | Důkazy jsou uložené a maskované; po destroy skript vypíše zbytky (log groups vytvořené Lambdou, verze objektů); `rl-ds-audit` už neběží podle rozvrhu; holdout bucket podle otázky 11 | vyprázdnit holdout bucket; destroy | 20 |
@@ -213,19 +212,21 @@ Záměrné; při realizaci se přepíšou do tabulky odchylek v `brief-18/DECISI
 | 8 | Vlastník spustí `holdout-score.yml` jednou | Spustí ho třikrát: výpis claims, skórování a druhý pokus, který musí být odmítnut | Test 7 sondy a akceptační kontrola „druhé spuštění odmítnuto“ |
 | 9 | Falešný poplach CUSUM je 0,05 při chybovosti 0,10 | Test hlídá naši hodnotu 0,057 s tolerancí a README tiskne obě | Přepočet se od zadání liší (B18-18) |
 | 10 | Zadání nemá bránu, leak test v Session A, baseline a pozitivní kontroly, náležitosti Terraformu ani úklid | Kroky D1 až D5 a doplněná ověření | Pravidla `CLAUDE.md`, interfaces §2 a stack A5 (B18-05 až B18-11) |
-| 11 | Dvě sessions po zhruba pěti hodinách | 360 a 355 minut | Doplněné kroky; čeká na vlastníka (otázka 14) |
+| 11 | Dvě sessions po zhruba pěti hodinách | 360 a 355 minut | Doplněné kroky; vlastník to 24. 12. 2026 přijal (otázka 14) |
 | 12 | Kouřová volání bez určení úloh | Na splitu `development` sady `triage-llm-v1`, mimo tabulky | Kouřový běh se nesmí dotknout úloh, na kterých se měří (předpoklad) |
+| 13 | Krok 13: „stejná procedura“ jako u modelové větve, která má šest cut-offů | LLM větev má čtyři cut-offy | Skóre shody má jen čtyři hodnoty; rozhodl vlastník 24. 12. 2026 (otázka 5) |
+| 14 | Zadání neříká, co s drillem, když certifikát nevyjde, ani kdo mezi streamy vrací režim | Drill s nejpřísnějším cut-offem jako necertifikovaná politika; `rl-ds-audit` na začátku streamu vrací režim a nuluje CUSUM | Rozhodl vlastník 24. 12. 2026 (otázky 6 a 7) |
 
 ### Rizika a nesrovnalosti
 1. **Sonda je rozložená v čase.** Test s bucket policy a podmíněný zápis jdou ve vlně 2, test log-pravděpodobností běží u Briefu 16 a claims z `ds-holdout` až v Session B. Kdyby claims neseděly s trust policy, znamená to nový apply bootstrapu těsně před skórováním.
 2. **Skóre LLM větve nejde spočítat z `eval-result-v1`.** Řádek nese jen výsledek, ne předpovězenou třídu, a shoda vzorků ji potřebuje. Kontrakt volání Briefu 16 už dovoluje, aby pokus nesl vedle něj i řádek `predictions-v1` s názvem třídy; zapsané je to pro Brief 17. Potřebuji potvrzení pro `b18-llm-samples` a cestu těch řádků do Gitu (viz „Mezi sessions“).
-3. **LLM větev.** Skóre má jen čtyři hodnoty, takže šest cut-offů nejde. Vzorky jsou v datech pokusy (`trial_no` 1 až 4), takže podle kroku 2 je každá úloha se skóre pod 3 chybná z definice a certifikovat jde nejvýš první cut-off (otázka 5).
+3. **LLM větev.** Skóre má jen čtyři hodnoty, takže šest cut-offů nejde. Vzorky jsou v datech pokusy (`trial_no` 1 až 4), takže podle kroku 2 je každá úloha se skóre pod 3 chybná z definice a certifikovat jde nejvýš první cut-off. Mřížku čtyř cut-offů vlastník schválil (otázka 5).
 4. **Síla posunu v drillu.** Priory tříd `error_burst` a `latency_regression` jsou podle interfaces §4 0,14 a 0,10. Mají-li automatizovaná rozhodnutí stejné složení tříd, vyjde chybovost po záměně asi 0,24 + 0,52 × chybovost před záměnou, tedy 0,27 až 0,29. Alarm pak přijde do 190 auditů (automatizovaný podíl 0,77) ve více než 99 % streamů a do 100 auditů (podíl 0,40) v 95 až 98 %. Riziko zůstává, pokud model tyto dvě třídy automatizuje méně často; ověří se offline dřív, než vlastník spustí replay.
-5. **Výsledek „nic certifikováno“.** Je to platný výsledek, ale drill pak nemá co auditovat (otázka 7). Podle plánovací tabulky je to při 800 úlohách a X = 0,10 málo pravděpodobné (0,00 až 0,05).
-6. **Shoda živých a offline pozic alarmů.** Vyžaduje seedovaný výběr auditů a zpracování v pořadí streamu, přestože `rl-ds-audit` běží podle rozvrhu. Zadání neříká, kdo mezi streamy vrací režim a nuluje CUSUM, ani kudy se k `rl-ds-audit` dostanou labely auditovaných rozhodnutí (otázka 6).
-7. **Fronta 3,3 hodiny.** Relace `rl-ds-ci-eval` je 21 600 s, takže běh projde jedním jobem. Po celou dobu ale drží lease a jiný brief volat nemůže (otázka 15). Skutečnou délku relace ukáže až první běh `b16-probe`.
+5. **Výsledek „nic certifikováno“.** Je to platný výsledek, ale drill by pak neměl co auditovat. Vlastník rozhodl, že drill v tom případě proběhne s nejpřísnějším cut-offem jako necertifikovaná politika (otázka 7). Podle plánovací tabulky je to při 800 úlohách a X = 0,10 málo pravděpodobné (0,00 až 0,05).
+6. **Shoda živých a offline pozic alarmů.** Vyžaduje seedovaný výběr auditů a zpracování v pořadí streamu, přestože `rl-ds-audit` běží podle rozvrhu. Režim vrací a CUSUM nuluje `rl-ds-audit` na začátku streamu a labely auditovaných rozhodnutí má ve svém balíku (rozhodnuto, otázka 6); balík proto nesmí být čitelný pro `rl-ds-fn-decide`.
+7. **Fronta 3,3 hodiny.** Relace `rl-ds-ci-eval` je 21 600 s, takže běh projde jedním jobem. Po celou dobu ale drží lease a jiný brief volat nemůže. Jsou-li připravené i Briefy 16 a 17, jdou podle rozhodnutého pořadí přede mnou (otázka 15). Skutečnou délku relace ukáže až první běh `b16-probe`.
 8. **Vlastník je v Session B potřeba nejméně dvanáctkrát** ve čtyřech blocích: schválení souboru, sloučení a apply (krok 10); výpis claims, nahrání labelů, dvě spuštění se schválením a dva pokusy o čtení (krok 14); replay (krok 16); sloučení, vyprázdnění bucketu a destroy (kroky 18 a D5). Mezi sessions je to dalších sedm kroků.
-9. **Kalibrační labely.** Certifikát předpokládá, že model, pravidla ani skóre na 800 kalibračních labelech nezávisí. Brief 17 ve svém plánu (D3) slibuje, že před tagem čte jen labely 200 zlatých úloh (otázka 8).
+9. **Kalibrační labely.** Certifikát předpokládá, že model, pravidla ani skóre na 800 kalibračních labelech nezávisí. Brief 17 ve svém plánu (D3) slibuje, že před tagem čte jen labely 200 zlatých úloh; vlastník to tak 24. 12. 2026 rozhodl a Brief 17 to písemně potvrdí (otázka 8).
 10. **Session B čeká na Brief 17.** Položku `alias#live` smím číst až po oznámení, že jeho nácvik releasů (krok 15, 16 běhů) skončil. Protáhne-li se nácvik, posouvá se celá Session B, protože kontrola v kroku 11 rozhoduje, zda předané predikce platí.
 11. **Simulace v povinném checku.** 10 000 kalibrací na scénář poběží při každém pull requestu všech briefů. Dobu běhu jsem neměřil; krok 4 ji změří a zapíše limit. Kdyby byla příliš dlouhá, rozhoduje vlastník.
 
@@ -250,13 +251,13 @@ Akceptační kontroly ze zadání a krok, který je plní:
 Předávky podle zadání: Briefu 16 `brief-18/ci/offline.sh`, role a části politik v `brief-18/bootstrap/`, `brief-18/probe.yaml`, `brief-18/infra/18-decide/`, `brief-18/evals/run_live.sh`, `brief-18/results/*.ndjson` a `brief-18/validation/claims.yaml`; Briefu 17 `brief-18/results/holdout-score-v1.json`.
 
 ## Omezení
-- Čas: zadání počítá se dvěma sessions po zhruba pěti hodinách; odhad je 360 a 355 minut.
+- Čas: zadání počítá se dvěma sessions po zhruba pěti hodinách; odhad je 360 a 355 minut a vlastník ho přijal.
 - Termín: účet se zavírá 9. 5. 2027 nebo dřív, když dojdou kredity.
 - Živá volání: 1 600 plánovaných, nejvýš 150 kouřových, strop 2 000; jen přes `evals-live.yml`. Náklady asi 0,7 USD, strop 2 USD.
 - MUST cesta používá jen S3, DynamoDB, SSM, Lambdu (zip), EventBridge a CloudWatch a Nova Lite v Regionu.
 - CI musí projít bez AWS. `ci/offline.sh` běží v povinném checku `ci` včetně simulace 10 000 kalibrací na scénář. Identita session je `claude-ro`, jen pro čtecí kontroly a `terraform plan -lock=false`.
 - Relace rolí je nejvýš 3 600 s, jen `rl-ds-ci-eval` má 21 600 s. Testy píšou číslo účtu jako `<ACCT>`.
-- Holdout se čte jednou na artefakt, jen přes `holdout-score.yml` a roli `rl-ds-ci-holdout`. Labely a seed holdoutu nikdy nejsou v Gitu.
+- Holdout se čte jednou na artefakt, jen přes `holdout-score.yml` a roli `rl-ds-ci-holdout`. Labely a seed holdoutu nikdy nejsou v Gitu. Druhý seed má aspoň 128 náhodných bitů (rozhodl vlastník 24. 12. 2026 v session Briefu 16); `holdout_labels_sha256` ani postup nahrání a skórování se tím nemění.
 - Jen vlastník: apply, destroy, sonda, nahrání a vyprázdnění bucketů, živá volání, živé drilly, skórování holdoutu, profily operátora, prostředí, schválení, ruční spuštění workflow, tag plánu, push.
 - Příkazy pro vlastníka jsou pro WSL bash ve tvaru z oddílu „Příkazy pro vlastníka“: v plánu, README, runboocích, předávkách i v konverzaci.
 - Session nečte přihlašovací údaje AWS ani cache SSO a CLI a netiskne proměnné `AWS_*`. Na `main` jdou změny pull requestem, který slučuje vlastník a jen rebase; commity nesou adresu noreply.
@@ -276,15 +277,15 @@ Předávky podle zadání: Briefu 16 `brief-18/ci/offline.sh`, role a části po
 - [x] Každý krok vlastníka ze zadání je zařazený před krok, který na něm závisí.
 - [x] Každá odchylka od zadání je v tabulce odchylek s důvodem.
 - [x] Každý nález B18-01 až B18-25 je zapracovaný, nebo je v otevřených otázkách.
-- [ ] Vlastník rozhodl body 13 až 18 a otázku 16.
-- [ ] Vlastník tuto revizi odsouhlasil a řádek Stav je „hotovo“.
+- [x] Vlastník rozhodl body 13 až 18 a otázku 16 (24. 12. 2026).
+- [x] Vlastník tuto revizi odsouhlasil a řádek Stav je „hotovo“ (24. 12. 2026).
 
 ## Stav nálezů z kontroly konzistence
 
 | ID | Stav | Kde |
 |---|---|---|
 | B18-01 | opraveno | krok 8, tag mezi sessions, krok 11, pořadí 1 a 2, odchylka 2 |
-| B18-02 | čeká na vlastníka | otázky 5 až 7 (body 15 až 17) |
+| B18-02 | rozhodl vlastník 24. 12. 2026 | otázky 5 až 7 (body 15 až 17); Obsah analytického plánu, kroky 13 a 16 |
 | B18-03 | opraveno jinak, než kontrola navrhla | krok 10 až po certifikátu, odchylka 1 |
 | B18-04 | opraveno | kroky vlastníka, riziko 8 |
 | B18-05 | opraveno | brána v krocích D1, 0, 7, D3, D4, 11, 12, 10, 14 až 18 |
@@ -295,7 +296,7 @@ Předávky podle zadání: Briefu 16 `brief-18/ci/offline.sh`, role a části po
 | B18-10 | opraveno | kroky 7 a 14 |
 | B18-11 | opraveno | kroky 4, 7, D2, 12 a 13 |
 | B18-12 | opraveno | Obsah analytického plánu |
-| B18-13 | čeká na vlastníka | otázka 8 (bod 18) |
+| B18-13 | rozhodl vlastník 24. 12. 2026 | otázka 8 (bod 18); Obsah analytického plánu |
 | B18-14 | uzavřeno rozhodnutím vlastníka 2 | zadání je `brief-18/BRIEF.md`, plán `brief-18/PLAN.md` |
 | B18-15 | opraveno | krok 0 |
 | B18-16 | opraveno | Podmínky živého běhu |
@@ -314,7 +315,7 @@ Předávky podle zadání: Briefu 16 `brief-18/ci/offline.sh`, role a části po
 ### Odpovědi pro session Briefu 17
 - `rl-ds-decide` funkci `rl-ds-model` nevolá a model si nenačítá: podle kroku 7 zadání dostává řádek úlohy a její predikce. `17-serve` proto při replayi běžet nemusí a jeho zrušení na replay Briefu 18 čekat nemusí. Zůstat musí položka `alias#live` v tabulce `rl-ds-registry`, která patří stacku `16-base`.
 - `predictions-v1` z kroku 14a Briefu 17 stačí, pokud `artefact_sha256` v nich odpovídá položce `alias#live` v době mého kroku 11 a skórování holdoutu.
-- S ochranou kalibračních labelů podle D3 Briefu 17 souhlasím; rozhodnutí je na vlastníkovi (otázka 8).
+- Ochranu kalibračních labelů vlastník 24. 12. 2026 rozhodl shodně s D3 Briefu 17: tag `plan-b18-v1` chrání 800 nezlatých labelů a Brief 17 před tagem čte jen labely 200 zlatých úloh (otázka 8).
 - Požadavek Briefu 17 z 24. 12. 2026 přijímám: položku `alias#live` čtu až po oznámení, že nácvik v jeho kroku 15 skončil, a to v kroku 11 a znovu těsně před skórováním holdoutu v kroku 14.
 
 ### Co potřebuji od session Briefu 16
@@ -328,44 +329,44 @@ Předávky podle zadání: Briefu 16 `brief-18/ci/offline.sh`, role a části po
 6. Ručně spouštěný job v `terraform.yml` pro test odepřeného čtení pod `rl-ds-ci-apply` (otázka 12).
 7. `stats-golden-v1.json` s případy pro `binom_cdf` a `cp_bound`; zmrazené `triage-v1` a `triage-llm-v1` s hashi a `holdout_labels_sha256` v manifestu.
 8. Pořadí destroy v jeho plánu čeká na moje potvrzení, tady je: replay Briefu 18 model Briefu 17 nevolá, `18-decide` proto před `17-serve` být nemusí.
-9. Jméno pomocného bucketu sondy Briefu 18 v návrhu nové verze interfaces (jeho otázka 4); jméno schvaluje vlastník (otázka 16).
+9. Zápis jména pomocného bucketu sondy `rl-ds-probe-b18-<account>-eu-north-1` do návrhu nové verze interfaces (jeho otázka 4); vlastník ho 24. 12. 2026 schválil (otázka 16).
 10. Rozhodnutí vlastníka k bodům P5 a P6 (jméno profilu a interpret v příkazech vlastníka), až ho bude mít (otázka 20).
 
 ### Co potřebuji od session Briefu 17
 1. `brief-17/handover/golden-ids-v1.txt` co nejdřív (jeho krok 12).
 2. `brief-17/handover/predictions-v1.ndjson` z vydaného artefaktu: ramena `majority`, `rules` a `model` na splitech `calibration`, `test` a `holdout` sady `triage-v1`, rameno `llm` na `test` sady `triage-llm-v1`; ramena `rules` a `majority` i na `calibration` sady `triage-llm-v1`, jak slibuje jeho krok 14a.
 3. Oznámení, že nácvik releasů (jeho krok 15) skončil a `alias#live` je zpět na vydaném artefaktu se stejným `artefact_sha256` jako v `predictions-v1`.
-4. Test z jeho kroku 13, že kód Briefu 17 čte kalibrační labely jen pro ID z `golden-ids-v1.txt`.
+4. Test z jeho kroku 13, že kód Briefu 17 čte kalibrační labely jen pro ID z `golden-ids-v1.txt`, a písemné potvrzení v jeho `DECISIONS.md`, že model, pravidla, p0 ani práh kaskády nepoužily labely zbylých 800 kalibračních úloh.
 
 ## Otevřené otázky
-Čísla 1 až 15 drží číslování z dřívější revize. „Bod“ je číslo v `review/rozhodnuti-vlastnika-2026-12-24.md`.
+Čísla 1 až 15 drží číslování z dřívější revize. „Bod“ je číslo v `review/rozhodnuti-vlastnika-2026-12-24.md`. Session A už žádná otázka neblokuje.
 
-**Uzavřené**
+**Rozhodl vlastník 24. 12. 2026 v této session**
+
+- **4. SHOULD a OPTIONAL (bod 14).** Do plánu nepatří, včetně druhého cíle X = 0,05 a testu 14 sondy.
+- **5. LLM větev (bod 15).** Čtyři cut-offy podle skóre shody (3, aspoň 2, aspoň 1, aspoň 0), stejné X a delta. Chyba se počítá podle kroku 2 zadání, protože vzorky jsou pokusy.
+- **6. Reset mezi streamy drillu a cesta auditních labelů (bod 16).** `rl-ds-audit` na začátku streamu sám vrátí režim na `certified` a vynuluje CUSUM; labely auditovaných rozhodnutí má jen ve svém balíku a `rl-ds-decide` je nedostane.
+- **7. Drill při výsledku „nic certifikováno“ (bod 17).** Drill proběhne s nejpřísnějším cut-offem označeným jako necertifikovaná politika a README to řekne.
+- **8. Kalibrační labely (bod 18).** Tag `plan-b18-v1` chrání 800 nezlatých kalibračních labelů; Brief 17 před tagem čte jen labely 200 zlatých úloh a písemně to potvrdí.
+- **14. Schválení revize (bod 13).** Schválena včetně tabulky odchylek a sessions na 360 a 355 minut.
+- **16. Pomocný bucket sondy.** Jméno je `rl-ds-probe-b18-<account>-eu-north-1`; část operátora dává práva jen na tento bucket (vytvořit, nastavit politiku, nahrát, zkusit přečíst, smazat). Do nové verze interfaces ho zapíše session Briefu 16.
+
+**Uzavřené dřív**
 
 - **1.** ~~Má být tento dokument plán realizace Briefu 18?~~ Ano (24. 12. 2026).
 - **2.** ~~Uložení zadání a uspořádání.~~ Rozhodnutí vlastníka 2.
 - **3.** ~~Stav Briefů 16 a 17.~~ Nahrazeno podmínkami živého běhu, podmínkami Session B a oddílem „Mezi sessions“.
 - **10.** ~~Identita sondy a volání modelu ze sondy.~~ Rozhodnutí vlastníka 6 a 7; zapracováno v oddíle Sonda.
 - **13.** ~~Chybějící hodnoty.~~ Namespace je `RL/DS` (interfaces §3), limity Lambdy dává stack A2 a A7, stavbu zipů navrhuje plán Briefu 16. Název metriky přešel do otázky 9.
+- **15.** ~~Pořadí živých běhů (bod 21).~~ Jeden běh v daný čas; začít smí brief s otagovaným plánem a suitou, která prošla nasucho; při shodě 16, 17, 18, 20; nikdy vedle fronty `project51`. Rozhodl vlastník 24. 12. 2026 v session Briefu 16.
 - **17.** ~~Délka relace role `rl-ds-ci-eval`.~~ 21 600 s jen pro tuto roli, ostatní role nejvýš 3 600 s. Rozhodl vlastník 24. 12. 2026, zapsáno v lab-settings.
 - **18.** ~~Zástupná hodnota čísla účtu v testech.~~ `<ACCT>`; lab-settings jsou srovnané s `CLAUDE.md`.
 - **Bez čísla.** Vlastník 24. 12. 2026 schválil `docs/lab-settings.md` a rozhodl, komu patří jediný `iam:PassRole` (bootstrap Briefu 16, pro `rl-ds-ci-apply` a `rl-ds-operator`) a co běží mimo povinný check (jen plná mřížka Briefu 16 a čtyři útoky Briefu 20). Zapracováno v krocích 0 a 4 a v oddíle Jména a náležitosti.
 
-**Blokují Session A**
+**Otevřené: před apply, živým během nebo úklidem**
 
-- **4. SHOULD a OPTIONAL (bod 14).** Zadání je jen vyjmenovává. Návrh: do plánu nepatří. Druhý cíl X = 0,05 by musel být v plánu jako druhotný už před tagem. Test 14 sondy (jiné modely v Regionu) patří k těmto bodům a chtěl by rozšířit `rl-ds-ci-eval`.
-- **5. LLM větev (bod 15).** Originál odpovídá na definici chyby: krok 2 zadání platí i tady a vzorky jsou v datech pokusy. Svůj dřívější návrh posuzovat jen první vzorek proto stahuji, byla by to odchylka od zadání. Zbývá potvrdit mřížku. Návrh: čtyři cut-offy podle skóre (3, aspoň 2, aspoň 1, aspoň 0), stejné X a delta.
-- **6. Reset mezi streamy drillu a cesta auditních labelů (bod 16).** Originály to neřeší. Návrh: `rl-ds-audit` na začátku streamu sám vrátí režim na `certified` a vynuluje CUSUM; labely auditovaných rozhodnutí má jen ve svém balíku a `rl-ds-decide` je nedostane.
-- **7. Drill při výsledku „nic certifikováno“ (bod 17).** Originály to neřeší. Návrh: drill proběhne s nejpřísnějším cut-offem označeným jako necertifikovaná politika a README to řekne.
-- **8. Kalibrační labely (bod 18).** Návrh shodný s Briefem 17: tag chrání 800 nezlatých kalibračních labelů; Brief 17 před tagem čte jen labely 200 zlatých úloh a písemně to potvrdí.
-- **14. Schválení této revize (bod 13).** Obsahuje odchylky z tabulky výše a sessions na 360 a 355 minut (dřív 350 a 355). Návrh: přijmout delší sessions; jinak rozdělit Session B na kroky 11 až 13 a 10 a na kroky 14 až 18.
-- **16. Pomocný bucket sondy (nové).** Test s bucket policy potřebuje vlastní bucket s přesným jménem, protože zkoušenou politiku nejde dát na sdílený bucket, a interfaces takové jméno neznají. Postup je daný: vlna 2 běží pod `rl-ds-operator` (rozhodnutí 6), práva mu přidává část briefu a `iam:PassRole` test nepotřebuje, protože nevytváří funkci. Jména zkušebních prostředků sondy patří do nové verze interfaces, jejíž návrh sepisuje session Briefu 16. Na vlastníkovi zůstává jméno bucketu a souhlas s právy operátora nad rámec zadání. Návrh: `rl-ds-probe-b18-<account>-eu-north-1`, práva jen na tento bucket (vytvořit, nastavit politiku, nahrát, zkusit přečíst, smazat).
-
-**Před apply, živým během nebo úklidem**
-
-- **9. Názvy mimo interfaces (bod 27).** `policy_sha256`, souhrnné `certificate-v1.json` a `holdout-score-v1.json`, hodnoty režimu `certified` a `escalate_all` jsou ze zadání, ale interfaces je nezná a podle `CLAUDE.md` je přepínač jen `true` nebo vypnuto. Nově k tomu patří název a rozměry metriky pro alarm, schéma záznamu rozhodnutí a suite pro certifikát, drill a kouřový běh. Návrh: jména ze zadání ponechat, zapsat ADR a navrhnout Briefu 16 doplnění interfaces.
+- **9. Názvy mimo interfaces (bod 27).** `policy_sha256`, souhrnné `certificate-v1.json` a `holdout-score-v1.json`, hodnoty režimu `certified` a `escalate_all` jsou ze zadání, ale interfaces je nezná a podle `CLAUDE.md` je přepínač jen `true` nebo vypnuto. Patří k tomu i název a rozměry metriky pro alarm, schéma záznamu rozhodnutí včetně označení necertifikované politiky a suite pro certifikát, drill a kouřový běh. Návrh: jména ze zadání ponechat, zapsat ADR a navrhnout Briefu 16 doplnění interfaces.
 - **11. Holdout bucket při úklidu (bod 30).** Lab-settings dávají `force_destroy = false`, takže bucket musí vlastník před destroy vyprázdnit. Návrh: po commitu skóre smazat objekt s labely ve všech verzích; položka o čtení se uloží maskovaně.
 - **12. Test odepřeného čtení pod apply rolí (bod 29).** `rl-ds-ci-apply` se přebírá jen z `terraform.yml`. Návrh: jednorázový ručně spouštěný job, který zkusí objekt přečíst a očekává odepření.
-- **15. Pořadí živých běhů (bod 21).** Doporučení z přehledu rozhodnutí: jeden běh v daný čas; začít smí brief s otagovaným plánem a suitou, která prošla nasucho.
 - **19. ADR pro `id-token: write` (z lab-settings).** Lab-settings dovolují `id-token: write` jen na jobu, který jmenuje přijaté ADR. Plán píše ADR v kroku 10 spolu s workflow. Zbývá určit, kdo ADR přijímá a čím se přijetí zapíše. Návrh: přijímá ho vlastník před sloučením pull requestu kroku 10, tedy dřív, než se workflow dostane na `main`.
 - **20. Jméno profilu a interpret v příkazech vlastníka (body P5 a P6 z `review/nastaveni-z-project50-2026-12-24.md`).** Vlastníkovi je předkládá session Briefu 16. Do rozhodnutí píšu `<profil>` a neslibuji interpret. Bod P6 určí, jak budou zapsané příkazy pro `brief-18/ops/replay.py`, pro `brief-16/tools/pull_results.py` a „one run command“ v README.
