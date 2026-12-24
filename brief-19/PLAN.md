@@ -1,6 +1,6 @@
 # Brief 19: Drift drills s rozpočtem falešných poplachů – plán
 
-Stav: hotovo (porovnáno s originály a přečíslováno podle zadání, vlastník ho odsouhlasil 24. 12. 2026; potom zapsaná jeho rozhodnutí k otázkám 1, 4 a 5; ostatní Otevřené otázky zůstávají k rozhodnutí)
+Stav: hotovo (porovnáno s originály a přečíslováno podle zadání, vlastník ho odsouhlasil 24. 12. 2026; potom uzavřené otázky 1 až 5; ostatní Otevřené otázky zůstávají k rozhodnutí)
 
 Zadání je [BRIEF.md](BRIEF.md) a nemění se. Kroky 0 až 17 v tomto plánu mají stejná čísla jako v zadání. Kde se plán od zadání odchyluje záměrně, je to v oddíle [Záměrné odchylky](#záměrné-odchylky-od-zadání). Přednost před plánem mají `CLAUDE.md` (dál *pravidla*), `ds-interfaces-v1.md` (dál *interfaces*) a `reference-ds-stack.md` (dál *stack*). U nastavení platí `docs/lab-settings.md`, které vlastník schválil 24. 12. 2026. Co v těchto textech není, je označeno **návrh**. ID B19-xx a X-xx odkazují na `review/konzistence-2026-12-24.md`, „rozhodnutí N“ na `review/rozhodnuti-vlastnika-2026-12-24.md`.
 
@@ -52,7 +52,7 @@ Retraining. Analýza příčin nad rámec pojmenování kanálu. Drift textu neb
     | `reference` | | | 20 000 |
     | `control_a` | 30 | 60 | 360 000 |
     | `control_b` | 30 | 60 | 360 000 |
-    | `drift` | 6 typů × 20 | 60 (Otevřené otázky, bod 3) | 1 440 000 |
+    | `drift` | 6 typů × 20 | 60 (rozhodl vlastník 24. 12. 2026) | 1 440 000 |
     | celkem | 180 | | 2 180 000 |
 
 - **Šest typů**, velikosti pevně v `dgp.yaml`: `covariate_shift` (jeden signální příznak o 0,5 SD), `gradual_ramp` (jeden příznak o 0,05 SD víc v každé dávce), `broken_feature` (jeden příznak je 0 ve 30 ze 100 řádků), `class_mix` (podíl největší třídy z 0,30 na 0,50), `concept_swap` (dvě třídy si vymění význam, vstupy mají stejné rozdělení), `unseen_class` (20 ze 100 úloh ze sedmého prototypu, `fault_class` = `unseen`).
@@ -209,7 +209,7 @@ Pořadí podle pravidel: problem; decision; metric and plan before the score; ba
 | Krok | Potřebuje | Hotovo, když |
 |---|---|---|
 | 0 **G** | agent brány v repozitáři | části projdou kontrolou Briefu 16; vlastník je dostal hned, aby se na ně v Session B nečekalo |
-| 1, 2 **G** | délka drift proudů | kontrolní hodnota seedu; stejné bajty ve WSL i v CI; podmnožina odpovídá hashům |
+| 1, 2 **G** | 0 | kontrolní hodnota seedu; stejné bajty ve WSL i v CI; podmnožina odpovídá hashům |
 | 3 | 1 | shoda se schématem `inference-log-v1`; hash modelu |
 | 4 až 7 | 3 | detektory proti každému případu `stats-golden-v1` a proti `scipy`; čísla kroku 6 |
 | 8, 9 | 4 až 7 | prahy a plán mají hash; `control_b` ani `drift` nikdo neskóroval |
@@ -227,7 +227,7 @@ Pořadí podle pravidel: problem; decision; metric and plan before the score; ba
 **Leak test** v `ci/offline.sh` (B19-25): kód ani zip monitoru neobsahují a nečtou injekční manifest, `dgp.yaml` ani `labels.ndjson`; klíče, názvy souborů, ID, soupis běhu a pole řádků pod `drill/` nejmenují typ driftu, počátek ani kanál; label se nepoužije dřív než po 3 dávkách. Každá část má i případ, který musí selhat.
 
 ## Kroky vlastníka
-1. Rozhodnout otázky 2 a 3, které blokují Session A.
+1. Rozhodnout zbylé Otevřené otázky, 6 až 8 před Session B. Session A žádná neblokuje.
 2. Vlna 1 sondy; sloučit oprávnění; aplikovat bootstrap a `16-base` (okno vlastníka 1 v Briefu 16); vlna 2 sondy.
 3. Tag `plan-b19-v1` před skórováním `control_b` a `drift`.
 4. Přijmout ADR 0002 a dát souhlas s `drift-drills.yml`; schválit apply `19-monitor` v prostředí `ds`.
@@ -305,11 +305,7 @@ Jen ze zbylého času, podle zadání.
 - [ ] Vlastník umí odpovědět na pět otázek z oddílu „Understanding check“.
 
 ## Otevřené otázky
-Seřazené podle toho, co blokují. Výchozí volba není rozhodnutí. Čísla uzavřených otázek se znovu nepoužívají.
-
-### Blokuje Session A
-2. **Agent brány.** `.claude/agents/public-repo-security.md` v repozitáři není, a bez něj brána podle pravidel neprošla. Soubory kroku 0 a sada z kroku 2 se tedy nedají commitnout. **Výchozí volba:** dodat ho v commitu 0, jak plánuje Brief 16.
-3. **Délka drift proudů** (rozhodnutí 24), před krokem 1. Originály ji neuvádějí. **Výchozí volba:** 60 dávek; dá to 2,18 milionu řádků proti „asi 2,2 milionu“ v zadání a nejpozdější počátek 40 s H = 15 skončí v dávce 54.
+Session A žádná neblokuje. Seřazené podle toho, co blokují. Výchozí volba není rozhodnutí. Čísla uzavřených otázek se znovu nepoužívají.
 
 ### Před Bránou 1 a Session B
 6. **Souhlas s `drift-drills.yml`** jako změnou mimo `brief-19/` a přijetí ADR 0002. `docs/lab-settings.md` povoluje `id-token: write` jen v jobu, který jmenuje přijaté ADR. **Výchozí volba:** obojí ano.
@@ -324,6 +320,8 @@ Seřazené podle toho, co blokují. Výchozí volba není rozhodnutí. Čísla u
 | Otázka | Odpověď |
 |---|---|
 | 1: platnost `docs/lab-settings.md` | schválil vlastník 24. 12. 2026; u nastavení má přednost před plánem |
+| 2: agent brány | `.claude/agents/public-repo-security.md` je v repozitáři od prvního commitu `200e0a6` |
+| 3, rozhodnutí 24: délka drift proudů | 60 dávek, rozhodl vlastník 24. 12. 2026; celkem 2,18 milionu řádků, nejpozdější počátek 40 s H = 15 skončí v dávce 54 |
 | 4: číselné ID repozitáře `project52` | zapsané v `docs/lab-settings.md` i s prefixem subjektu pro trust policy |
 | 5: předání role v sondě | `iam:PassRole` mají `rl-ds-ci-apply` a `rl-ds-operator`, jen pro `rl-ds-fn-*` a Lambdu; rozhodl vlastník 24. 12. 2026, zapsáno v `brief-16/PLAN.md`, oddíl „Uzavřené“ |
 | rozhodnutí 26: zpožděné labely jako vstup | uzavřeno zadáním a interfaces §5, viz krok 3 |
