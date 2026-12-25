@@ -1,0 +1,76 @@
+{
+ "a": [
+  {
+   "alarm_within_60": 1159,
+   "alarm_within_60_interval": [
+    0.054751,
+    0.061278
+   ],
+   "given": 931,
+   "mean_interval": [
+    914.688605,
+    940.211895
+   ],
+   "mean_run_length": 927.45025,
+   "row": "iid",
+   "runs": 20000,
+   "total_steps": 18549005
+  },
+  {
+   "alarm_within_60": 8451,
+   "alarm_within_60_interval": [
+    0.415691,
+    0.429432
+   ],
+   "given": 110,
+   "mean_interval": [
+    103.564505,
+    106.300095
+   ],
+   "mean_run_length": 104.9323,
+   "row": "ar1",
+   "runs": 20000,
+   "total_steps": 2098646
+  }
+ ],
+ "b": [
+  {
+   "alarmed": 996,
+   "given": 0.06,
+   "interval": [
+    0.046826,
+    0.052906
+   ],
+   "row": "known",
+   "runs": 20000,
+   "share": 0.05
+  },
+  {
+   "alarmed": 4497,
+   "given": 0.23,
+   "interval": [
+    0.219079,
+    0.230701
+   ],
+   "row": "ref-2000",
+   "runs": 20000,
+   "share": 0.22
+  },
+  {
+   "alarmed": 1327,
+   "given": 0.06,
+   "interval": [
+    0.062939,
+    0.069888
+   ],
+   "row": "ref-20000",
+   "runs": 20000,
+   "share": 0.07
+  }
+ ],
+ "h": 5.0,
+ "k": 0.5,
+ "schema": "method-tables/v1",
+ "seed": 20270101,
+ "source": "sim"
+}

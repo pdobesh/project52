@@ -13,7 +13,7 @@ export OPENBLAS_NUM_THREADS=1
 
 python="${PYTHON:-python}"
 not_run=()
-PENDING=("frozen set subset" "analysis plan" "demo on the stub" "claims" "README blocks")
+PENDING=("analysis plan" "demo on the stub" "claims" "README blocks")
 
 pending() {
   local item
@@ -133,6 +133,17 @@ demo() {
   diff <("$python" -m b19_monitor.demo) tests/golden/demo-output.txt
 }
 when "demo on the stub" "b19_monitor/demo.py tests/golden/demo-output.txt plan/thresholds-v1.json" demo
+
+# The committed method tables equal a rebuild.
+method_tables() {
+  "$python" - <<'PY'
+import pathlib, sys
+from b19_score import tables
+if tables.to_bytes(tables.build()) != pathlib.Path("results/detail/method-tables-v1.json").read_bytes():
+    sys.exit("offline.sh: the method tables differ from the committed file")
+PY
+}
+when "method tables" "b19_score/tables.py results/detail/method-tables-v1.json" method_tables
 
 # Method tables, claims and README blocks: their modules are checked by pytest above; the commands below
 # run when the module exists.
