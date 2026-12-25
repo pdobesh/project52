@@ -33,6 +33,10 @@ def publish(deps, data, registry_bucket, model_id=MODEL_ID):
     return version, package_sha256
 
 
+def evidence_id(artefact_sha256, model_id=MODEL_ID):
+    return f"ev:model:{model_id}@{artefact_sha256[:16]}"
+
+
 def log_json(deps, run_id, name, record):
     put_once(deps, deps.runs_bucket, f"release-log/{run_id}/{name}", dumps(record).encode())
 
@@ -63,7 +67,14 @@ def release(deps, run_id, manifest, build, golden_tasks, golden_labels, replay_t
     record = {"run_id": run_id, "started_at": iso(started), "version": version,
               "package_sha256": package_sha256, "artefact_sha256": artefact,
               "previous_version": prior["version"],
-              "previous_artefact_sha256": prior["artefact_sha256"], "p0_source": p0_source}
+              "previous_artefact_sha256": prior["artefact_sha256"], "p0_source": p0_source,
+              "evidence": evidence_id(artefact)}
+    if version == prior["version"]:
+        # Lambda publishes no new version for unchanged code, and an alias cannot weight its own
+        # version: this package is live already, a repeated job only has the hand-over left.
+        record["outcome"] = "already_live"
+        log_json(deps, run_id, "release.json", record)
+        return record
     record["gate"] = gate.evaluate(deps.lambda_, version, artefact, golden_tasks,
                                    golden_labels, p0)
     if not record["gate"]["passed"]:
@@ -102,8 +113,10 @@ def demo(deps, run_id, artefact_sha256, build, tasks, registry_bucket):
     record = {"run_id": run_id, "version": version, "package_sha256": package_sha256,
               "artefact_sha256": artefact_sha256, "requests": len(tasks[:10]),
               "answered": len(answered), "errors": sent["errors"],
-              "evidence": f"ev:model:{MODEL_ID}@{artefact_sha256[:16]}"}
+              "inference_log_keys": sent["log_keys"], "evidence": evidence_id(artefact_sha256)}
     log_json(deps, run_id, "release.json", record)
     if len(answered) != len(tasks[:10]):
         raise ReleaseError("demo requests were not all answered by the new model")
+    if len(sent["log_keys"]) != len(tasks[:10]):
+        raise ReleaseError("demo requests did not all write an inference log")
     return record

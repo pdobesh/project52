@@ -5,6 +5,7 @@ The decision table of brief-17/PLAN.md, step 9; the first row that matches wins:
     state is rolled_back, no item, or the event is older than updated_at  -> log only
     the alias has weights                                                -> delete them
     no weights, state live                                               -> alias to previous_version
+        (log only when the move would follow an alarm whose data began before updated_at)
     no weights, state canary                                             -> only write rolled_back
 
 The alias changes with its RevisionId and the item on its revision. After a conflict both are read again.
@@ -36,6 +37,14 @@ def stamp(moment: datetime) -> str:
 def parse_time(text: str) -> datetime:
     moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def data_start(state: dict) -> datetime | None:
+    """Start of the oldest datapoint behind the alarm; None when the event does not say (set-alarm-state)."""
+    try:
+        return parse_time(json.loads(state["reasonData"])["startDate"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
 
 
 def is_conflict(error: Exception) -> bool:
@@ -103,9 +112,15 @@ class Rollback:
         elif item["state"] == "live":
             target = item.get("previous_version")
             if not target:
-                raise RollbackError("state is live and there is no previous_version")
+                # The demo leaves the first version live: there is nothing to go back to.
+                return self.report("ignored", detail, reason="no_previous")
             action = "already_on_previous" if version == target else "moved_to_previous"
             if version != target:
+                # A restore writes the item while the minute of the bad canary is still unevaluated: its
+                # alarm is newer than updated_at but says nothing about the version that is live now.
+                since = data_start(detail["state"])
+                if since is not None and since < parse_time(item["updated_at"]):
+                    return self.report("ignored", detail, reason="data_before_update")
                 self.update_alias(alias, target)
             version = target
         else:

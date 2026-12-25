@@ -1,9 +1,11 @@
 """Tamper drill, offline part (plan step 16): each bad artefact is refused before any package is built.
 
-Attestations are stood in for by a set of attested digests: the real bundle and trust root come from the
-first demo, so "attested by another workflow or branch" is not covered here.
+Attestations are stood in for by a set of attested digests; "another workflow or branch" by a fake gh that
+compares the two flags. The last test checks a real bundle once the first demo has saved one; its file
+names and "another branch" as the case (question 15) are proposals, not approved.
 """
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -91,6 +93,40 @@ def test_pickle(tmp_path):
     named, objects = registry(bad)
     assert refused_by(tmp_path, named, objects,
                       attested_by(bad, manifest_of(objects))) == "pickle"
+
+
+@pytest.mark.parametrize("made_by", [
+    {"--source-ref": "refs/heads/other"},
+    {"--signer-workflow": "owner/repo/.github/workflows/other.yml"}])
+def test_attested_by_another_workflow_or_branch(tmp_path, made_by):
+    named, objects = registry()
+    expected = {"--source-ref": "refs/heads/main",
+                "--signer-workflow": f"owner/repo/{verify.WORKFLOW}"}
+    made = dict(expected, **made_by)
+
+    def runner(command, **_):
+        class Done:
+            ok = all(command[command.index(flag) + 1] == value for flag, value in made.items())
+            returncode = 0 if ok else 1
+            stderr = "verifying with issuer: expected SourceRepositoryRef to be main, got other"
+
+        return Done
+
+    assert refused_by(tmp_path, named, objects,
+                      lambda path: verify.gh_verify(path, "owner/repo", runner=runner)
+                      ) == "model_attestation"
+
+
+SAVED = Path(__file__).resolve().parent / "fixtures" / "attestation"
+
+
+@pytest.mark.skipif(not SAVED.is_dir(), reason="no saved bundle yet: the first demo makes it")
+def test_saved_bundle_is_refused_for_another_branch():
+    assert shutil.which("gh"), "a saved bundle needs gh"
+    how = {"bundle": SAVED / "bundle.jsonl", "trusted_root": SAVED / "trusted_root.jsonl"}
+    repo = (SAVED / "repo.txt").read_text(encoding="utf-8").strip()
+    assert verify.gh_verify(SAVED / "model.onnx", repo, **how) is True
+    assert verify.gh_verify(SAVED / "model.onnx", repo, source_ref="refs/heads/other", **how) is False
 
 
 def test_changed_bundle(tmp_path):

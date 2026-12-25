@@ -6,7 +6,8 @@ import sys
 ACCOUNT = re.compile(r"(?<![0-9a-zA-Z])\d{12}(?![0-9a-zA-Z])")
 LOG_PREFIX = "/aws/lambda/rl-ds-model"
 PARAMETER = "/rl/ds/model/enabled"
-ALARM_PREFIX = "rl-ds-model-"
+# By name: the operator policy cannot grant DescribeAlarms for a name prefix.
+ALARMS = ["rl-ds-model-errors", "rl-ds-model-duration", "rl-ds-probe-alarm"]
 PREFIXES = {"registry": ("snapshots/", "models/", "releases/", "packages/17-serve/"),
             "runs": ("inference-log/", "labels/", "release-log/")}
 
@@ -19,8 +20,8 @@ def collect(logs, ssm, cloudwatch, s3, table, buckets):
     found = ssm.describe_parameters(
         ParameterFilters=[{"Key": "Name", "Values": [PARAMETER]}])["Parameters"]
     lines += [f"parameter {entry['Name']}" for entry in found]
-    for page in cloudwatch.get_paginator("describe_alarms").paginate(AlarmNamePrefix=ALARM_PREFIX):
-        lines += [f"alarm {alarm['AlarmName']}" for alarm in page["MetricAlarms"]]
+    lines += [f"alarm {alarm['AlarmName']}"
+              for alarm in cloudwatch.describe_alarms(AlarmNames=ALARMS)["MetricAlarms"]]
     for name, prefixes in PREFIXES.items():
         for prefix in prefixes:
             versions = markers = 0

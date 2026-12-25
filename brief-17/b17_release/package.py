@@ -60,8 +60,11 @@ def write_zip(entries: dict, target: Path) -> str:
 
 
 def zip_folder(folder: Path, target: Path) -> str:
+    # A wheel's RECORD lists the hashes of its console scripts, whose first line is the path of the
+    # building interpreter: two machines would build different bytes.
     return write_zip({path.relative_to(folder).as_posix(): path.read_bytes()
-                      for path in folder.rglob("*") if path.is_file() and "__pycache__" not in path.parts}, target)
+                      for path in folder.rglob("*") if path.is_file() and "__pycache__" not in path.parts
+                      and not (path.name == "RECORD" and path.parent.name.endswith(".dist-info"))}, target)
 
 
 def release(base: Path, model: Path, manifest: Path, out: Path,

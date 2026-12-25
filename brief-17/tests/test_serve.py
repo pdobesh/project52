@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -134,6 +136,21 @@ class ServeTest(unittest.TestCase):
         response = self.run_app(self.app(s3=S3(TimeoutError())))
         self.assertIsNone(response["log_key"])
         self.assertEqual(len(response["results"]), 1)
+
+    def test_app_is_built_in_the_init_phase_of_lambda(self):
+        code = (
+            "import sys, types\n"
+            "boto3, core, config = (types.ModuleType(n) for n in ('boto3', 'botocore', 'botocore.config'))\n"
+            "made = []\n"
+            "boto3.client = lambda name, config=None: made.append(name) or name\n"
+            "config.Config = lambda **kw: None\n"
+            "sys.modules.update({'boto3': boto3, 'botocore': core, 'botocore.config': config})\n"
+            "sys.path.insert(0, sys.argv[1])\n"
+            "from b17_serve import handler\n"
+            "print(handler._app is not None, made)\n")
+        done = subprocess.run([sys.executable, "-B", "-c", code, str(ROOT)], capture_output=True, text=True,
+                              env=dict(os.environ, AWS_LAMBDA_FUNCTION_NAME="rl-ds-model"), check=False)
+        self.assertEqual(done.stdout.strip(), "True ['ssm', 's3']", done.stderr)
 
     def test_bad_requests(self):
         app = self.app()

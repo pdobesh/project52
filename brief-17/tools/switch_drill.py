@@ -59,6 +59,10 @@ def main(argv=None):
     parser.add_argument("tasks", help="tasks.ndjson; the first line is sent")
     parser.add_argument("--out", default=str(ROOT / "results" / "detail" / "b17-switch.json"))
     args = parser.parse_args(argv)
+    out = Path(args.out)
+    if out.exists():  # an earlier result, a failed one too, stays
+        print(f"{out.name} exists: give another --out; nothing changed", file=sys.stderr)
+        return 2
     with open(args.tasks, encoding="utf-8") as handle:
         task = json.loads(handle.readline())
 
@@ -67,7 +71,6 @@ def main(argv=None):
     from b17_release.clients import Lambda
 
     result = run(Lambda(), boto3.client("ssm", region_name="eu-north-1"), task, Clock())
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8",
                    newline="\n")

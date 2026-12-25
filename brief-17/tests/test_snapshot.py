@@ -77,6 +77,16 @@ class SnapshotTest(unittest.TestCase):
                 self.assertEqual("label_observed" in row, row["split"] in ("train", "test"))
                 self.assertNotIn("fault_class", row)
 
+    def test_negative_zero_is_zero(self):
+        self.assertEqual(dumps([-0.0, -1e-9]), dumps([0.0, 0.0]))
+
+    def test_load_keeps_no_calibration_labels(self):
+        tasks = make_tasks()
+        entry = write_set(self.tmp / "a", tasks)
+        data = taskset.load(self.tmp / "a", entry)
+        self.assertEqual(set(data.labels),
+                         {t["task_id"] for t in tasks if t["split"] in ("train", "test")})
+
     def test_order_does_not_matter_but_values_do(self):
         first = self.build("a", make_tasks())
         self.assertEqual(self.build("b", make_tasks()[::-1]), first)

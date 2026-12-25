@@ -118,7 +118,12 @@ def _run(deps, prior, run_id, version, artefact_sha256, tasks, labels, source):
         point_to(deps, prior, {key: prior[key] for key in ("state", "run_id")})
         return dict(result, outcome="not_promoted")
 
-    revision_id = deps.lambda_.get_alias(FUNCTION, ALIAS)["revision_id"]
+    alias = deps.lambda_.get_alias(FUNCTION, ALIAS)
+    # Alarm history can lag behind the rollback function: its own marks count too.
+    if (version not in alias["weights"]
+            or deps.registry.get(ALIAS_KEY)["state"] == "rolled_back"):
+        return _rolled_back(deps, prior, run_id, start, result)
+    revision_id = alias["revision_id"]
     # The item is written before the alias moves, so a rollback after a dead job is right.
     try:
         write_item(deps, {"version": version, "artefact_sha256": artefact_sha256,

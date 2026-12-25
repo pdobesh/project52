@@ -64,6 +64,26 @@ class PromptTest(unittest.TestCase):
             self.assertIsNone(prompting.parse_answer(bad, tool))
 
 
+class TagTest(unittest.TestCase):
+    def runner(self, tags, plan):
+        def run(command, **_):
+            tag = command[-1].split(":")[0]
+            done = command[3] == "show" and tag in tags
+            return type("Done", (), {"returncode": 0 if done else 1,
+                                     "stdout": json.dumps(plan).encode()})()
+        return run
+
+    def test_tags(self):
+        plan = planfile.load_plan()
+        run_live.check_tags("prompt-dev-01", plan, self.runner({"plan-b17-v1"}, plan))
+        both = {"plan-b17-v1", "plan-b18-v1"}
+        run_live.check_tags("scoreboard", plan, self.runner(both, plan))
+        for suite, tags, tagged in (("prompt-dev-01", set(), plan), ("scoreboard", {"plan-b17-v1"}, plan),
+                                    ("prompt-dev-01", both, {**plan, "tag": "other"})):
+            with self.assertRaises(run_live.Refuse):
+                run_live.check_tags(suite, plan, self.runner(tags, tagged))
+
+
 class UnitTest(unittest.TestCase):
     def test_trials_are_not_pooled(self):
         ids = [f"t{i}" for i in range(200)]
@@ -109,8 +129,13 @@ class QueueTest(unittest.TestCase):
         self.assertEqual((code, len(backend.requests), len(rows)), (0, 8, 8))
         lock = select_prompt.select(rows, plan, list(grading.load_tasks(STUB, "development")))
         self.assertEqual(lock["prompt"], "prompt-01")
+        self.assertFalse(lock["tuning_finished"])
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "prompt-lock.json"
+            path.write_text(json.dumps(lock), encoding="utf-8")
+            with self.assertRaises(run_live.Refuse):
+                self.run_suite("scoreboard", plan, "test", path)
+            lock = {**lock, "tuning_finished": True}
             path.write_text(json.dumps(lock), encoding="utf-8")
             code, backend, rows = self.run_suite("scoreboard", plan, "test", path)
             self.assertEqual((code, len(backend.requests), len(rows)), (0, 24, 48))
@@ -129,6 +154,22 @@ class QueueTest(unittest.TestCase):
         with self.assertRaises(run_live.Refuse) as caught:
             self.run_suite("prompt-dev-01", plan, "development", used=1195)
         self.assertEqual(caught.exception.code, 3)
+
+    def test_broken_tool_use_is_a_wrong_row_and_other_errors_stop(self):
+        from evalqueue import ModelCallError, Queue
+        from evalqueue.fake import FakeBackend
+
+        for text, want in (("model call: ModelErrorException", 0), ("model call: ThrottlingException", 1)):
+            def respond(request, text=text):
+                raise ModelCallError(text)
+
+            backend = FakeBackend(respond, run_id="b17-20270113T220000Z-5e6f7a8b")
+            code = run_live.run_suite("prompt-dev-00", stub_plan(), STUB,
+                                      lambda n, p, c: Queue(f"b17-{n}", backend, p, c, 1))
+            rows = [json.loads(line) for name, body in backend.store.items()
+                    if name.startswith("attempts/") for line in body.decode().splitlines()]
+            self.assertEqual((code, len(rows)), (want, 0 if want else 3))
+            self.assertTrue(all(r["outcome"] == "no_answer" and r["violation"] for r in rows))
 
     def test_smoke_suite(self):
         code, backend, _ = self.run_suite("prompt-dev-00", stub_plan(), "development")

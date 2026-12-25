@@ -1,35 +1,110 @@
 # Brief 17: model release path
 
-Skeleton. No result is reported yet; every number will come from `tools/build_readme.py`.
+Nothing has run in AWS or GitHub yet, so no result is reported. Every acceptance check is **not met**
+(`validation/claims.yaml`). The offline parts are built. The owner's remaining steps are in
+`docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that
+no file under `results/` holds the measurement.
 
 ## Problem
 
+A classifier that names the fault class of a simulated alert has to travel from a pinned data snapshot
+to a served version without a step that trusts an unchecked file, and a bad release has to be stopped
+or taken back in a time that was measured, not assumed.
+
 ## Decision
+
+One release path (`docs/adr/0001-release-path.md`, accepted):
+
+1. The `train` job builds the snapshot and the model, gates ONNX parity and pickle files, attests model
+   and manifest, and stores them write-once in the registry.
+2. The `release` job starts after the owner's approval in `ds-release`, verifies the attestations and
+   publishes a Lambda version.
+3. A golden gate, a weighted alias on replayed requests, two alarms and a rollback function decide
+   whether the version stays.
+4. A switch parameter and a digest check make the fixed rules answer instead of the model.
 
 ## Metric and plan
 
-Stated before any score.
+The plan is `plan/release-plan-v1.yaml`. It is a **draft**: not approved, not tagged, and the hashes of
+the frozen task sets and of the golden list are still to be filled in. No live call, drill or use of
+the protected labels may happen before the tag `plan-b17-v1`.
+
+- Release path: for each planted fault, where the release stopped, seconds to alarm, seconds from alarm
+  to alias, and replayed requests answered by the bad version. The unit is the drill run.
+- Scoreboard: correct answers k of n tasks with an exact interval. Primary comparison, the only one with
+  a test: model against rules on the `test` split of `triage-v1`, exact McNemar, two-sided. All other
+  comparisons are descriptive.
+- Nova Lite: a task is correct when at least 2 of 3 trials are correct. Intervals are over tasks, never
+  over trials.
+- Detectable difference (calculated, not measured; power 0.80; share of discordant tasks 0.2 to 0.4):
+  4.5 to 6.0 points on 1,000 tasks and 9.5 to 13.0 points on 200 tasks. A smaller difference is not
+  interpreted.
+- Call cap: 1,800, prompt development, repeats and smoke calls included.
+
+Cascade threshold and `temperature` (plan question 14) and the form of the "other branch" tamper case
+(question 15) are proposals, not approved. So are two extra permissions (question 13).
 
 ## Baseline
+
+Majority class (most frequent observed label of `train`) and fixed rules (`b17_rules/rules-v1.json`):
+one threshold on each of `x_01` to `x_06`, `abstain` when none is passed. `x_07` to `x_10` have no
+stated meaning and the rules do not use them. The rules were committed before any model was trained.
+
+### Measured baseline
+
+Not run.
 
 ## Counts with intervals
 
 ### Release path
 
+Not run.
+
 ### Measured rows
+
+Not run.
 
 ### Scoreboard
 
+Not run.
+
 ## Cost
+
+No cost is measured. The brief planned about 0.6 USD of model calls (an estimate from third-party token
+prices) with a cap of 3 USD. The measured cost per release and per idle day appears under "Measured
+rows" as an estimate from measured use (`tools/cost.py`).
 
 ## Failures
 
+No live run has been made, so there is no run failure, false alarm or wrongly stopped release to
+report. Failed runs and false alarms will stay in the tables.
+
 ## What this does not show
 
+- Requests are replayed, not real; a canary here says nothing about users or production.
+- Tasks are simulated; the order of the arms depends on the published noise settings.
+- The planned drill has too few runs for a rate. The split of a weighted alias is by chance.
+- An attestation shows where a file was built, not that its training data was clean.
+- The gate's `p0` comes from out-of-fold predictions on `train`, which has four variants per group,
+  while calibration has one, so the two shares may differ.
+- The "attested by another branch" case, if question 15 is approved, is a valid bundle verified against
+  another source ref, not a bundle built on another branch.
+- Offline latencies are one task at a time on one machine, without network. Cost is an estimate, not a
+  bill.
+- Alias revisions, alarm history, offline verification of the attestation and the clean-up of a
+  cancelled job are assumptions until the probe and the demo.
+- The holdout score of the released model belongs to Brief 18 and is not here yet.
+- No regulated use; synthetic data.
+
 ## Run it
+
+Offline checks, with the hashed requirements installed (no AWS):
 
 ```bash
 bash ci/offline.sh
 ```
 
 ## AI assistance
+
+A coding agent (Claude) wrote the plan details, code, tests and documents of this folder. What the
+owner reviewed or changed is recorded in `DECISIONS.md`.

@@ -97,6 +97,16 @@ class PackageTest(unittest.TestCase):
         row = self.run_zip(self.tmp / "release.zip")
         self.assertEqual((row["fallback"], row["pred"], row["model_id"]), (False, "memory_leak", "triage-clf"))
 
+    def test_wheel_record_with_the_interpreter_path_is_left_out(self):
+        hashes = []
+        for name in ("a", "b"):
+            info = self.tmp / name / "numpy-1.dist-info"
+            info.mkdir(parents=True)
+            (info / "METADATA").write_text("Name: numpy")
+            (info / "RECORD").write_text(f"../../bin/f2py,sha256={name},1")
+            hashes.append(package.zip_folder(self.tmp / name, self.tmp / f"{name}.zip"))
+        self.assertEqual(hashes[0], hashes[1])
+
     def test_wrong_model_and_second_model_are_refused(self):
         base, _ = self.base("base")
         onnx, manifest = self.model("0" * 64)

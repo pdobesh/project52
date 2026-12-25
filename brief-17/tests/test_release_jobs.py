@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import test_canary as fake  # noqa: E402
-from b17_release import canary, inputs, jobs, package  # noqa: E402
+from b17_release import canary, clients, inputs, jobs, package  # noqa: E402
 from b17_release.common import ALIAS_KEY, ReleaseError, sha256_hex  # noqa: E402
 
 SHAS_DATA = {name: f"\x08model {name}".encode() for name in
@@ -119,6 +119,10 @@ def test_release_and_hand_over(tmp_path):
     (predicted,) = logged(world, "predictions-v1.jsonl")
     assert len(predicted.splitlines()) == 3 * (200 + 600 + 4)
     assert logged(world, "oof.jsonl") == [b"{}\n"]
+    assert logged(world, "manifest.json") == [world.deps.store.objects[
+        "reg", f"models/triage-clf/{sha}/manifest.json"]]
+    (saved,) = logged(world, "release.json")
+    assert json.loads(saved)["evidence"] == f"ev:model:triage-clf@{sha[:16]}"
     # pull_results.py of Brief 16 takes every .ndjson for result lines.
     assert not [key for _, key in world.deps.store.objects
                 if key.startswith("release-log/") and key.endswith(".ndjson")]
@@ -141,6 +145,50 @@ def test_unverified_model_stops_before_any_change(tmp_path):
     with pytest.raises(Exception, match="model_attestation"):
         jobs.normal_release(job, world.plan, "e" * 64)
     assert world.deps.lambda_.pending is None and not (job.work / jobs.STATE).exists()
+
+
+def test_repeated_release_job_only_hands_over(tmp_path):
+    world = World(tmp_path)
+    sha = world.put_model("released")
+    lam = world.deps.lambda_
+    env = {"TRAIN_OUTPUT": output(artefacts=[sha])}
+    assert jobs.normal_release(world.job(**env), world.plan, "e" * 64)["outcome"] == "promoted"
+    live = lam.version
+    lam.publish_version = lambda function: live  # what Lambda does for unchanged code
+    world.deps.clock.sleep(1)
+    record = jobs.normal_release(world.job(**env), world.plan, "e" * 64)
+    assert record["outcome"] == "already_live"
+    assert (lam.version, lam.weights) == (live, {})
+    assert len(logged(world, "predictions-v1.jsonl")) == 2
+
+
+def test_release_saves_what_gh_said(tmp_path):
+    world = World(tmp_path)
+    sha = world.put_model("released")
+    job = world.job(TRAIN_OUTPUT=output(artefacts=[sha]))
+
+    class Done:
+        returncode, stdout, stderr = 0, "verified for account " + "1" * 12, ""
+
+    job.attested = jobs.gh_attested(lambda: "owner/repo", job.gh_log, lambda command, **_: Done)
+    jobs.normal_release(job, world.plan, "e" * 64)
+    (saved,) = logged(world, "attestation-verify.json")
+    checks = json.loads(saved)["checks"]
+    assert [c["file"] for c in checks] == ["model.onnx", "manifest.json"]
+    assert checks[0]["sha256"] == sha and checks[0]["exit_code"] == 0
+    assert "verified" in checks[0]["output"] and "1" * 12 not in checks[0]["output"]
+
+
+def test_registry_condition_uses_a_name_placeholder():
+    calls = []
+
+    class Table:
+        def put_item(self, **args):
+            calls.append(args)
+
+    clients.Registry(Table()).put_alias({"model_id": "triage-clf", "revision": 3}, 2)
+    assert calls[0]["ConditionExpression"] == "#r = :r"
+    assert calls[0]["ExpressionAttributeNames"] == {"#r": "revision"}
 
 
 def test_demo_ends_on_the_rules(tmp_path):
@@ -171,6 +219,11 @@ def test_cleanup_after_a_dead_run(tmp_path):
     assert world.deps.registry.get(ALIAS_KEY)["state"] == "live"
 
 
+def predicted(world, artefact):
+    (world.root / "handover" / "predictions-v1.ndjson").write_text(
+        json.dumps({"arm": "model", "artefact_sha256": artefact}) + "\n")
+
+
 def drill_world(tmp_path):
     world = World(tmp_path)
     for name in SHAS:
@@ -187,6 +240,7 @@ def drill_world(tmp_path):
         {"outcome": "promoted", "version": "2", "package_sha256": lam.code["2"],
          "artefact_sha256": SHAS["released"], "previous_version": "1",
          "previous_artefact_sha256": fake.OLD}))
+    predicted(world, SHAS["released"])
     build = {"canonical_sha256": "a" * 64, "artefact_sha256": "b" * 64, "cpu": "x"}
     env = {"TRAIN_OUTPUT": output(silent=[SHAS[f"silent{i}"] for i in range(4)],
                                   good=[SHAS[f"good{i}"] for i in range(4)]),
@@ -216,6 +270,17 @@ def test_drill_needs_the_committed_release(tmp_path):
     (world.root / inputs.RELEASED_FILE).unlink()
     with pytest.raises(ReleaseError, match="no release"):
         jobs.rollback_drill(world.job(**env), world.plan, "e" * 64)
+
+
+def test_drill_stops_without_the_predictions(tmp_path):
+    world, env = drill_world(tmp_path)
+    (world.root / "handover" / "predictions-v1.ndjson").unlink()
+    with pytest.raises(ReleaseError, match="predictions-v1"):
+        jobs.rollback_drill(world.job(**env), world.plan, "e" * 64)
+    predicted(world, "f" * 64)
+    with pytest.raises(ReleaseError, match="another artefact"):
+        jobs.rollback_drill(world.job(**env), world.plan, "e" * 64)
+    assert world.deps.lambda_.pending is None
 
 
 def test_plan_tag(tmp_path):

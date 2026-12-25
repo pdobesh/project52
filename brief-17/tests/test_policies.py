@@ -42,14 +42,18 @@ PROBE_LOGS = [arn("log", n) + ":*" for n in ("rl-ds-probe-lambda", "rl-ds-probe-
 PACKAGES = [arn("s3", "rl-ds-registry/packages/17-serve/*")]
 
 
+UNNAMED = {"logs:DescribeLogGroups", "ssm:DescribeParameters"}
+
+
 def rights(*rows):
     """Rows of (service, "Action Action", resources) as a set of (action, resource)."""
     return {(f"{service}:{a}", r) for service, actions, resources in rows for a in actions.split() for r in resources}
 
 
 READS = [
-    ("lambda", "GetFunction GetFunctionCodeSigningConfig GetFunctionConfiguration GetPolicy ListTags "
+    ("lambda", "GetFunction GetFunctionCodeSigningConfig GetFunctionConfiguration ListTags "
                "ListVersionsByFunction", BOTH),
+    ("lambda", "GetPolicy", [ROLLBACK]),
     ("lambda", "GetAlias", [MODEL]),
     ("cloudwatch", "DescribeAlarms ListTagsForResource", ALARMS),
     ("events", "DescribeRule ListTagsForResource ListTargetsByRule", RULE),
@@ -69,7 +73,7 @@ EXPECTED = {
                              arn("s3", "rl-ds-runs/release-log/*")]),
         ("lambda", "PublishVersion UpdateFunctionCode GetAlias UpdateAlias", [MODEL]),
         ("lambda", "GetFunctionConfiguration InvokeFunction", MODELS),
-        ("dynamodb", "GetItem PutItem UpdateItem", TABLE),
+        ("dynamodb", "GetItem PutItem", TABLE),
         ("cloudwatch", "DescribeAlarmHistory DescribeAlarms", ALARMS),
     ),
     "rl-ds-fn-model": rights(
@@ -83,13 +87,15 @@ EXPECTED = {
         ("logs", "CreateLogStream PutLogEvents", [GROUPS[1] + ":*"]),
     ),
     "rl-ds-fn-probe": rights(("logs", "CreateLogGroup CreateLogStream PutLogEvents", PROBE_LOGS)),
-    "rl-ds-ci-plan.brief-17": rights(*READS, ("s3", "GetObject", PACKAGES)),
+    # No read of packages/: the base of Brief 16 denies rl-ds-ci-plan every object of the registry.
+    "rl-ds-ci-plan.brief-17": rights(*READS),
     "rl-ds-ci-apply.brief-17": rights(
         *READS,
         ("s3", "GetObject PutObject", PACKAGES),
-        ("lambda", "CreateFunction DeleteFunction PublishVersion TagResource UntagResource UpdateFunctionCode "
-                   "UpdateFunctionConfiguration AddPermission CreateAlias DeleteAlias RemovePermission UpdateAlias",
-         [MODEL, ROLLBACK]),
+        ("lambda", "CreateFunction DeleteFunction TagResource UntagResource UpdateFunctionCode "
+                   "UpdateFunctionConfiguration", [MODEL, ROLLBACK]),
+        ("lambda", "PublishVersion CreateAlias DeleteAlias UpdateAlias", [MODEL]),
+        ("lambda", "AddPermission RemovePermission", [ROLLBACK]),
         ("cloudwatch", "DeleteAlarms PutMetricAlarm TagResource UntagResource", ALARMS),
         ("events", "DeleteRule PutRule PutTargets RemoveTargets TagResource UntagResource", RULE),
         ("ssm", "AddTagsToResource DeleteParameter PutParameter RemoveTagsFromResource", SWITCH),
@@ -101,12 +107,18 @@ EXPECTED = {
         ("lambda", "CreateAlias PublishVersion PutFunctionConcurrency UpdateFunctionCode", [PROBE_FN]),
         ("lambda", "InvokeFunction", [PROBE_FN, PROBE_FN + ":*"]),
         ("lambda", "AddPermission", [PROBE_AL]),
-        ("cloudwatch", "DeleteAlarms PutMetricAlarm SetAlarmState", [arn("alarm", "rl-ds-probe-alarm")]),
-        ("events", "DeleteRule PutRule PutTargets RemoveTargets", [arn("rule", "rl-ds-probe-alarm")]),
+        ("lambda", "GetFunctionConfiguration", [PROBE_FN, PROBE_AL]),
+        ("cloudwatch", "DeleteAlarms DescribeAlarms PutMetricAlarm SetAlarmState", [arn("alarm", "rl-ds-probe-alarm")]),
+        ("events", "DeleteRule DescribeRule PutRule PutTargets RemoveTargets", [arn("rule", "rl-ds-probe-alarm")]),
         ("logs", "DeleteLogGroup FilterLogEvents", PROBE_LOGS),
         ("s3", "DeleteObject DeleteObjectVersion PutObject", [arn("s3", "rl-ds-registry/probe/*")]),
         ("s3", "ListBucketVersions", ["arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1"]),
-        ("ssm", "GetParameter PutParameter", SWITCH),
+        ("ssm", "PutParameter", SWITCH),
+        # check_leftovers.py after the destroy of 17-serve.
+        ("s3", "ListBucketVersions", ["arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1"]),
+        ("cloudwatch", "DescribeAlarms", ALARMS),
+        ("logs", "DescribeLogGroups", ["*"]),
+        ("ssm", "DescribeParameters", ["*"]),
     ),
 }
 
@@ -125,12 +137,15 @@ def granted(policy):
 def problems(name, policy):
     found = []
     for statement in policy["Statement"]:
+        # AWS accepts no resource name for these two; the Region is the only limit.
+        unnamed = (set(statement.get("Action", [])) <= UNNAMED and statement.get("Resource") == ["*"]
+                   and statement.get("Condition") == {"StringEquals": {"aws:RequestedRegion": "eu-north-1"}})
         if statement.get("Effect") != "Allow" or "NotAction" in statement or "NotResource" in statement:
             found.append("only Allow with Action and Resource")
         if any(a.startswith(("iam:", "sts:")) or "*" in a or "?" in a for a in statement.get("Action", [])):
             found.append("forbidden action")
         if any(re.search(r"rl-ds-[A-Za-z0-9_-]*[*?]", r) or r == "*" or "rl-ds-holdout" in r
-               for r in statement.get("Resource", [])):
+               for r in ([] if unnamed else statement.get("Resource", []))):
             found.append("forbidden resource")
     if len(json.dumps(policy, separators=(",", ":")).replace("<ACCT>", "0" * 12)) > 6144:
         found.append("over 6,144 characters")

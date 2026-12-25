@@ -19,6 +19,7 @@ The drill takes new credentials before every run through tools/oidc_env.sh (ACCO
 No package is built before its model has passed verify.verify_release.
 """
 import importlib.util
+import inspect
 import json
 import os
 import re
@@ -74,6 +75,7 @@ class Job:
         self.work.mkdir(parents=True, exist_ok=True)
         self.bucket = need(env, "REGISTRY_BUCKET")
         self.verified = {}
+        self.gh_log = []  # what gh said about each file, saved with a release
 
     def read_json(self, bucket, key):
         return json.loads(self.fresh_deps().store.get(bucket, key))
@@ -97,6 +99,32 @@ class Job:
 
     def save_state(self, state):
         (self.work / STATE).write_text(json.dumps(state), encoding="utf-8")
+
+
+def gh_attested(repo, log, runner=None):
+    """attested(path) through verify.gh_verify; every answer of gh goes to `log`."""
+    # The default is the runner gh_verify itself would use, so a replaced gh_verify keeps its gh.
+    runner = runner or inspect.signature(verify.gh_verify).parameters["runner"].default
+    def attested(path):
+        def recording(command, **options):
+            done = runner(command, **options)
+            said = (getattr(done, "stdout", "") or "") + (getattr(done, "stderr", "") or "")
+            log.append({"file": Path(path).name, "sha256": inputs.file_sha256(path),
+                        "exit_code": done.returncode, "output": mask(said)})
+            return done
+
+        return verify.gh_verify(path, repo(), runner=recording)
+
+    return attested
+
+
+def save_evidence(job, deps, run_id, sha):
+    """The manifest and what gh said about it and the model, to release-log/ (step 14)."""
+    prefix = f"release-log/{run_id}/"
+    release.put_once(deps, deps.runs_bucket, prefix + "manifest.json",
+                     job.verified[sha][1].read_bytes())
+    release.log_json(deps, run_id, "attestation-verify.json",
+                     {"artefact_sha256": sha, "checks": job.gh_log})
 
 
 def demo(job):
@@ -150,13 +178,14 @@ def normal_release(job, plan, plan_hash):
     job.verify(deps, [sha], context["taskset_sha256"])
     run_id = new_run_id(job.clock)
     prior = canary.preflight(deps)
+    save_evidence(job, deps, run_id, sha)
     job.save_state({"mode": "release", "prior": prior, "done": False})
     record = release.release(
         deps, run_id, job.verified[sha][2], job.build, context["golden_tasks"],
         context["golden_labels"], context["replay_tasks"], context["replay_labels"], job.bucket,
         job.read_json, started=parse_iso(started) if started else None)
     job.save_state({"mode": "release", "prior": prior, "done": True})
-    if record["outcome"] == "promoted":
+    if record["outcome"] in ("promoted", "already_live"):
         hand_over(job, deps, run_id, sha, context)
     return record
 
@@ -186,7 +215,7 @@ def check_predictions(root, artefact):
     """After a drill alias#live must name the artefact that made predictions-v1 (B17-06)."""
     path = Path(root) / "handover" / "predictions-v1.ndjson"
     if not path.is_file():
-        return
+        raise ReleaseError("handover/predictions-v1.ndjson is missing: commit it before the drill")
     with open(path, encoding="utf-8") as handle:
         found = {row["artefact_sha256"] for row in map(json.loads, handle)
                  if row["arm"] == "model"}
@@ -308,10 +337,11 @@ def main(argv=None, env=os.environ):
                 take_credentials(env)
             return aws_deps(env, clock)
 
-        def attested(path):
-            return verify.gh_verify(path, need(env, "GITHUB_REPOSITORY", r"[\w.-]+/[\w.-]+"))
+        def repo():
+            return need(env, "GITHUB_REPOSITORY", r"[\w.-]+/[\w.-]+")
 
-        job = Job(env, fresh_deps, attested)
+        job = Job(env, fresh_deps, None)
+        job.attested = gh_attested(repo, job.gh_log)
         if command == "demo":
             result = demo(job)
         elif command == "cleanup":
@@ -328,7 +358,7 @@ def main(argv=None, env=os.environ):
             run = normal_release if command == "release" else rollback_drill
             result = run(job, plan, plan_hash)
         print(mask(dumps(result)))
-        if command == "release" and result["outcome"] != "promoted":
+        if command == "release" and result["outcome"] not in ("promoted", "already_live"):
             return 1
     except Exception as error:  # public logs: no traceback with ARNs
         print(mask(f"release job: {type(error).__name__}: {error}"), file=sys.stderr)

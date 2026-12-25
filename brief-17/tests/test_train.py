@@ -163,3 +163,22 @@ def test_training_never_writes_the_alias_item(tmp_path):
     assert [item for _, item in store.items] and all(item.startswith("version#") for _, item in store.items)
     source = (Path(publish.__file__)).read_text(encoding="utf-8")
     assert "alias#" not in source and "update_item" not in source
+
+
+def test_training_on_the_stub_end_to_end(tmp_path):
+    """The real stack: parity of both kinds, deterministic bytes, a manifest that fits its schema."""
+    for name in ("numpy", "sklearn", "skl2onnx", "onnx", "onnxruntime"):
+        pytest.importorskip(name)
+    jsonschema = pytest.importorskip("jsonschema")
+    from b17_data import snapshot
+    from b17_train import train
+
+    root = Path(__file__).resolve().parents[1]
+    taskset_dir = root / "tests" / "fixtures" / "triage-stub"
+    snapshot.build(taskset_dir, tmp_path / "snapshot", "c" * 40)
+    first, second = (train.run(tmp_path / "snapshot", tmp_path / name, "c" * 40,
+                               root / "requirements.txt", taskset_dir) for name in ("a", "b"))
+    schema = json.loads((root / "contracts" / "model-manifest-v1.schema.json").read_bytes())
+    jsonschema.validate(first, schema)
+    assert first["artefact_sha256"] == second["artefact_sha256"]
+    assert first["canonical_sha256"] == second["canonical_sha256"]

@@ -24,6 +24,16 @@ def test_arn_bucket_and_error_message():
         assert mask(raw) == expected
 
 
+def test_hyphenated_form_and_report(tmp_path):
+    spaced = "-".join(["1234"] * 3)
+    assert mask(f"Account ID: {spaced}.") == "Account ID: <ACCT>."
+    assert mask(f"ab-{spaced}") == f"ab-{spaced}"
+    report = tmp_path / "out" / "mask.json"
+    (tmp_path / "root").mkdir()
+    done = subprocess.run([sys.executable, str(TOOL), "--gate", str(tmp_path / "root"), "--report", str(report)])
+    assert done.returncode == 0 and b'"findings": 0' in report.read_bytes()
+
+
 def test_hashes_times_and_numbers_stay():
     for text in (
         "ab" + ACCT + "cd",

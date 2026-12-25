@@ -25,7 +25,7 @@ ACCOUNT = re.compile(
     r"(?:(?<![0-9A-Za-z])|(?<=\\[nrt])|(?<=%3[Aa])|(?<=%2[Ff]))"
     r"(?<!\d\.)"
     r"(?<![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-)"
-    r"[0-9]{12}"
+    r"(?:[0-9]{12}|(?<![0-9A-Za-z]-)[0-9]{4}-[0-9]{4}-[0-9]{4}(?!-[0-9A-Za-z]))"  # also as the console shows it
     r"(?![0-9A-Za-z])(?!\.\d)"
 )
 
@@ -115,13 +115,19 @@ def gate(root):
 
 
 def main(argv):
+    report = None
+    if len(argv) == 4 and argv[2] == "--report":
+        report, argv = Path(argv[3]), argv[:2]
     if argv[:1] == ["--gate"] and len(argv) == 2:
         problems = gate(argv[1])
         for problem in problems:
             print(problem, file=sys.stderr)
+        if report:
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_bytes(f'{{"gate": "mask_evidence", "findings": {len(problems)}}}\n'.encode())
         return 1 if problems else 0
     if argv:
-        print("usage: mask_evidence.py [--gate DIR] ; without --gate it filters stdin", file=sys.stderr)
+        print("usage: mask_evidence.py [--gate DIR [--report FILE]] ; without --gate it filters stdin", file=sys.stderr)
         return 2
     # Bytes in, bytes out: no newline translation on Windows.
     text = sys.stdin.buffer.read().decode("utf-8", errors="replace")

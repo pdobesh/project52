@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,12 +16,37 @@ from evals import grading, prompting  # noqa: E402
 LOCK_PATH = ROOT / "evals" / "prompt-lock.json"
 TASKSET_ID = "triage-llm-v1"
 REFUSED, CAP = 2, 3  # exit codes of the live-call contract
+PLAN_TAG, PLAN_IN_REPO = "plan-b17-v1", "brief-17/plan/release-plan-v1.yaml"
+LABEL_GUARD_TAG = "plan-b18-v1"  # guards the labels of the test split until Brief 18 has fixed its plan
 
 
 class Refuse(Exception):
     def __init__(self, message, code=REFUSED):
         super().__init__(message)
         self.code = code
+
+
+def _show_of_tag(tag, path, runner):
+    """File content at a tag; the shallow checkout of evals-live.yml has no tags, so fetch it once."""
+    git = ["git", "-C", str(ROOT.parent)]
+    show = git + ["show", f"{tag}:{path}"]
+    done = runner(show, capture_output=True, timeout=60)
+    if done.returncode != 0:
+        runner(git + ["fetch", "--quiet", "--depth=1", "origin", f"+refs/tags/{tag}:refs/tags/{tag}"],
+               capture_output=True, timeout=120)
+        done = runner(show, capture_output=True, timeout=60)
+    if done.returncode != 0:
+        raise Refuse(f"tag {tag} is missing: no live call before it")
+    return done.stdout
+
+
+def check_tags(suite, plan, runner=subprocess.run) -> None:
+    """The plan must be the tagged one; the scoreboard also waits for the tag of Brief 18."""
+    tagged = json.loads(_show_of_tag(PLAN_TAG, PLAN_IN_REPO, runner).decode("utf-8"))
+    if planfile.plan_sha256(tagged) != planfile.plan_sha256(plan):
+        raise Refuse(f"the release plan differs from the one of tag {PLAN_TAG}")
+    if suite == "scoreboard":
+        _show_of_tag(LABEL_GUARD_TAG, "brief-18/BRIEF.md", runner)
 
 
 def suite_setup(suite: str, plan: dict, lock_path) -> tuple[str, str, int, str]:
@@ -43,14 +69,23 @@ def suite_setup(suite: str, plan: dict, lock_path) -> tuple[str, str, int, str]:
     name = lock["prompt"]
     if lock["config_hash"] != prompting.config_hash(name, plan):
         raise Refuse("config_hash differs from prompt-lock.json")
+    if not lock["tuning_finished"]:
+        raise Refuse("prompt tuning is not finished by the rule of the plan")
     return name, "test", plan["scoreboard"]["trials"], "llm"
 
 
 def make_handler(suite, name, arm, split, plan, grader):
-    from evalqueue import nova_lite_cost
+    from evalqueue import ModelCallError, nova_lite_cost
 
     def handle(attempt, call):
-        response = call(**prompting.request(name, attempt.payload["task"], plan))
+        try:
+            response = call(**prompting.request(name, attempt.payload["task"], plan))
+        except ModelCallError as error:
+            # Nova can fail the whole call when the model writes a broken tool use. That is an
+            # unparsable answer (a wrong row); at temperature 0 a resume would only meet it again.
+            if "ModelErrorException" not in str(error):
+                raise
+            response = {"usage": {"inputTokens": 0, "outputTokens": 0}}  # none is returned
         answer = prompting.parse_answer(response, plan["nova_lite"]["tool"])
         correct = grader.is_correct(attempt.task_id, answer)
         usage = response["usage"]
@@ -109,6 +144,7 @@ def main(argv=None) -> int:
         return Queue.from_env(suite, args.resume, plan_hash, config_hash, max_calls_per_attempt=1)
 
     try:
+        check_tags(args.suite, plan)
         return run_suite(args.suite, plan, ROOT / plan["tasksets"][TASKSET_ID]["path"], open_queue)
     except Refuse as error:
         print(f"refused: {error}", file=sys.stderr)

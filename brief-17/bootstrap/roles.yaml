@@ -5,8 +5,9 @@
 # rl-ds-operator does not invoke the alias rl-ds-model:live. Until then a rerun of the train job after a
 # complete upload and the switch drill cannot work.
 #
-# Not in the parts for rl-ds-ci-plan and rl-ds-ci-apply, because AWS accepts no resource name for them:
-# logs:DescribeLogGroups and ssm:DescribeParameters. Terraform needs both; Brief 16's base has to give them.
+# logs:DescribeLogGroups and ssm:DescribeParameters (no resource name in AWS) are not in the parts for
+# rl-ds-ci-plan and rl-ds-ci-apply: the base of Brief 16 gives them. It does not give them to rl-ds-operator, so
+# the operator part holds them for tools/check_leftovers.py.
 
 roles:
   rl-ds-ci-train:

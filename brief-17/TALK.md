@@ -9,10 +9,10 @@ A model release path with a measured rollback
 
 ## Abstract
 
-A classifier that names the fault class of an alert is released through training in CI, a signed
+A classifier that names the fault class of an alert is released through training in CI, a attested
 manifest, a manual approval, a golden gate, a weighted alias on replayed requests and an automatic
-rollback. We release faulty and good models on purpose and record where each one stops and how long
-the way back takes. The task data is synthetic; a canary here works on replayed requests only.
+rollback. The plan is to release faulty and good models on purpose and record where each one stops and
+how long the way back takes. The task data is synthetic; a canary here works on replayed requests only.
 
 ## Three figures
 
