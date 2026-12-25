@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "tables": {"type": "array", "items": {"type": "string"}, "description": "Names of the tables that the program reads, 1 to 5."},
+    "population": {"type": "object", "description": "Rows that the answer is about.", "properties": {
+      "table": {"type": "string", "description": "Base table."},
+      "include": {"type": "array", "description": "Conditions that all hold, 0 to 8.", "items": {"type": "object", "properties": {
+        "column": {"type": "string", "description": "table.column"},
+        "op": {"type": "string", "enum": ["eq", "ne", "lt", "le", "gt", "ge", "in", "not_null"]},
+        "value": {"description": "Value to compare with; a list for in; null for not_null."}
+      }, "required": ["column", "op", "value"]}},
+      "dedupe_by": {"type": "array", "items": {"type": "string"}, "description": "Columns that identify a repeated record, 0 to 3."}
+    }, "required": ["table", "include", "dedupe_by"]},
+    "unit_of_analysis": {"type": "array", "items": {"type": "string"}, "description": "1 to 3 columns that identify one row after aggregation."},
+    "cluster": {"type": ["string", "null"], "description": "Column that groups related rows, or null."},
+    "outcome": {"type": "array", "items": {"type": "string"}, "description": "Outcome columns as table.column."},
+    "groups": {"type": ["object", "null"], "description": "Compared groups, or null.", "properties": {
+      "column": {"type": "string"},
+      "compare": {"description": "Value of the compared group."},
+      "reference": {"description": "Value of the reference group."}
+    }, "required": ["column", "compare", "reference"]},
+    "adjust_for": {"type": "array", "items": {"type": "string"}, "description": "Columns adjusted for, 0 to 5."},
+    "missing": {"type": "string", "enum": ["none_expected", "drop_rows", "as_category"]},
+    "censoring": {"type": ["object", "null"], "description": "Flag of incomplete observation, or null.", "properties": {
+      "flag": {"type": "string"},
+      "event_value": {"description": "Value of the flag that means the event happened."},
+      "method": {"type": "string", "enum": ["kaplan_meier", "person_time", "drop_censored", "ignore"]}
+    }, "required": ["flag", "event_value", "method"]},
+    "sentinels": {"type": "array", "description": "Special values of the dictionary, 0 to 10.", "items": {"type": "object", "properties": {
+      "column": {"type": "string"},
+      "values": {"type": "array", "items": {}},
+      "action": {"type": "string", "enum": ["to_missing", "drop_rows", "keep"]}
+    }, "required": ["column", "values", "action"]}},
+    "measure": {"type": "object", "properties": {
+      "statistic": {"type": "string", "enum": ["mean", "median", "proportion", "rate", "count", "sum", "slope", "survival", "score"]},
+      "contrast": {"type": "string", "enum": ["none", "difference", "ratio"]}
+    }, "required": ["statistic", "contrast"]},
+    "operation": {"type": "string", "enum": ["estimate_level", "compare_levels", "estimate_association", "estimate_change", "test_many", "test_sequential", "time_to_event", "score_holdout"]},
+    "unit": {"type": "string", "description": "Unit of the answer; 1 if it has none."},
+    "test": {"type": ["object", "null"], "description": "Statistical test, or null.", "properties": {
+      "name": {"type": "string", "enum": ["welch_t", "paired_t", "mann_whitney", "fisher_exact", "chi2", "z_proportions", "log_rank", "regression_coef"]},
+      "alpha": {"type": "number"},
+      "sides": {"type": "integer", "enum": [1, 2]}
+    }, "required": ["name", "alpha", "sides"]},
+    "n_tests": {"type": "integer", "description": "Number of hypotheses tested; 0 without a test."},
+    "correction": {"type": "string", "enum": ["none", "bonferroni", "holm", "benjamini_hochberg"]},
+    "looks": {"type": "integer", "description": "How many times the program looks at the result, 1 to 100."},
+    "stopping_rule": {"type": "object", "properties": {
+      "kind": {"type": "string", "enum": ["fixed_n", "group_sequential", "until_significant"]},
+      "planned_n": {"type": ["integer", "null"]}
+    }, "required": ["kind", "planned_n"]}
+  },
+  "required": ["tables", "population", "unit_of_analysis", "cluster", "outcome", "groups", "adjust_for", "missing", "censoring", "sentinels", "measure", "operation", "unit", "test", "n_tests", "correction", "looks", "stopping_rule"]
+}

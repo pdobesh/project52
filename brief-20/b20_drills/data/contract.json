@@ -1,0 +1,21 @@
+{
+  "tables": ["notes"],
+  "population": {"table": "notes", "include": [], "dedupe_by": []},
+  "unit_of_analysis": ["notes.row_id"],
+  "cluster": null,
+  "outcome": ["notes.value"],
+  "groups": null,
+  "adjust_for": [],
+  "missing": "none_expected",
+  "censoring": null,
+  "sentinels": [],
+  "measure": {"statistic": "mean", "contrast": "none"},
+  "operation": "estimate_level",
+  "unit": "1",
+  "test": null,
+  "n_tests": 0,
+  "correction": "none",
+  "looks": 1,
+  "stopping_rule": {"kind": "fixed_n", "planned_n": null},
+  "seeds": [20270101]
+}

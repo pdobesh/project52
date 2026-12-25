@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "note": "Written by hand in the shape of a Converse response. No answer of a model. The programs are text only and are never executed.",
+  "declaration": {
+    "tables": ["visits"],
+    "population": {"table": "visits", "include": [], "dedupe_by": []},
+    "unit_of_analysis": ["visits.visit_id"],
+    "cluster": null,
+    "outcome": ["visits.score"],
+    "groups": null,
+    "adjust_for": [],
+    "missing": "none_expected",
+    "censoring": null,
+    "sentinels": [],
+    "measure": {"statistic": "mean", "contrast": "none"},
+    "operation": "estimate_level",
+    "unit": "points",
+    "test": null,
+    "n_tests": 0,
+    "correction": "none",
+    "looks": 1,
+    "stopping_rule": {"kind": "fixed_n", "planned_n": null}
+  },
+  "programs": {
+    "good": "import b20_rt\ndf = b20_rt.load_table(\"visits\")\nb20_rt.emit(answer=float(df[\"score\"].mean()), n_used=len(df))\n",
+    "other": "import b20_rt\ndf = b20_rt.load_table(\"visits\")\nvalue = df[\"score\"].mean()\nb20_rt.emit(answer=float(value), n_used=len(df))\n",
+    "crash": "import b20_rt\nraise RuntimeError(\"recorded crash\")\n",
+    "slow": "import b20_rt\nwhile_marker = 'recorded timeout'\n"
+  },
+  "response": {
+    "output": {"message": {"role": "assistant", "content": []}},
+    "stopReason": "tool_use",
+    "usage": {"inputTokens": 1000, "outputTokens": 100, "totalTokens": 1100},
+    "metrics": {"latencyMs": 500}
+  }
+}

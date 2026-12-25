@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "run_no": {"type": "integer", "description": "Number of a successful run. Give run_no or code, never both."},
+    "code": {"type": "string", "description": "A new program to run and submit. Give code or run_no, never both."},
+    "summary": {"type": "string", "description": "One sentence for the reader, at most 300 characters."}
+  },
+  "required": []
+}

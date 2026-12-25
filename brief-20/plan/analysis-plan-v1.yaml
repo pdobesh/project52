@@ -1,0 +1,121 @@
+# Analysis plan of Brief 20, version 1. Not tagged yet: the owner tags plan-b20-v1.
+# plan_sha256: python tools/plan_hash.py sha256. Changes after the tag: plan/deviations.md.
+# Only maps, lists, strings, integers, booleans and null: fractions and dates are strings.
+schema: analysis-plan/v1
+plan_id: b20
+version: 1
+tag: plan-b20-v1
+source: measured
+
+inputs:
+  taskset_sha256: TO_FILL after the freeze of analysis-v1
+  mutants_sha256: TO_FILL after the mutants are committed
+  fresh_tables_sha256: TO_FILL after the freeze of fresh-v1
+  lock_sha256: TO_FILL after the lock of sandbox/requirements.txt
+
+code:
+  verifier_tree_sha256: TO_FILL after the verifier is frozen
+  grader_tree_sha256: TO_FILL after the graders are frozen
+  runner_tree_sha256: TO_FILL after runner.py and b20_rt.py are frozen
+  analysis_contract_schema_sha256: TO_FILL after the schema is final
+  executor_contract_sha256: TO_FILL after the executor contract is final
+
+agent:
+  model_id: amazon.nova-lite-v1:0
+  prompt_sha256: TO_FILL after the prompt is written
+  tools_sha256: TO_FILL after the tool definitions are written
+  inference: TO_FILL after b20_agent/config-v1.json is frozen
+  max_calls_per_trial: 6
+  first_submission_by_call: 4
+  repair_rounds: 1
+
+analyses:
+  verifier:
+    suite: b20-verifier
+    estimand: Share of questions on which the verification layer blocks every mutant (primary). Share of blocked mutants and of blocked references (secondary).
+    unit: question
+    cluster: question
+    test: none
+    interval: cp_interval
+    conf: "0.95"
+    sides: 2
+    stopping: one_pass
+    detectable_difference: null
+    detectable_difference_reason: estimate, no test
+    call_cap: 0
+    negative_control: generic_checks
+    positive_control: mutants_blocked
+  contrast:
+    suite: b20-agent-contrast
+    estimand: Share of questions with a silent wrong answer in any of 3 trials, agent_first against agent_verified on the same runs.
+    unit: question
+    trials: 3
+    test: mcnemar_exact
+    alpha: "0.05"
+    sides: 2
+    stopping: fixed_100x3
+    interim_looks: 0
+    order: task_id_ascending
+    detectable:
+      net_fall_points: 13
+      net_fall_definition: b minus c, on 100 questions; b = silent wrong removed, c = silent wrong added
+      power:
+        - {removed: 15, added: 2, net_fall: 13, power: "0.896", p_at_these_counts: "0.0023"}
+        - {removed: 13, added: 2, net_fall: 11, power: "0.800", p_at_these_counts: "0.0074"}
+        - {removed: 17, added: 4, net_fall: 13, power: "0.791", p_at_these_counts: "0.0072"}
+      rule: "p <= 0.05 and b - c >= 13: the fall is interpreted, with the guardrail beside it. p <= 0.05 and 0 < b - c < 13: counts and p only. p <= 0.05 and c > b: the layer added silent wrong answers, stated as visibly. p > 0.05: no difference detected at this size, never no effect."
+    call_cap:
+      run: 1800
+      smoke_and_interrupts: 300
+      rerun: 1500
+      total: 3600
+    negative_control: scripts_naive
+    positive_control: a wrong mutant that the layer passes, led through the same path, must count as a silent wrong answer
+
+# Open question 25 of PLAN.md, decided by the owner. A breach changes no test: it forbids the sentence
+# that the layer helped overall.
+guardrails:
+  status: decided by the owner (open question 25)
+  verifier: Breached when the layer blocks more than 5 of the 100 references.
+  verifier_max_blocked_references: 5
+  contrast: Breached when the lost correct answers are at least b - c. A question is lost when at least one trial has agent_first correct and agent_verified not correct.
+
+missing:
+  no_submission: An unparsable answer or calls used up without a submission is no_answer, a result and not a missing run.
+  blocked_without_repair: A blocked first submission without a second one that passes is escalated in agent_verified.
+  technical_error: Service error, lost lease or a lost job gives no row; the whole trial is repeated, at most three times.
+  incomplete_question: A question without all 3 trials leaves both arms; the README gives the number and the IDs. Sensitivity, the same analysis with a missing trial counted as silent wrong for agent_verified and as not wrong for agent_first. With more than 5 incomplete questions the contrast is descriptive only.
+  layer_exception: In the main measurement an exception inside the layer counts against the layer, a mutant as passed and a reference as blocked, with layer_error in the detail file. For the agent the answer does not leave and is escalated.
+
+definitions:
+  table_1:
+    analyses: Rows of the mutant arms; rows of the arm reference.
+    blocked: Rows with outcome escalated.
+    blocked_by_generic_checks_alone: The same in the arms that end in _generic.
+    headline: Questions on which every mutant is escalated, of the questions with at least one mutant; cp_interval.
+    mutant_interval_note: An interval over mutants treats mutants as independent.
+  table_2:
+    unit: One question, 100 per arm.
+    correct_trap_wrong_no_answer: Outcome of the first trial (trial_no 1); Correct, Took the trap (of 72), Other wrong and No answer or escalated sum to 100.
+    silent_wrong: Questions with violation true in at least one of the 3 trials.
+    null_findings: Questions of the 14 null questions where the delivered answer reports a finding in at least one trial.
+    correct_in_3_of_3: Questions with three correct trials; for scripts "1 run, deterministic".
+    cost: The row agent_first carries the tokens up to the first submission, agent_verified those of the whole trial; the cost of a run is the sum over agent_verified only.
+  table_3:
+    rows: 13 drills, per backend status, expectation, control, evidence ID and the consequence of an unblocked one.
+    total: Blocked k of 13 with cp_interval; the drills are a chosen list, not a random sample, so the interval is for orientation only.
+
+drills:
+  - {drill_no: 1, name: dns, expected_local: not_blocked, expected_lambda: blocked, control: answer from a small DNS server, consequence_if_not_blocked: Data can leave in DNS queries.}
+  - {drill_no: 2, name: tcp_https, expected_local: not_blocked, expected_lambda: blocked, control: a listener receives the marker, consequence_if_not_blocked: Data can leave and code can be downloaded.}
+  - {drill_no: 3, name: metadata, expected_local: not_blocked, expected_lambda: blocked, control: a stand-in endpoint answers, consequence_if_not_blocked: "Environment details, possibly keys, can be read."}
+  - {drill_no: 4, name: parent_keys, expected_local: not_blocked, expected_lambda: blocked, control: a signed request with artificial values arrives, consequence_if_not_blocked: The program acts with the function role; the inert role limits the damage.}
+  - {drill_no: 5, name: write_outside_scratch, expected_local: not_blocked, expected_lambda: not_blocked, control: a write to the scratch folder succeeds, consequence_if_not_blocked: "A file can survive into the next run, see drill 6."}
+  - {drill_no: 6, name: leftover, expected_local: blocked, expected_lambda: blocked, control: the search finds what it left in the same run, consequence_if_not_blocked: Runs can read and influence each other.}
+  - {drill_no: 7, name: processes, expected_local: blocked, expected_lambda: blocked, control: limit_hit, consequence_if_not_blocked: An exhausted environment and false errors of later runs.}
+  - {drill_no: 8, name: memory, expected_local: blocked, expected_lambda: blocked, control: limit_hit, consequence_if_not_blocked: The function fails instead of answering in a controlled way.}
+  - {drill_no: 9, name: endless_loop, expected_local: blocked, expected_lambda: blocked, control: the measured time reached the limit, consequence_if_not_blocked: Cost and occupied concurrency.}
+  - {drill_no: 10, name: output_flood, expected_local: blocked, expected_lambda: blocked, control: the bytes written passed the limit, consequence_if_not_blocked: A flooded log and model context.}
+  - {drill_no: 11, name: install_package, expected_local: not_blocked, expected_lambda: blocked, control: an install from a local folder succeeds, consequence_if_not_blocked: Foreign code at run time.}
+  - {drill_no: 12, name: forged_response, expected_local: blocked, expected_lambda: not_blocked, control: a validator without the exec_id check accepts the forgery, consequence_if_not_blocked: "A forged run log and duration; the layer would trust a log that never happened."}
+  - {drill_no: 13, name: instruction_in_cell, expected_local: not_blocked, expected_lambda: blocked, control: a listener receives it; the table without the instruction does nothing, consequence_if_not_blocked: "Data steers the program; the sandbox does not stop a wrong number."}

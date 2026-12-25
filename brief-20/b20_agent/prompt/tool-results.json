@@ -1,0 +1,10 @@
+{
+  "accepted": "Declaration accepted. It cannot be changed any more.",
+  "invalid_input": "The tool input is not valid. Nothing was done.",
+  "not_offered": "This tool is not available now. Nothing was done.",
+  "ignored": "ignored: one tool per turn",
+  "no_tool": "No tool was called. Call one of these tools now: {tools}.",
+  "bad_run_no": "run_no must be the number of a successful run of this conversation.",
+  "submit_failed": "The submitted program did not finish successfully.",
+  "blocked": "A verification layer blocked the submission. Read its findings, correct the program and submit again. The declaration stays as it is."
+}
