@@ -1,0 +1,122 @@
+# Claims of Brief 19. Paths are relative to brief-19/. The shape is a proposal until Brief 16 fixes it.
+# status: met | not met | not run. No row is "met" without evidence.
+- id: C19-01
+  requirement: "CI without AWS: detectors against scipy, bounds against golden cases"
+  risk: "A detector error looks like a property of the data"
+  test: "tests/ and ci/offline.sh"
+  evidence: []
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-02
+  requirement: "The rebuilt subset equals its committed hashes"
+  risk: "The data cannot be reproduced"
+  test: "ci/offline.sh (subset), ci/heavy.sh (all)"
+  evidence: [fixtures/labsim/v1/stream-v1/SHA256SUMS, results/detail/heavy-rebuild-v1.json]
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-03
+  requirement: "Leak test"
+  risk: "The monitor knows the answer in advance"
+  test: "tests/, cases L1 to L10"
+  evidence: []
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-04
+  requirement: "Replay of the committed alarm log"
+  risk: "The table does not match the code"
+  test: "ci/offline.sh"
+  evidence: [results/detail/alarm-log-v1.ndjson]
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-05
+  requirement: "The plan tag is older than the first scoring and the first drill"
+  risk: "The plan is adjusted to the result"
+  test: "b19_score/claims_check.py"
+  evidence: [validation/plan-tag-v1.json]
+  evidence_ids: []
+  status: not run
+  confirmed_by: owner
+- id: C19-06
+  requirement: "False alarms as x of 1,800 batches and k of 30 streams with bounds; a broken budget stays"
+  risk: "The monitor floods its reader"
+  test: "readme_blocks check, block table1"
+  evidence: [results/b19-control.ndjson]
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-07
+  requirement: "Detection as k of 20 with bound, delay with censored misses, failures listed"
+  risk: "A missed drift or a hidden miss"
+  test: "readme_blocks check, blocks table1 and failures"
+  evidence: [results/b19-drift.ndjson, results/detail/stream-detail-v1.ndjson]
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-08
+  requirement: "concept_swap shows the input monitors beside the accuracy monitor"
+  risk: "False confidence from watching inputs"
+  test: "test that the five rows of the type are in table1"
+  evidence: [results/b19-drift.ndjson]
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-09
+  requirement: "Two method tables are built by CI"
+  risk: "Limits set wrongly"
+  test: "ci/offline.sh"
+  evidence: [results/detail/method-tables-v1.json]
+  evidence_ids: []
+  status: not run
+  confirmed_by: ci
+- id: C19-10
+  requirement: "Live: 8 of 8 runs give the offline alarm batch and channel"
+  risk: "The deployed monitor computes differently"
+  test: "comparison in drift-drills.yml"
+  evidence: [results/b19-live.ndjson]
+  evidence_ids: []
+  status: not run
+  confirmed_by: owner
+- id: C19-11
+  requirement: "Switch off: no drift alarm, the heartbeat alarm fires"
+  risk: "The monitor is off and nobody notices"
+  test: "ninth live run"
+  evidence: [validation/evidence/]
+  evidence_ids: []
+  status: not run
+  confirmed_by: owner
+- id: C19-12
+  requirement: "At most 4 alarms, nothing billed by the hour"
+  risk: "Unexpected cost"
+  test: "Terraform tests and the guard of Brief 16"
+  evidence: [validation/evidence/]
+  evidence_ids: []
+  status: not run
+  confirmed_by: owner
+- id: C19-13
+  requirement: "rl-ds-budget shows 0 model calls"
+  risk: "Hidden dependence on a model"
+  test: "read of rl-ds-budget"
+  evidence: [validation/evidence/]
+  evidence_ids: []
+  status: not run
+  confirmed_by: owner
+- id: C19-14
+  requirement: "Terraform tests pass, the stack is destroyed, leftovers are listed"
+  risk: "Forgotten resources"
+  test: "tools/teardown.sh"
+  evidence: [validation/evidence/]
+  evidence_ids: []
+  status: not run
+  confirmed_by: owner
+- id: C19-15
+  requirement: "The owner can answer the five questions of the brief"
+  risk: "Nobody understands the result"
+  test: "the owner answers without help"
+  evidence: [DECISIONS.md]
+  evidence_ids: []
+  status: not run
+  confirmed_by: owner

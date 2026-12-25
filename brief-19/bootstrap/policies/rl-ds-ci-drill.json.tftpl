@@ -1,0 +1,43 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteDrill",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}/drill/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ReadMonitorResult",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}/monitor/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ListMonitorResult",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "monitor/*"
+          ]
+        }
+      }
+    }
+  ]
+}

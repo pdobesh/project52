@@ -1,0 +1,160 @@
+baselines:
+  psi:
+    nameable_channels: 13
+  static-limit:
+    nameable_channels: 11
+brief: 19
+budget:
+  expected_pass_all_three: 0.69
+  expected_pass_per_monitor: 0.883
+  if_exceeded: Thresholds, plan and target stay and control_b is not run again. The row says budget not met.
+  max_alarm_batches: 10
+  max_alarm_streams: 8
+  of_batches: 1800
+  of_streams: 30
+  rule: Both limits hold, for each monitor on its own. Baselines are only reported.
+calibration:
+  configurations_tried:
+    accuracy: TO_FILL
+    data-drift: TO_FILL
+    prediction-drift: TO_FILL
+  grid_points:
+    accuracy: 221
+    data-drift: 65
+    prediction-drift: 65
+  n_batches: 1800
+  split: control_a
+  target_count: 5
+call_cap: 0
+cell_failure:
+  applies_to: expected
+  min_detected: 18
+  of: 20
+censoring: A miss is kept with rank equal to the horizon and a flag, and is never dropped.
+correct_channels:
+  broken_feature:
+  - manifest_channel
+  - zero_or_missing
+  class_mix: []
+  concept_swap: []
+  covariate_shift:
+  - manifest_channel
+  gradual_ramp:
+  - manifest_channel
+  unseen_class: []
+design:
+  error_after_concept_swap: TO_FILL
+  error_after_unseen_class: TO_FILL
+  reference_error: TO_FILL
+  sizes:
+    broken_feature: 0.3
+    class_mix: 0.5
+    concept_swap: 0.24
+    covariate_shift: 0.5
+    gradual_ramp: 0.05
+    unseen_class: 0.2
+detectable_difference:
+  excluded_below: 0.717
+  sizes: The injected sizes of design.sizes. No smaller shift is claimed.
+detector_code:
+  files:
+  - b19_monitor/__init__.py
+  - b19_monitor/baselines.py
+  - b19_monitor/canonical.py
+  - b19_monitor/constants.py
+  - b19_monitor/detectors.py
+  - b19_monitor/monitor.py
+  - b19_monitor/reference.py
+  - b19_monitor/scorer.py
+  sha256: TO_FILL
+deviations: plan/deviations.md
+estimands:
+  delay:
+    bound: none
+    denominator: 20
+    numerator: median and range of the rank of the first valid alarm; a miss counts as the horizon
+  detection:
+    bound: lower
+    denominator: 20
+    numerator: streams with at least one valid alarm in the window, per drift type and monitor
+  false_alarm_batches:
+    bound: upper
+    denominator: 1800
+    numerator: control_b batches with an alarm; several channels in one batch are one alarm
+  false_alarm_streams:
+    bound: upper
+    denominator: 30
+    numerator: control_b streams with at least one alarm
+  named_channel:
+    bound: none
+    denominator: detected streams
+    numerator: streams whose first valid alarm names a correct channel
+expectation:
+  broken_feature:
+    accuracy: measured
+    data-drift: expected
+    prediction-drift: measured
+  class_mix:
+    accuracy: measured
+    data-drift: measured
+    prediction-drift: expected
+  concept_swap:
+    accuracy: expected
+    data-drift: not_expected
+    prediction-drift: not_expected
+  covariate_shift:
+    accuracy: measured
+    data-drift: expected
+    prediction-drift: measured
+  gradual_ramp:
+    accuracy: measured
+    data-drift: expected
+    prediction-drift: measured
+  unseen_class:
+    accuracy: expected
+    data-drift: expected
+    prediction-drift: measured
+horizon:
+  default: 5
+  gradual_ramp: 15
+  onset_rank: 1
+interval:
+  conf: 0.95
+  detection_side: lower
+  false_alarm_side: upper
+  method: cp_bound
+  multiplicity: Each bound holds for one cell; there is no correction for the number of cells.
+label_delay_batches: 3
+live_drills:
+  claim: Agreement of live and offline alarms only, no rate.
+  drills: 8
+  switch_off_runs: 1
+monitors:
+  accuracy:
+    nameable_channels: 1
+  data-drift:
+    nameable_channels: 12
+  prediction-drift:
+    nameable_channels: 2
+plan_id: plan-b19-v1
+question: How often and how fast does the monitor detect six types of drift at a fixed false alarm budget?
+reference_sha256: TO_FILL
+schema: analysis-plan/v1
+scope: Simulated streams, independent batches, injected sizes. Synthetic data, no regulated use.
+scorer:
+  artefact_sha256: TO_FILL
+  model_id: b19-standin
+source: measured
+stopping_rule: Fixed extent. control_b and drift are scored once, in one run, with no interim look.
+taskset:
+  batch_rows: 200
+  batches: 60
+  dgp_sha256: TO_FILL
+  n_control_b: 30
+  n_drift_per_type: 20
+  path: fixtures/labsim/v1/stream-v1
+  taskset_id: stream-v1
+  taskset_sha256: TO_FILL
+thresholds_sha256: TO_FILL
+trials_per_unit: 1
+unit: stream

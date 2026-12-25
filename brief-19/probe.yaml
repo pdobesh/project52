@@ -1,0 +1,133 @@
+# Probe items of Brief 19. The format is in brief-16/probe.yaml; only the owner runs brief-16/tools/probe_ds.py.
+#
+# Before wave 2 the owner builds the zip of P5 and uploads it under rl-ds-operator to
+# rl-ds-registry, key probe/19-monitor/probe.zip: probe_ds cannot send a built file. After P5 the owner deletes
+# every version of that object; probe_ds accepts no key with a subfolder.
+
+version: 1
+brief: brief-19
+
+tests:
+  # The same single read as day0-01 of Brief 16: it runs once.
+  - id: p1-lambda-account
+    wave: 1
+    service: lambda
+    operation: get_account_settings
+    parameters: {}
+    record:
+      values: [AccountLimit.ConcurrentExecutions, AccountLimit.CodeSizeUnzipped, AccountLimit.CodeSizeZipped]
+    go: Concurrency at least 1, CodeSizeUnzipped at least 262144000, CodeSizeZipped at least 52428800.
+    decides: The size of the monitor package (step 11).
+
+  - id: p2-events-rule
+    title: A disabled rule with a rate schedule
+    wave: 2
+    writes: true
+    steps:
+      - service: events
+        operation: put_rule
+        parameters:
+          Name: rl-ds-probe-monitor
+          ScheduleExpression: rate(15 minutes)
+          State: DISABLED
+          Tags: &tags
+            - {Key: Project, Value: aws-reliability-lab}
+            - {Key: Repo, Value: project52}
+            - {Key: ManagedBy, Value: 19-monitor}
+      - service: events
+        operation: describe_rule
+        parameters: {Name: rl-ds-probe-monitor}
+        record: {values: [ScheduleExpression, State]}
+    cleanup:
+      - service: events
+        operation: delete_rule
+        parameters: {Name: rl-ds-probe-monitor}
+    go: DescribeRule returns the same schedule and state.
+    decides: Whether the schedule of step 11 works.
+
+  # No cleanup is possible: a metric data point cannot be deleted, it expires.
+  - id: p3-metric
+    title: One data point in RL/DS
+    wave: 2
+    writes: true
+    service: cloudwatch
+    operation: put_metric_data
+    parameters:
+      Namespace: RL/DS
+      MetricData:
+        - {MetricName: rl-ds-probe-monitor, Value: 1}
+    go: The call succeeds.
+    decides: The namespace condition of the monitor role.
+
+  - id: p4-alarm
+    title: One alarm on the metric of P3
+    wave: 2
+    writes: true
+    steps:
+      - service: cloudwatch
+        operation: put_metric_alarm
+        parameters:
+          AlarmName: rl-ds-probe-monitor
+          Namespace: RL/DS
+          MetricName: rl-ds-probe-monitor
+          Statistic: Sum
+          Period: 900
+          EvaluationPeriods: 1
+          Threshold: 1
+          ComparisonOperator: GreaterThanOrEqualToThreshold
+          TreatMissingData: notBreaching
+          ActionsEnabled: false
+          Tags: *tags
+      - service: cloudwatch
+        operation: describe_alarms
+        parameters: {AlarmNames: [rl-ds-probe-monitor], AlarmTypes: [MetricAlarm]}
+        record:
+          list: MetricAlarms
+          keep: [AlarmName, Statistic, Period, EvaluationPeriods, Threshold, ComparisonOperator, TreatMissingData]
+    cleanup:
+      - service: cloudwatch
+        operation: delete_alarms
+        parameters: {AlarmNames: [rl-ds-probe-monitor]}
+    go: The alarm comes back with the same settings.
+    decides: The four alarms of step 11.
+
+  # Shares the function name with test 1 of Brief 17: the two run one after the other, never beside each other.
+  - id: p5-lambda-package
+    title: A function with numpy and scipy, invoked twice (first cold, then warm)
+    wave: 2
+    writes: true
+    costs: true
+    steps:
+      - service: lambda
+        operation: create_function
+        parameters:
+          FunctionName: rl-ds-probe-lambda
+          Role: arn:aws:iam::${account_id}:role/rl/ds/rl-ds-fn-probe
+          Runtime: python3.12
+          Architectures: [x86_64]
+          Handler: probe_handler.lambda_handler
+          MemorySize: 1024
+          Timeout: 300
+          Code: {S3Bucket: "rl-ds-registry-${account_id}-eu-north-1", S3Key: probe/19-monitor/probe.zip}
+          Tags: {Project: aws-reliability-lab, Repo: project52, ManagedBy: 19-monitor}
+      - service: lambda
+        operation: invoke
+        parameters: {FunctionName: rl-ds-probe-lambda}
+        repeat: 2
+        retry: {codes: [ResourceConflictException], times: 20, seconds: 5}
+        record: {values: [StatusCode, FunctionError]}
+    cleanup:
+      - service: lambda
+        operation: delete_function
+        parameters: {FunctionName: rl-ds-probe-lambda}
+      - service: logs
+        operation: delete_log_group
+        parameters: {logGroupName: /aws/lambda/rl-ds-probe-lambda}
+    go: Both calls without FunctionError, 720 tests, peak RSS at most 768 MB, at most 150 s.
+    decides: Memory and timeout of rl-ds-monitor (step 11).
+
+  - id: p6-oidc-drift-drills
+    title: Claims of the first token of drift-drills.yml
+    manual: the first run of drift-drills.yml prints its claims through tools/oidc_env.sh (step 12)
+    go: sub and job_workflow_ref equal the trust policy of rl-ds-ci-drill.
+    decides: Whether the role may be assumed.

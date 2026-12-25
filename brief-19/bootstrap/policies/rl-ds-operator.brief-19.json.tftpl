@@ -1,0 +1,198 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "B19ReadMonitor",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunction",
+        "lambda:ListVersionsByFunction"
+      ],
+      "Resource": "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor"
+    },
+    {
+      "Sid": "B19ReadMonitorRule",
+      "Effect": "Allow",
+      "Action": "events:DescribeRule",
+      "Resource": "arn:${partition}:events:${region}:${account_id}:rule/rl-ds-monitor"
+    },
+    {
+      "Sid": "B19FindLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    },
+    {
+      "Sid": "B19ProbeFunction",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration",
+        "lambda:InvokeFunction",
+        "lambda:DeleteFunction",
+        "lambda:TagResource"
+      ],
+      "Resource": "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-probe-lambda"
+    },
+    {
+      "Sid": "B19ProbeLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogStreams",
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents",
+        "logs:DeleteLogGroup"
+      ],
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-probe-lambda",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-probe-lambda:*"
+      ]
+    },
+    {
+      "Sid": "B19ProbeRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:PutRule",
+        "events:DescribeRule",
+        "events:DeleteRule",
+        "events:TagResource"
+      ],
+      "Resource": "arn:${partition}:events:${region}:${account_id}:rule/rl-ds-probe-monitor"
+    },
+    {
+      "Sid": "B19ProbeAlarm",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:TagResource"
+      ],
+      "Resource": "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-probe-monitor"
+    },
+    {
+      "Sid": "B19ProbeMetric",
+      "Effect": "Allow",
+      "Action": "cloudwatch:PutMetricData",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "RL/DS",
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    },
+    {
+      "Sid": "B19ProbeZip",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": "arn:${partition}:s3:::${registry_bucket}/probe/19-monitor/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "B19MonitorAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:DescribeAlarmHistory"
+      ],
+      "Resource": [
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-data-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-prediction-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-accuracy",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-heartbeat"
+      ]
+    },
+    {
+      "Sid": "B19MonitorLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogStreams",
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents"
+      ],
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor:*"
+      ]
+    },
+    {
+      "Sid": "B19ReadRuns",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:${partition}:s3:::${runs_bucket}/drill/*",
+        "arn:${partition}:s3:::${runs_bucket}/monitor/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "B19ListRuns",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
+      "Resource": "arn:${partition}:s3:::${runs_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "drill/*",
+            "monitor/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "B19ListLeftovers",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
+      "Resource": "arn:${partition}:s3:::${registry_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "probe/19-monitor/*",
+            "packages/19-monitor/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "B19Switch",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:PutParameter",
+        "ssm:GetParameter"
+      ],
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/monitor/enabled"
+    }
+  ]
+}
