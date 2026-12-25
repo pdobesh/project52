@@ -27,15 +27,18 @@ the plan and settings.
 | 2026-12-24 | `ds-interfaces-v1.md` 1.2 | approved |
 | 2026-12-24 | Shape of the commands written for the owner | WSL bash, profile for one command |
 | 2026-12-24 | Whether to implement the phases | implement them |
+| 2026-12-25 | Questions A, B and C of `PLAN.md` (below), asked before the tag | keep the defaults |
 | - | Code, tests, `stream-v1`, method tables, `README.md`, `DECISIONS.md`, `TALK.md`, ADR 0001 and 0002, `validation/claims.yaml` | not reviewed yet |
 
-Still open. The owner has not decided them (`PLAN.md`, table "Rozhodnutí před tagem"). For A to C the
-default is implemented and can change until the tag `plan-b19-v1`:
+Decided by the owner on 2026-12-25 (defaults of `PLAN.md`, table "Rozhodnutí před tagem"):
 
 - A. `broken_feature`: accept the affected feature or the zero-share channel as correct; print the strict
   count beside it.
 - B. Accuracy CUSUM limit: calibrate it instead of using the value in the brief.
 - C. Calibration target on `control_a`: 5 alarms in 1,800 batches (not 3).
+
+Still open:
+
 - D. How `19-monitor` is destroyed after the drills: not programmed until the owner approves a way.
 
 The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open too. ADR 0002 stays Proposed.
@@ -55,7 +58,7 @@ The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open t
 | EventBridge Scheduler | needs an execution role and a second `iam:PassRole` |
 | S3 event trigger | the plan excludes it |
 | SageMaker Model Monitor | closed to new customers |
-| A calibration target of 3 alarms in 1,800 batches (question C, still open) | not the default in the plan |
+| A calibration target of 3 alarms in 1,800 batches (question C) | the owner kept the target of 5 |
 | One budget rule over pooled batches | the unit is the stream; both rules must hold |
 | The per-test level of the brief beside the CUSUM | the monitor would exceed its calibration target |
 | `river` detectors in the required part | optional baselines only (SHOULD) |
