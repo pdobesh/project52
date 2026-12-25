@@ -1,0 +1,756 @@
+{
+  "dgp_sha256": "64d0241da4a74a0ef49542e3bec4fef47a14845b369830f65fb9c0ad3cdaf1c7",
+  "family": "analysis",
+  "files": [
+    {
+      "bytes": 14575,
+      "path": "data/0022c81ac4bf1c03/pumps.csv",
+      "rows": 0,
+      "sha256": "40aa3e1a18c9d98476f2ba55ccf02f6110129a2b8e57fc00944c44068ba4d494"
+    },
+    {
+      "bytes": 31,
+      "path": "data/04325ee4415e72ab/methods.csv",
+      "rows": 0,
+      "sha256": "a7756cc5c62aa49a85d11e2759c5720357eef04201022a48766e012e13b90a12"
+    },
+    {
+      "bytes": 200854,
+      "path": "data/04325ee4415e72ab/shipments.csv",
+      "rows": 0,
+      "sha256": "f752e79fb137c0fe780fd3a5c4997bb3f303494fa5080c7e9dcd2d44c1a6ad2f"
+    },
+    {
+      "bytes": 38,
+      "path": "data/05d46b8e215d572c/regions.csv",
+      "rows": 0,
+      "sha256": "8b0e3c1ec357f16bd0ded1710024009bc46308d215bbf9a513fcc0609b680364"
+    },
+    {
+      "bytes": 131957,
+      "path": "data/05d46b8e215d572c/sites.csv",
+      "rows": 0,
+      "sha256": "75e076122359805af31de411a577593f930ca35d2ebb5c0411588e7e58aa6fe0"
+    },
+    {
+      "bytes": 172364,
+      "path": "data/0876b8c5a230b7fd/shipments.csv",
+      "rows": 0,
+      "sha256": "8b1ecfda3a1c43107d0edc2901ebc90a2bb8db53dd5d06c810686152a5d4fb58"
+    },
+    {
+      "bytes": 16946,
+      "path": "data/098032eda9d5b7c3/tickets.csv",
+      "rows": 0,
+      "sha256": "3b4c5a01f52b664cc1e3b43a8553d57baf6ab8de905f27f25a845024b2b42676"
+    },
+    {
+      "bytes": 115789,
+      "path": "data/0ef271dfdcbddb31/accounts.csv",
+      "rows": 0,
+      "sha256": "e35ba094ce7fe29bd6cce358bcce24398315307238b17bb840c89df110e61b9a"
+    },
+    {
+      "bytes": 172641,
+      "path": "data/1104653d0fb51fa0/cases.csv",
+      "rows": 0,
+      "sha256": "775209896bd66679d71058908197c4fd9f3a8e8bdd5f731f247fad4553e8e16e"
+    },
+    {
+      "bytes": 18362,
+      "path": "data/1473753f3b583bda/batches.csv",
+      "rows": 0,
+      "sha256": "acd1eddf074aee9ee4a3d28bfb302817ce4c811791155d94a5ad21f426d75e93"
+    },
+    {
+      "bytes": 115792,
+      "path": "data/1b5e05fdd157dac3/accounts.csv",
+      "rows": 0,
+      "sha256": "7dbfcae828a52b049b8001775114be049298286f24b619637785b042765696af"
+    },
+    {
+      "bytes": 38,
+      "path": "data/1ed4791eddddb475/regions.csv",
+      "rows": 0,
+      "sha256": "8b0e3c1ec357f16bd0ded1710024009bc46308d215bbf9a513fcc0609b680364"
+    },
+    {
+      "bytes": 131957,
+      "path": "data/1ed4791eddddb475/sites.csv",
+      "rows": 0,
+      "sha256": "898e466b6e20f4caaad20200c21372329b3df9044b7f1372b7b1ad8bced6ba70"
+    },
+    {
+      "bytes": 13624,
+      "path": "data/245bac41d35441a7/parts.csv",
+      "rows": 0,
+      "sha256": "2c57936ee50fe52a5d142c4c92beb146564805630e5b4fe7c0d92e459fc6de99"
+    },
+    {
+      "bytes": 159927,
+      "path": "data/26fbad34fdad343d/staff.csv",
+      "rows": 0,
+      "sha256": "a5a6c25bd949f70cb69e2f763214d7cca97115f95355b7e3bd9186271306414a"
+    },
+    {
+      "bytes": 14565,
+      "path": "data/28283977b6ef5822/pumps.csv",
+      "rows": 0,
+      "sha256": "9228a0ee113c779b87a45f1c5656e24e567d81ab6833cabb07c74050667d91c1"
+    },
+    {
+      "bytes": 22147,
+      "path": "data/29c862b6c82070a3/intervals.csv",
+      "rows": 0,
+      "sha256": "a1721d0608a5e67a72d53d8758d922acac7b6ade68d4dc9289bfa6031de15eb2"
+    },
+    {
+      "bytes": 32560,
+      "path": "data/2ba95d98c03a7836/batches.csv",
+      "rows": 0,
+      "sha256": "3081ed8e944d3249ddbbd4fc3abd7bc92b41eb649f1078d78630bfe76a356b77"
+    },
+    {
+      "bytes": 68590,
+      "path": "data/2c6c8ae6b54deae4/tickets.csv",
+      "rows": 0,
+      "sha256": "7bffd4d1a70c6702a2c151fdffa24fb570edccc07f284c74f09f9d1afaad6b31"
+    },
+    {
+      "bytes": 38,
+      "path": "data/2ebef78c82d85b08/regions.csv",
+      "rows": 0,
+      "sha256": "8b0e3c1ec357f16bd0ded1710024009bc46308d215bbf9a513fcc0609b680364"
+    },
+    {
+      "bytes": 131956,
+      "path": "data/2ebef78c82d85b08/sites.csv",
+      "rows": 0,
+      "sha256": "3241a113840f3f3f2434fc024089ba56c16cbe7670f0451cda8019afb9ccbc02"
+    },
+    {
+      "bytes": 14853,
+      "path": "data/2f8cef33933ce43b/parts.csv",
+      "rows": 0,
+      "sha256": "2d503a371d57fbd6df443b248ddba6482c9059fc49b05707f184abe34570b7c6"
+    },
+    {
+      "bytes": 159908,
+      "path": "data/304b88efd7a5e4b0/staff.csv",
+      "rows": 0,
+      "sha256": "8a472b1f63996560bdb20e09993bf504c9b8a5acc8aafa5cb8eb24abb55adc6d"
+    },
+    {
+      "bytes": 115797,
+      "path": "data/30d98287d482c957/accounts.csv",
+      "rows": 0,
+      "sha256": "b7cb73244ddd986c3d8a211a6ab0220206573682d5b3fd5e06269687b954f5a7"
+    },
+    {
+      "bytes": 68602,
+      "path": "data/33f8b86509bc26cb/tickets.csv",
+      "rows": 0,
+      "sha256": "1a9a28a42749284d037424c1c95707059fc7f822c86cf2162808769eee180365"
+    },
+    {
+      "bytes": 115830,
+      "path": "data/349340660e764361/accounts.csv",
+      "rows": 0,
+      "sha256": "d4924419cc59c8af73e9a899e81abfa0364052b75bd7228898364bf7a5629cd8"
+    },
+    {
+      "bytes": 6205,
+      "path": "data/3887bc2bfd9bc95b/funds.csv",
+      "rows": 0,
+      "sha256": "a39fc1eb8a25d5ab38a5912274eab848406699ba3a805beff9d20a3d80a94a54"
+    },
+    {
+      "bytes": 108702,
+      "path": "data/3887bc2bfd9bc95b/values.csv",
+      "rows": 0,
+      "sha256": "226de2f74ce96fa73af8f1e685504779f23635f10158ff717a9b360f42ebd981"
+    },
+    {
+      "bytes": 14683,
+      "path": "data/3e1cbc191755d2c8/pumps.csv",
+      "rows": 0,
+      "sha256": "daa822b46ba10aba79a7f888aa655783d7d3cbdde4f5acec81bfbc9c4695f7da"
+    },
+    {
+      "bytes": 21668,
+      "path": "data/3e5140b5430a23c5/shipments.csv",
+      "rows": 0,
+      "sha256": "4bd8bfbcabbb64e0bce099336edbb416d41a486d890fd57d84a194f1465949a8"
+    },
+    {
+      "bytes": 31,
+      "path": "data/3ecc1b537437c837/methods.csv",
+      "rows": 0,
+      "sha256": "a7756cc5c62aa49a85d11e2759c5720357eef04201022a48766e012e13b90a12"
+    },
+    {
+      "bytes": 24354,
+      "path": "data/3ecc1b537437c837/shipments.csv",
+      "rows": 0,
+      "sha256": "6ac2ad580bfd4cc277f4c15d46bf2089f187433e6c6e80ec2a42cf994d38eb77"
+    },
+    {
+      "bytes": 17114,
+      "path": "data/403243b9e9451b21/tickets.csv",
+      "rows": 0,
+      "sha256": "2788c41f6eb98309f23a03a2575d92c138e4a7a6d7c022d80a3cec8fad81296d"
+    },
+    {
+      "bytes": 25152,
+      "path": "data/48862e8bb3d48381/batches.csv",
+      "rows": 0,
+      "sha256": "22b0870a48b52e53fd336a9e1ac8fa2701f90d1e98fec6c0909332b7efad1f8a"
+    },
+    {
+      "bytes": 26,
+      "path": "data/49c24077d8f3377d/teams.csv",
+      "rows": 0,
+      "sha256": "313950281331752b6e01034059e0de466d61284286ecbf0cbbe5a03dab7d2ef0"
+    },
+    {
+      "bytes": 15977,
+      "path": "data/49c24077d8f3377d/tickets.csv",
+      "rows": 0,
+      "sha256": "cd0be019dd6ce9427796a77a3c173b19a066a7fc67432926d17e1739ba0e0a1e"
+    },
+    {
+      "bytes": 38,
+      "path": "data/4f70253281d1f044/regions.csv",
+      "rows": 0,
+      "sha256": "8b0e3c1ec357f16bd0ded1710024009bc46308d215bbf9a513fcc0609b680364"
+    },
+    {
+      "bytes": 131957,
+      "path": "data/4f70253281d1f044/sites.csv",
+      "rows": 0,
+      "sha256": "d2a14acd08e84bc035cfb00db39e7fb9dfa154ae23e3fbeecd93fb1eeafd02cd"
+    },
+    {
+      "bytes": 172641,
+      "path": "data/4fdd7013ac9dc2d1/cases.csv",
+      "rows": 0,
+      "sha256": "f63337b45fe73eb044b5e440ed7ee425d4ac15f50465db0038d3eefc32c85101"
+    },
+    {
+      "bytes": 15870,
+      "path": "data/506fb8e90c6aa232/shipments.csv",
+      "rows": 0,
+      "sha256": "607c889986aa55f76f66105682821157f10c484bb16d64403fad147f3d7f1af5"
+    },
+    {
+      "bytes": 172641,
+      "path": "data/53724ef3777fc993/cases.csv",
+      "rows": 0,
+      "sha256": "05caf962897876a73279dd25e2fd959f5a6a252602d66d902b0d1fb57980dce7"
+    },
+    {
+      "bytes": 11779,
+      "path": "data/53f27ca68112e028/tickets.csv",
+      "rows": 0,
+      "sha256": "0f6a6e18c8a8b0f16bfb367ebd3fb7a6cb60df3caaa4f26dab3fe97a96a66b4d"
+    },
+    {
+      "bytes": 38,
+      "path": "data/5568a8f75c44de5d/regions.csv",
+      "rows": 0,
+      "sha256": "8b0e3c1ec357f16bd0ded1710024009bc46308d215bbf9a513fcc0609b680364"
+    },
+    {
+      "bytes": 131956,
+      "path": "data/5568a8f75c44de5d/sites.csv",
+      "rows": 0,
+      "sha256": "2aa5e4d061ab030dea53e28dce80f6f55315711d8b563e1eb12b5ec8427a47e8"
+    },
+    {
+      "bytes": 12166,
+      "path": "data/57a71e83d7171632/temps.csv",
+      "rows": 0,
+      "sha256": "3ae17edd6eb2ca646a936a58604d4e660aeb8db1536b17a42508d1e0779ea604"
+    },
+    {
+      "bytes": 57273,
+      "path": "data/5a5d82eeb0ce03ad/readings.csv",
+      "rows": 0,
+      "sha256": "ca5778b87f302057415cbe233c2e3d02e95961cc8f7cbeac1070b9d9e0f776b2"
+    },
+    {
+      "bytes": 22183,
+      "path": "data/5aeceba317c89d7f/intervals.csv",
+      "rows": 0,
+      "sha256": "fc3361aa8993aa64418070f2a0fe867ab10259d2025c9134cee8ce99022fdb45"
+    },
+    {
+      "bytes": 11357,
+      "path": "data/5e7afd6d3ddc6ab7/tickets.csv",
+      "rows": 0,
+      "sha256": "101ab8aa2a571cfe4cd49a6c6ca586dba23e67132d99ae0895e6d137e1d417d3"
+    },
+    {
+      "bytes": 6231,
+      "path": "data/60504c0c106fc27f/funds.csv",
+      "rows": 0,
+      "sha256": "950f24560551b16541a1e811825c217a811ebd03022a61dedae308b2fc9d16ab"
+    },
+    {
+      "bytes": 111314,
+      "path": "data/60504c0c106fc27f/values.csv",
+      "rows": 0,
+      "sha256": "bf191fd734799d87c1d37a546e864b2c7d2a6bd80da6a2cc9eeed12c64bbf736"
+    },
+    {
+      "bytes": 19075,
+      "path": "data/6494bc1ef1ee9a99/shipments.csv",
+      "rows": 0,
+      "sha256": "3d49ed5101ff19efbd0f7ea11b10c8e24ebb5f0b763c81478b17ec20f222be21"
+    },
+    {
+      "bytes": 26,
+      "path": "data/6729dd0d9b7ff35f/teams.csv",
+      "rows": 0,
+      "sha256": "313950281331752b6e01034059e0de466d61284286ecbf0cbbe5a03dab7d2ef0"
+    },
+    {
+      "bytes": 10577,
+      "path": "data/6729dd0d9b7ff35f/tickets.csv",
+      "rows": 0,
+      "sha256": "330525e7ad1fd995e430fd2caafbb7275d9069b3c05f96deed488f51152b6011"
+    },
+    {
+      "bytes": 31,
+      "path": "data/6dc11e4064d4c464/methods.csv",
+      "rows": 0,
+      "sha256": "a7756cc5c62aa49a85d11e2759c5720357eef04201022a48766e012e13b90a12"
+    },
+    {
+      "bytes": 165485,
+      "path": "data/6dc11e4064d4c464/shipments.csv",
+      "rows": 0,
+      "sha256": "13e5b08afa15a2f7fb9675411c9c5ab74384095451c52598aeeba28779c719b8"
+    },
+    {
+      "bytes": 16522,
+      "path": "data/71461627b33d73eb/shipments.csv",
+      "rows": 0,
+      "sha256": "bc4bf71a20480479d508269399d51b0fb6c59239ea110cd7dfbbdab7551d5088"
+    },
+    {
+      "bytes": 12754,
+      "path": "data/7235c061178897a8/temps.csv",
+      "rows": 0,
+      "sha256": "32f9a1b762c9f47687829fbeaac3702fc43510f2a15cd8dde305aedbf50e04b5"
+    },
+    {
+      "bytes": 6230,
+      "path": "data/75ffdc7b060c5b4a/funds.csv",
+      "rows": 0,
+      "sha256": "95e87f5aef9de682288dfb4bd6c73f935865e483cb8be229b7d4f31410e014db"
+    },
+    {
+      "bytes": 106514,
+      "path": "data/75ffdc7b060c5b4a/values.csv",
+      "rows": 0,
+      "sha256": "ab4444ba1126f1f7cee311191321ec8b8fd0a2b22f4aa2a8c36e09353b316519"
+    },
+    {
+      "bytes": 57231,
+      "path": "data/7b71a7b6fbfe7973/readings.csv",
+      "rows": 0,
+      "sha256": "556e43ae6bbef4531674b05926de471f8332733727ade327760c628b06f9097e"
+    },
+    {
+      "bytes": 22210,
+      "path": "data/7e4f3ae8aebf39d9/intervals.csv",
+      "rows": 0,
+      "sha256": "8670275997273d65426acd857b297f771d497bd841161eed84facb2ca1ccd444"
+    },
+    {
+      "bytes": 14685,
+      "path": "data/7f54278e15f25c01/pumps.csv",
+      "rows": 0,
+      "sha256": "df84cdcae1edb99abb0bdd2c90b2b33fc54192e150182e737ebfe0d5e62814f5"
+    },
+    {
+      "bytes": 26,
+      "path": "data/871b233543dba6ef/teams.csv",
+      "rows": 0,
+      "sha256": "313950281331752b6e01034059e0de466d61284286ecbf0cbbe5a03dab7d2ef0"
+    },
+    {
+      "bytes": 14548,
+      "path": "data/871b233543dba6ef/tickets.csv",
+      "rows": 0,
+      "sha256": "c6fc7d66d24cad33b1fb467b7c63b088baba5d597096d75ff9e9bec0a15a47dc"
+    },
+    {
+      "bytes": 14306,
+      "path": "data/8785cd079bef9696/tickets.csv",
+      "rows": 0,
+      "sha256": "1dfc684a07988d4f0eb07db20176118a221257df4b2cf4e42a6efcdff8d834e5"
+    },
+    {
+      "bytes": 68601,
+      "path": "data/8a4e1d876377ff2f/tickets.csv",
+      "rows": 0,
+      "sha256": "7aa02c79840cedb2a6c0e59b3067f824ee72a752e691cbc094c240ab3c2fa2b2"
+    },
+    {
+      "bytes": 68586,
+      "path": "data/8bc5ca2a21b0df40/tickets.csv",
+      "rows": 0,
+      "sha256": "a8c9b556935ba7c5d36855111239327fc5cb2b386a2fd5554514a16ca763449e"
+    },
+    {
+      "bytes": 57336,
+      "path": "data/8bf9b163c0154fbf/readings.csv",
+      "rows": 0,
+      "sha256": "2d8e24edba3dc090be883d9b5fc3a0236c98210845aaa5e7a7bb09dd7f64a482"
+    },
+    {
+      "bytes": 13216,
+      "path": "data/941fcc67f49b9f7c/parts.csv",
+      "rows": 0,
+      "sha256": "535d14508c545f4aca6f1950bd0faf8b8ba1a55b96954120ce5c7028329f2f72"
+    },
+    {
+      "bytes": 6226,
+      "path": "data/94916d1cf59a4f72/funds.csv",
+      "rows": 0,
+      "sha256": "2ef3ae12bb2dd38de6ac2d932c3684d61d166a21214d859da92b198819e3e6d1"
+    },
+    {
+      "bytes": 111099,
+      "path": "data/94916d1cf59a4f72/values.csv",
+      "rows": 0,
+      "sha256": "90b26fe429b50072a250f20c8b49dcc4b399d4557abaa60f28c21c5fa681a6b7"
+    },
+    {
+      "bytes": 57263,
+      "path": "data/961a523608591227/readings.csv",
+      "rows": 0,
+      "sha256": "7b942ff250ccfe73ee43060a3fc56a33f44bc49c32d1fe897f9ef7695a7e52f7"
+    },
+    {
+      "bytes": 11139,
+      "path": "data/99435b67e7412864/tickets.csv",
+      "rows": 0,
+      "sha256": "d9a25f3c2821898fc080cad30539807bc5e0fa60a9f481658cd149483ef6646a"
+    },
+    {
+      "bytes": 18692,
+      "path": "data/9e18b5ea83b9108c/tickets.csv",
+      "rows": 0,
+      "sha256": "6c6f5e9a1d042d1b7c2828280a850d93a648b768249932bda9632f646cf5fd7d"
+    },
+    {
+      "bytes": 18851,
+      "path": "data/a16b767d39f9d536/batches.csv",
+      "rows": 0,
+      "sha256": "25ab2275ce513020e1829bf5df1067a2a6362a331f7ab21a7c9257454112d2dc"
+    },
+    {
+      "bytes": 31,
+      "path": "data/a21dcfca8406743b/methods.csv",
+      "rows": 0,
+      "sha256": "a7756cc5c62aa49a85d11e2759c5720357eef04201022a48766e012e13b90a12"
+    },
+    {
+      "bytes": 16547,
+      "path": "data/a21dcfca8406743b/shipments.csv",
+      "rows": 0,
+      "sha256": "8578a6e9af15a247db4b35dffe3a8259485f0ff2ded8ee66fe6a4f2c9c871fcf"
+    },
+    {
+      "bytes": 11162,
+      "path": "data/a233a66a29530e1d/temps.csv",
+      "rows": 0,
+      "sha256": "84b733f3ad8b8d62dcc8aeda95ced132d69296a0daaa522c44209f3d9965ec00"
+    },
+    {
+      "bytes": 115772,
+      "path": "data/a2cc46f5015a0eff/accounts.csv",
+      "rows": 0,
+      "sha256": "38a43055a65f2e456a4f09c4da98ffff1d2d044499b6e35e229a54a3a6079c74"
+    },
+    {
+      "bytes": 6209,
+      "path": "data/a3b3213a9c149373/funds.csv",
+      "rows": 0,
+      "sha256": "43af991635c1c85d6bb5b08a01429210a5f05f81d798ccc4ec54f8a35f304552"
+    },
+    {
+      "bytes": 111642,
+      "path": "data/a3b3213a9c149373/values.csv",
+      "rows": 0,
+      "sha256": "8bd2b4c44d8a4e06cfb3acbf3d7de8b34e5eb1b7d8223b79cb0a0093ecf12bb7"
+    },
+    {
+      "bytes": 17064,
+      "path": "data/abb8e713ec12cdbb/tickets.csv",
+      "rows": 0,
+      "sha256": "9e0bfb61b6a6f9693be3cb71c9ff24829785e9fa0cace06d161ca5508804b4c4"
+    },
+    {
+      "bytes": 24234,
+      "path": "data/ac4a17e3974e65f5/shipments.csv",
+      "rows": 0,
+      "sha256": "1c7237a38f3a93321e6676b5898108be0cabab7258d6de93090fd7fcbc2ae396"
+    },
+    {
+      "bytes": 57348,
+      "path": "data/aea12a8c1f448850/readings.csv",
+      "rows": 0,
+      "sha256": "ea24c58f1cc910ff7fe71d3b05756d8a6fd3c0af9e91ddea81fb702072e74f2e"
+    },
+    {
+      "bytes": 22153,
+      "path": "data/aed6005dfb233f60/intervals.csv",
+      "rows": 0,
+      "sha256": "1923c07e448a597881008da4167d4bb50c6e66d1b270864490233ba0128add54"
+    },
+    {
+      "bytes": 159948,
+      "path": "data/b058c8f13ff30e70/staff.csv",
+      "rows": 0,
+      "sha256": "9605ebb9ff0913a130d11ced40d321051dc7643ccefb873741b529e6d802fce8"
+    },
+    {
+      "bytes": 14530,
+      "path": "data/b1e8863acc7f4631/pumps.csv",
+      "rows": 0,
+      "sha256": "88b5c486ec23d93a94beec7b7fbe15d2aa3170293059baa2487c2025e041043e"
+    },
+    {
+      "bytes": 11790,
+      "path": "data/b467880ab7dc599f/parts.csv",
+      "rows": 0,
+      "sha256": "d369c6d85c422a64167282b764a26edfa064d6939fe42dc264996335a685e285"
+    },
+    {
+      "bytes": 159917,
+      "path": "data/bb2de8e74cf43a9c/staff.csv",
+      "rows": 0,
+      "sha256": "61ac5b22d0844f59b0ee15a6f360144a9ce1d91bff538faa06ae249f5d0036b7"
+    },
+    {
+      "bytes": 11404,
+      "path": "data/bc30596b8a897ac6/temps.csv",
+      "rows": 0,
+      "sha256": "09955ff1ec37c3f5bee6decad235205759dbc4be0ae09620704a73026dc4e316"
+    },
+    {
+      "bytes": 38,
+      "path": "data/bc841ba388b3d94c/regions.csv",
+      "rows": 0,
+      "sha256": "8b0e3c1ec357f16bd0ded1710024009bc46308d215bbf9a513fcc0609b680364"
+    },
+    {
+      "bytes": 131957,
+      "path": "data/bc841ba388b3d94c/sites.csv",
+      "rows": 0,
+      "sha256": "265dbf07e604ea9a33a309d4519d052cd717ac56f734f8db87becddd71d63a6f"
+    },
+    {
+      "bytes": 21237,
+      "path": "data/bc8c693320b3c90c/batches.csv",
+      "rows": 0,
+      "sha256": "14c5e319c533792e51a4aca87f7a6d6eaf8fe4b0a6f9a131bd1d9ac10625c476"
+    },
+    {
+      "bytes": 14406,
+      "path": "data/bce7108486003292/parts.csv",
+      "rows": 0,
+      "sha256": "76779341de14ef6b14aeb411d8b4a214966de98096dec62b17b135f5943837b8"
+    },
+    {
+      "bytes": 68581,
+      "path": "data/bfc04c4b6b9f300a/tickets.csv",
+      "rows": 0,
+      "sha256": "70ecc0a187f911050c3861b0e0bc0f9f35ced2fbaf8a43bee432dd5b9ff65ff5"
+    },
+    {
+      "bytes": 172641,
+      "path": "data/cbaaa94ae55ee99a/cases.csv",
+      "rows": 0,
+      "sha256": "0f57b44b3560a62a7d654affc1a8774b0afe35bf04167e76df446074668567df"
+    },
+    {
+      "bytes": 22133,
+      "path": "data/cc4a3ea38f9ad5a2/intervals.csv",
+      "rows": 0,
+      "sha256": "96fe490e806c8e9b35ea03c085bf235f0d08afd3cbb916514411048206d8552d"
+    },
+    {
+      "bytes": 159930,
+      "path": "data/d7464ddab8fd3569/staff.csv",
+      "rows": 0,
+      "sha256": "70e938a79f46ed9ec213867a7ec08379d8276c67247926921d18339aaa1475c6"
+    },
+    {
+      "bytes": 18262,
+      "path": "data/db39d4e9eb183865/tickets.csv",
+      "rows": 0,
+      "sha256": "764b940b26fa899b80094d9030345600692571632b8a210afa8c9e3e9aa46e46"
+    },
+    {
+      "bytes": 57309,
+      "path": "data/db81e29b068fd6e5/readings.csv",
+      "rows": 0,
+      "sha256": "75fdd67c86adbdbca4fe9ab371109fa098aa69517a49c7743930718aa2b16645"
+    },
+    {
+      "bytes": 172641,
+      "path": "data/e184fd781c7110b5/cases.csv",
+      "rows": 0,
+      "sha256": "3187304af10bbeddfe6829712a890a4eebae74c242b12fdee668612a68e45649"
+    },
+    {
+      "bytes": 16629,
+      "path": "data/e25b67949895cff3/temps.csv",
+      "rows": 0,
+      "sha256": "1e66fafdd6e7be5a6feb25701d867516e0395df6931201bb760aab0e07479818"
+    },
+    {
+      "bytes": 27455,
+      "path": "data/e268c4e7d71cb88a/batches.csv",
+      "rows": 0,
+      "sha256": "84ebaf56e85ec61b551dbde9912dbc44e78016031943bb9ea5a1cdee0e6b00f5"
+    },
+    {
+      "bytes": 20416,
+      "path": "data/e50affb6fe794e49/shipments.csv",
+      "rows": 0,
+      "sha256": "b7319c69fd4d85b694ed97387567b214c34c0e8e0490936b9fe4752de1876676"
+    },
+    {
+      "bytes": 14599,
+      "path": "data/e5500eee912d1fd7/pumps.csv",
+      "rows": 0,
+      "sha256": "3999ce91ef93243ec377b36352cfe2241f9e60147441d56e54afdf27d74a2947"
+    },
+    {
+      "bytes": 20040,
+      "path": "data/e67a766fa55d3d45/parts.csv",
+      "rows": 0,
+      "sha256": "241f08f902a0e18332d9dd811318e08694425fcd440ab291560f5a06ce74e5b9"
+    },
+    {
+      "bytes": 159976,
+      "path": "data/e7e1101403c42e70/staff.csv",
+      "rows": 0,
+      "sha256": "68124e6fbcd36a98ea7c10de588fbd9d7737c6ab81ea07681251f5f21ef5f89c"
+    },
+    {
+      "bytes": 15330,
+      "path": "data/e7ea07412026b0e4/shipments.csv",
+      "rows": 0,
+      "sha256": "59a146490d387b1ee3532035166ccc2f9d3f184de11faa9de2ab6f8590a1290d"
+    },
+    {
+      "bytes": 10529,
+      "path": "data/e91783ea493bca35/temps.csv",
+      "rows": 0,
+      "sha256": "bf2bb718431045e1c49790609992d98be7c8ab1d101a777a2b06b41e95fcd271"
+    },
+    {
+      "bytes": 26,
+      "path": "data/e99ed98fe2a4cdfd/teams.csv",
+      "rows": 0,
+      "sha256": "313950281331752b6e01034059e0de466d61284286ecbf0cbbe5a03dab7d2ef0"
+    },
+    {
+      "bytes": 14701,
+      "path": "data/e99ed98fe2a4cdfd/tickets.csv",
+      "rows": 0,
+      "sha256": "5536ffcb25a2cb0de7e7a37b2d0cd92cf84f439d4e1173f4553a05fd27cfb3b5"
+    },
+    {
+      "bytes": 22179,
+      "path": "data/eba9f57fbdeb7030/intervals.csv",
+      "rows": 0,
+      "sha256": "eb1c03a458b850e08b666675af8003ca2f3965d440063b6b2c0aad4f20f3723c"
+    },
+    {
+      "bytes": 172641,
+      "path": "data/ee99ce06b723053e/cases.csv",
+      "rows": 0,
+      "sha256": "36c7c5b4d61a22292385ba3d3dfaa8f8cc35f959b3d0185387e5464faf6acca6"
+    },
+    {
+      "bytes": 12448,
+      "path": "data/ef827d5a0ff834a3/shipments.csv",
+      "rows": 0,
+      "sha256": "7cd4db3a8f66cf3a2cd169d6cea9d93dabad3acd4ab2ef48b9ad742c4bce406c"
+    },
+    {
+      "bytes": 68592,
+      "path": "data/f03a7349ce1ab9a3/tickets.csv",
+      "rows": 0,
+      "sha256": "5fae48c7ba624a2050a340e65332f1d5524a4ee55f456c5b98f6be97d81801bd"
+    },
+    {
+      "bytes": 18728,
+      "path": "data/f47344c64c496fe2/shipments.csv",
+      "rows": 0,
+      "sha256": "99a11bb69dcc5fd173779db8044f138cd8c28d721991741ba11e0ed8745b39e0"
+    },
+    {
+      "bytes": 6229,
+      "path": "data/faf889ff4caa7b3b/funds.csv",
+      "rows": 0,
+      "sha256": "4a75856b65a93480bf2716a73188e3f82195973e0dc3d582cbc2ee5a02a7b0d5"
+    },
+    {
+      "bytes": 104567,
+      "path": "data/faf889ff4caa7b3b/values.csv",
+      "rows": 0,
+      "sha256": "7009616577432903ed3013e130e6c6b0fd1240609c73afbab6c725ab26ba58be"
+    },
+    {
+      "bytes": 12338,
+      "path": "data/fb417bc22a230ff5/tickets.csv",
+      "rows": 0,
+      "sha256": "1bf60ba8d2668f5ccd2a557b55a1f66aa06eb4addc90097162c85f578d859242"
+    },
+    {
+      "bytes": 115776,
+      "path": "data/fc18459d2418ecac/accounts.csv",
+      "rows": 0,
+      "sha256": "218fd0ce94adbe3cebd41660847a8e15e16c186d4af3b589d560e9e85fe90d0e"
+    },
+    {
+      "bytes": 33609,
+      "path": "dgp.yaml",
+      "rows": 0,
+      "sha256": "64d0241da4a74a0ef49542e3bec4fef47a14845b369830f65fb9c0ad3cdaf1c7"
+    },
+    {
+      "bytes": 25357,
+      "path": "labels.ndjson",
+      "rows": 100,
+      "sha256": "bd96b36a019e445861ac94ce767ac1b967227032087e64f9809d186f23893c34"
+    },
+    {
+      "bytes": 176045,
+      "path": "tasks.ndjson",
+      "rows": 100,
+      "sha256": "64dd0c0483e061f66c2acf321a58dfd0d8dc1b356de37dfa4f9b392fbcabfa28"
+    }
+  ],
+  "frozen_at": "2026-12-25T16:48:27Z",
+  "generator_commit": "38fdf17b106647392951f9419135b6ad49c8a554",
+  "labsim_version": "b20-stub-1",
+  "n_tasks": 100,
+  "schema": "labsim-taskset/v1",
+  "seed": 20270101,
+  "splits": {
+    "test": 100
+  },
+  "synthetic": true,
+  "taskset_id": "analysis-v1",
+  "taskset_sha256": "e88a204a4e2d5581eafa31e3fba1ccadee234ab78caa895098943caf569243f7"
+}

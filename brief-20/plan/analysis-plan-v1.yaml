@@ -8,9 +8,9 @@ tag: plan-b20-v1
 source: measured
 
 inputs:
-  taskset_sha256: TO_FILL after the freeze of analysis-v1
+  taskset_sha256: e88a204a4e2d5581eafa31e3fba1ccadee234ab78caa895098943caf569243f7
   mutants_sha256: TO_FILL after the mutants are committed
-  fresh_tables_sha256: TO_FILL after the freeze of fresh-v1
+  fresh_tables_sha256: cff01bc408c7e83ce8eb9260854828f7f7ed486bca374f0f358ce783aa3fb8f2
   lock_sha256: TO_FILL after the lock of sandbox/requirements.txt
 
 code:

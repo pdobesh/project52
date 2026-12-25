@@ -24,6 +24,21 @@ of the lock and the tables of one question, and nothing else.
    the local attacks and controls run in the job `control`, which has no `id-token`, and
    `b20_drills.run` refuses a local payload in a process that holds AWS variables or can ask for a token.
 
+## Deviation from the shared rule for role parts
+
+A part that extends a Brief 16 role names exact resources. The EC2 resources of this stack get their IDs
+from AWS, so the parts of `rl-ds-ci-plan` and `rl-ds-ci-apply` cannot. The Brief 16 session reported on
+2026-12-25 that the owner approved these exceptions there, and no wider ones:
+
+- the seven `ec2:Describe*` list actions on `*`, with the Region condition;
+- `vpc/*`, `subnet/*` and `security-group/*` only with both tags `ManagedBy=20-sandbox` and
+  `Repo=project52`. `CreateSubnet` and `CreateSecurityGroup` on `vpc/*` are limited by the tags of the
+  VPC, and `CreateTags` needs `ec2:CreateAction` and the request tags. `ec2:DescribeVpcAttribute` is also
+  in `rl-ds-ci-plan`.
+
+The statement `NetworkInterfaces` of `rl-ds-fn-sandbox` is accepted only as it is written now; any edit
+of it is refused by the check in `brief-16/bootstrap/rules.py`.
+
 ## Channels the drills try
 
 System resolver and direct DNS query; TCP and HTTPS; link-local metadata; keys of the parent process;

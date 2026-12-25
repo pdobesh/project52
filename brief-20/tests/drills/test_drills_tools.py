@@ -59,7 +59,8 @@ def test_the_plan_refuses(text):
 
 
 def test_unfilled_fields_are_listed():
-    assert "inputs.taskset_sha256" in plan_hash.unfilled(PLAN)
+    assert "inputs.mutants_sha256" in plan_hash.unfilled(PLAN)
+    assert "inputs.taskset_sha256" not in plan_hash.unfilled(PLAN)
     assert not any(p.startswith("guardrails") for p in plan_hash.unfilled(PLAN))
 
 
