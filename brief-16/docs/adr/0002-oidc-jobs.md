@@ -1,6 +1,6 @@
 # ADR 0002: jobs that may ask GitHub for an ID token
 
-Status: proposed. The owner accepts it before the first run of `terraform.yml` or `evals-live.yml`.
+Status: accepted by the owner on 2026-12-25, with the known limit on build steps below.
 Date: 2026-12-24
 
 ## Context
