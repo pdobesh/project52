@@ -1,0 +1,11 @@
+{
+  "model_id": "triage-rules-v1",
+  "thresholds": {
+    "cpu_saturation": {"feature": "x_01", "above": 2.0},
+    "memory_leak": {"feature": "x_02", "above": 2.0},
+    "crash_loop": {"feature": "x_03", "above": 2.0},
+    "error_burst": {"feature": "x_04", "above": 2.0},
+    "latency_regression": {"feature": "x_05", "above": 2.0},
+    "queue_lag": {"feature": "x_06", "above": 2.0}
+  }
+}
