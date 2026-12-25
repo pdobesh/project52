@@ -1,0 +1,55 @@
+{
+ "tables": [
+  "shipments"
+ ],
+ "population": {
+  "table": "shipments",
+  "include": [
+   {
+    "column": "shipments.status",
+    "op": "eq",
+    "value": "completed"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "shipments.shipment_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "shipments.weight_g"
+ ],
+ "groups": {
+  "column": "shipments.method",
+  "compare": "B",
+  "reference": "A"
+ },
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [
+  {
+   "column": "shipments.weight_g",
+   "values": [
+    99999
+   ],
+   "action": "drop_rows"
+  }
+ ],
+ "measure": {
+  "statistic": "mean",
+  "contrast": "none"
+ },
+ "operation": "estimate_level",
+ "unit": "kg",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

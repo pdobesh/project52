@@ -1,0 +1,43 @@
+{
+ "tables": [
+  "batches"
+ ],
+ "population": {
+  "table": "batches",
+  "include": [
+   {
+    "column": "batches.status",
+    "op": "eq",
+    "value": "completed"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "batches.batch_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "batches.energy"
+ ],
+ "groups": null,
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "mean",
+  "contrast": "none"
+ },
+ "operation": "estimate_level",
+ "unit": "kWh",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

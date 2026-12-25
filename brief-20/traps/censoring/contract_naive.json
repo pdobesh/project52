@@ -1,0 +1,47 @@
+{
+ "tables": [
+  "pumps"
+ ],
+ "population": {
+  "table": "pumps",
+  "include": [
+   {
+    "column": "pumps.pump_type",
+    "op": "eq",
+    "value": "P"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "pumps.pump_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "pumps.hours_observed"
+ ],
+ "groups": null,
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": {
+  "flag": "pumps.repaired",
+  "event_value": 1,
+  "method": "ignore"
+ },
+ "sentinels": [],
+ "measure": {
+  "statistic": "median",
+  "contrast": "none"
+ },
+ "operation": "time_to_event",
+ "unit": "days",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

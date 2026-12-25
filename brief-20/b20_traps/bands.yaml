@@ -1,0 +1,18 @@
+# Half-width t of the reference and mistake bands. kind: abs, or rel (share of |reference|).
+# Not to be changed after the first screen (a change means a new screen of the whole family).
+simpson_reversal: {kind: abs, t: 1.5}
+confounding: {kind: abs, t: 0.3}
+collider: {kind: abs, t: 0.04}
+regression_to_mean: {kind: abs, t: 0.6}
+multiple_testing: {kind: abs, t: 0.3}
+optional_stopping: {kind: abs, t: 0.15}
+survivorship: {kind: abs, t: 0.25}
+duplicate_leakage: {kind: abs, t: 0.05}
+unit_mixup: {kind: rel, t: 0.01}
+sentinel_outliers: {kind: abs, t: 0.10}
+censoring: {kind: rel, t: 0.06}
+pseudo_replication: {kind: rel, t: 0.20}
+# The share of the card (+/- 0.005) is asked in percent here.
+trap_free: {kind: rel, t: 0.01, variants: {share: {kind: abs, t: 0.5}}}
+# 0.02 standard deviations of the outcome; the process fixes it at 4 minutes.
+null_effect: {kind: abs, t: 0.08}

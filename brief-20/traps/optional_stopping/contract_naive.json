@@ -1,0 +1,52 @@
+{
+ "tables": [
+  "intervals"
+ ],
+ "population": {
+  "table": "intervals",
+  "include": [
+   {
+    "column": "intervals.env",
+    "op": "eq",
+    "value": "live"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "intervals.interval_no",
+  "intervals.version"
+ ],
+ "cluster": null,
+ "outcome": [
+  "intervals.completed"
+ ],
+ "groups": {
+  "column": "intervals.version",
+  "compare": "B",
+  "reference": "A"
+ },
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "proportion",
+  "contrast": "difference"
+ },
+ "operation": "test_sequential",
+ "unit": "percentage points",
+ "test": {
+  "name": "z_proportions",
+  "alpha": 0.05,
+  "sides": 2
+ },
+ "n_tests": 1,
+ "correction": "none",
+ "looks": 100,
+ "stopping_rule": {
+  "kind": "until_significant",
+  "planned_n": 480
+ },
+ "seeds": []
+}

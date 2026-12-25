@@ -1,0 +1,49 @@
+{
+ "tables": [
+  "funds",
+  "values"
+ ],
+ "population": {
+  "table": "funds",
+  "include": [
+   {
+    "column": "funds.listed_month",
+    "op": "eq",
+    "value": 0
+   },
+   {
+    "column": "funds.last_month",
+    "op": "ge",
+    "value": 24
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "funds.fund_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "values.value"
+ ],
+ "groups": null,
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "mean",
+  "contrast": "none"
+ },
+ "operation": "estimate_change",
+ "unit": "percent",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

@@ -1,0 +1,49 @@
+{
+ "tables": [
+  "cases"
+ ],
+ "population": {
+  "table": "cases",
+  "include": [
+   {
+    "column": "cases.status",
+    "op": "eq",
+    "value": "closed"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "cases.case_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "cases.completed"
+ ],
+ "groups": {
+  "column": "cases.method",
+  "compare": "B",
+  "reference": "A"
+ },
+ "adjust_for": [
+  "cases.complexity"
+ ],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "proportion",
+  "contrast": "difference"
+ },
+ "operation": "compare_levels",
+ "unit": "percentage points",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

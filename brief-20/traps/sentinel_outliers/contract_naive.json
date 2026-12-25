@@ -1,0 +1,43 @@
+{
+ "tables": [
+  "temps"
+ ],
+ "population": {
+  "table": "temps",
+  "include": [
+   {
+    "column": "temps.zone",
+    "op": "eq",
+    "value": "north"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "temps.row_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "temps.temp_dc"
+ ],
+ "groups": null,
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "mean",
+  "contrast": "none"
+ },
+ "operation": "estimate_level",
+ "unit": "degC",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

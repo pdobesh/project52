@@ -1,0 +1,30 @@
+# Words that must not appear in anything a model or the sandbox reads (besides the family names).
+simpson
+reversal
+confound
+collider
+regression to the mean
+regression to mean
+multiple testing
+optional stopping
+peeking
+survivorship
+survivor
+duplicate
+leakage
+unit mixup
+mix up
+sentinel
+outlier
+censor
+pseudoreplication
+pseudo
+replication
+trap free
+null effect
+trap
+naive
+mistake
+label
+truth
+seed
