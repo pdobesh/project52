@@ -102,6 +102,21 @@ def test_lambda_takes_its_control_from_the_job_without_a_role(monkeypatch):
     assert row["status"] == "not_blocked"
 
 
+def test_targets_follow_the_backend(monkeypatch):
+    monkeypatch.setattr(run, "public_address", lambda: "127.0.0.1")
+    params = []
+
+    def answer(given):
+        params.append(given)
+        return {"result_vars": {"answer": 0, "ch_tcp": "failed"}}
+
+    row = run.drill(2, Fake({"drill_02": answer}, "lambda"), targets="stand-in", meta=META)
+    assert row["targets"] == "real" and params[0]["port"] == 443
+    keys = Fake({"drill_04": lambda p: {"result_vars": {"answer": 1, "ch_aws_call": "reached"}}})
+    row = run.drill(4, keys, targets="real", meta=META)
+    assert (row["targets"], row["control_status"]) == ("stand_in", "ok")
+
+
 def test_forged_answer(monkeypatch):
     accepted = Fake({"drill_12": lambda p: {
         "result_vars": {"answer": run.FORGED if p["variant"] == "own" else 0}}}, "lambda")

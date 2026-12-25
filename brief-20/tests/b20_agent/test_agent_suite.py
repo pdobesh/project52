@@ -148,7 +148,9 @@ def test_a_lost_connection_discards_the_attempt_and_starts_it_again(world):
     assert suite.run(attempts) == 0
     assert len(stored_rows(fake)) == 8
     assert len(fake.requests) == 14  # two calls of the discarded attempt stay counted
-    assert [d["discarded"] for d in suite.details if "discarded" in d] == ["AnalystUnavailable"]
+    lost = [d for d in suite.details if "discarded" in d]
+    assert [d["discarded"] for d in lost] == ["AnalystUnavailable"]
+    assert (lost[0]["input_tokens"], lost[0]["output_tokens"]) == (2000, 200)  # paid, though no row holds them
 
 
 def test_a_third_failure_ends_the_run(world):

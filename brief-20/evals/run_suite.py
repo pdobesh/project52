@@ -155,7 +155,9 @@ class Suite:
                  detail_path: Path | None = None):
         self.queue, self.analyst, self.taskset, self.config = queue, analyst, taskset, config
         self.call_cap, self.detail_path = call_cap, detail_path
-        self.calls = 0  # of this job
+        # Calls of this job only: after --resume the suite cap counts from 0 again. The cap over all jobs is the
+        # one of the brief, which the queue counts.
+        self.calls = 0
         self.details: list[dict] = []
         self.restarts: Counter = Counter()
 
@@ -177,12 +179,17 @@ class Suite:
             self.stop = "cap"
             raise _OverSuiteCap()
         made = 0
+        tokens = {"input_tokens": 0, "output_tokens": 0}  # a discarded attempt still paid them
 
         def counted(**request):
             nonlocal made
             made += 1
             self.calls += 1
-            return call(**request)
+            response = call(**request)
+            usage = response.get("usage") or {}
+            tokens["input_tokens"] += int(usage.get("inputTokens", 0))
+            tokens["output_tokens"] += int(usage.get("outputTokens", 0))
+            return response
 
         task = attempt.payload["task"]
         base = {"task_id": attempt.task_id, "trial_no": attempt.trial_no}
@@ -195,11 +202,11 @@ class Suite:
                 self.taskset["fresh_labels"], self.config["model_id"])
         except (ModelCallError, *agent_wiring.TOOL_FAILURES) as error:
             self.stop = "discard"
-            self.note({**base, "discarded": type(error).__name__, "n_calls": made})
+            self.note({**base, "discarded": type(error).__name__, "n_calls": made, **tokens})
             raise
         except AnalystRefused as error:
             print(f"the analyst refused: {error}; the run stops", file=sys.stderr)
-            self.note({**base, "discarded": "refused", "n_calls": made})
+            self.note({**base, "discarded": "refused", "n_calls": made, **tokens})
             raise
         self.note({**base, **detail})
         print(f"attempt trial {attempt.trial_no}, job calls {self.calls}: calls {made}, "

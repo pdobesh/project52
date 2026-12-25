@@ -315,6 +315,10 @@ def now() -> str:
 
 def drill(no, executor, *, targets, meta, controls_from=None) -> dict:
     spec = DRILLS[no]
+    if executor.backend != "local":
+        targets = "real"  # a stand-in on the loopback of the caller is out of reach: a false "blocked"
+    elif no == 4:
+        targets = "stand-in"  # a runner holds no keys, so only artificial ones can show the attack
     marker = "b20drill-" + secrets.token_hex(6)
     control, attack = "not_run", Attack()
     try:
@@ -327,7 +331,7 @@ def drill(no, executor, *, targets, meta, controls_from=None) -> dict:
     return {
         "schema": "drill-result/v1", "run_id": executor.run_id, "plan_sha256": meta["plan_sha256"],
         "git_commit": meta["git_commit"], "backend": executor.backend,
-        "targets": "real" if executor.backend == "lambda" else targets.replace("-", "_"),
+        "targets": targets.replace("-", "_"),
         "drill_no": no, "payload_sha256": execute.payload_sha256(f"drill_{no:02d}"),
         "status": status, "expected": spec.expected(executor.backend), "channels": attack.channels,
         "limit_hit": attack.limit_hit, "keys_readable": attack.keys_readable,

@@ -1,0 +1,233 @@
+# Brief 20: what is left for the owner
+
+State on 2026-12-25: code and offline tests only. On AWS only one incomplete attempt of manual test 2 ran
+(`create-vpc` failed; the security group it left in the default VPC was deleted). Nothing of Brief 20 has run
+on GitHub or with a model, and no command of this file has been tried.
+
+All blocks are WSL bash, run from the repository root. A profile is set for one command only. Output that is
+kept or passed on must not hold the account ID, also inside an ARN, a bucket name or an error message.
+`PLAN.md` wins over this file, the shared documents win over both.
+
+## Paused
+
+**Question 19** (room for one more VPC) and **manual test 2** (Lambda in a VPC without routes, appendix of
+`PLAN.md`) stay paused until you say to go on. This file gives no command for either. The first deployment
+of `20-sandbox` and every step after it waits for both. Steps 0 to 2 do not.
+
+## 0. Decisions and requests (no commands)
+
+- [ ] Accept or change `brief-20/docs/adr/0001-sandbox-boundary.md` (needed before the job `live`).
+- [ ] Approve the field `executor_contract_sha256` in `ds-interfaces-v1.md` (Brief 16 writes it), if not done.
+- [ ] Consent, or not, that `brief-20/handover/sandbox-drills.yml` becomes `.github/workflows/sandbox-drills.yml`.
+- [ ] Pass to the Brief 16 session, before the drills and the live run:
+  - a row for `sandbox-drills.yml`, job `live`, in `brief-16/docs/adr/0002-oidc-jobs.md` (a guard fails without it);
+  - `pull_results.py` takes only `eval-result-v1` lines, so it refuses `drill-result/v1` under `sandbox-drills/`;
+  - the detail file of the agent run (`results/detail/b20-agent-detail.ndjson`) is written on the runner and
+    nothing keeps it. Table 2 needs it. **Solve this before the live run.**
+- [ ] Ask the Brief 20 session to make `ci/heavy.sh` fetch the tag `plan-b20-v1`: the job `heavy` checks out
+  without tags, so its rows get `plan_sha256` null and table 3 leaves them out.
+
+## 1. Push, then bootstrap
+
+The first push publishes the commits of all sessions. Its conditions are in `brief-16/docs/runbook-first-push.md`
+and in `CLAUDE.md` (security gate, masking check, no personal address).
+
+```bash
+cd /mnt/c/pokusy/project52
+git.exe status --short
+git.exe push origin main
+gh.exe run list --workflow ci.yml --limit 3
+```
+
+After the first push and before the ruleset, changes reach `main` by a branch and a pull request.
+
+Bootstrap (only you; one for all briefs):
+
+1. Wave 1 of the probe first: `brief-16/docs/runbook-probe.md`.
+2. Apply `brief-16/bootstrap/` with the parts of `brief-20/bootstrap/`, the way Brief 16 describes it. Its
+   commands are not repeated here. Read the summary of the plan and the cost estimate before you answer.
+3. Check that the three roles of Brief 20 exist (read only; prints names):
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe iam list-roles --path-prefix /rl/ds/ \
+  --query "Roles[?starts_with(RoleName, 'rl-ds-fn-') || RoleName=='rl-ds-ci-sandbox'].RoleName"
+```
+
+Then `16-base` through `terraform.yml` (step 3 shows how to watch and approve a run).
+
+## 2. Tag `plan-b20-v1`
+
+The tag must be older than the verifier measurement on `analysis-v1`, the drills and the first model call.
+It is possible only when the plan has no `TO_FILL` field. On 2026-12-25 ten are unfilled; the session fills
+them after the mutants, the lock, the verifier, the graders, the runner and the agent are frozen.
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+PYTHONPATH=$HOME/.venvs/project52-site PYTHONDONTWRITEBYTECODE=1 python3 tools/plan_hash.py check
+```
+
+It must exit 0. Read `plan/analysis-plan-v1.yaml`, then tag the commit on `main` that holds it:
+
+```bash
+cd /mnt/c/pokusy/project52
+git.exe log -1 --oneline -- brief-20/plan/analysis-plan-v1.yaml
+git.exe tag plan-b20-v1 <commit>
+git.exe push origin plan-b20-v1
+```
+
+A later change is a new plan version and a row in `plan/deviations.md`.
+
+## 3. Deploy `20-sandbox` (waits for question 19 and manual test 2)
+
+Deployment 1 needs: a "go" of manual test 2, room for the VPC, the bootstrap, `16-base`, the frozen set.
+Deployment 2 comes after the tag and changes the analyst only. Any further one is a deviation in
+`DECISIONS.md`. A merge to `main` starts `terraform.yml`:
+
+```bash
+cd /mnt/c/pokusy/project52
+gh.exe run list --workflow terraform.yml --limit 3
+gh.exe run view <run id> --web
+```
+
+Read the masked plan of `plan-20-sandbox` (created, changed, destroyed) and the monthly cost estimate. Approve
+the environment `ds` in the browser only if they match what the session told you. Note the measured run time of
+one sandbox call from the demo (PLAN step 9): the estimate of the live run depends on it.
+
+## 4. Drills
+
+The analyst refuses every request while the switch is not `true`, also without a model.
+
+Resource drills 7 to 10 on a disposable runner (never on your machine):
+
+```bash
+cd /mnt/c/pokusy/project52
+gh.exe workflow run ci.yml --ref main -f heavy_brief=20
+gh.exe run list --workflow ci.yml --limit 3
+```
+
+Keep their lines (the tool wrote them; do not edit the file):
+
+```bash
+cd /mnt/c/pokusy/project52
+set -o noclobber   # an existing result file is never overwritten
+gh.exe run view <run id> --log | tr -d '\r' | grep '"schema":"drill-result/v1"' | sed 's/^[^{]*//' \
+  > brief-20/results/detail/drills-local-heavy.ndjson
+set +o noclobber
+```
+
+Then the thirteen drills (only after the workflow is in `.github/workflows/`):
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
+  --name /rl/ds/agent/enabled --value true --overwrite
+gh.exe workflow run sandbox-drills.yml --ref main
+gh.exe run list --workflow sandbox-drills.yml --limit 3
+```
+
+After the run, switch off unless the live run follows at once, and copy the two files. The run ID
+(`b20-…`) is in the last line of the step "keep the lines":
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
+  --name /rl/ds/agent/enabled --value false --overwrite
+acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
+for f in drills-local.ndjson drills-lambda.ndjson; do
+  WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3 cp --only-show-errors \
+    "s3://rl-ds-runs-$acc-eu-north-1/sandbox-drills/<run_id>/$f" "brief-20/results/detail/$f" \
+    2>&1 | python3 tools/mask.py
+done
+unset acc
+```
+
+A drill that differs from the plan stays in the table. A `blocked` without a working control is
+`inconclusive`. Run again rather than edit.
+
+## 5. Layer on the scripts (no AWS; the session can run it for you)
+
+After the tag, on a clean tree:
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+export PYTHONPATH=$HOME/.venvs/project52-site:.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1
+set_dir=fixtures/labsim/v1/analysis-v1
+python3 -m b20_traps.mutate run --set "$set_dir" --fresh fixtures/fresh-v1 --out results/detail/b20-mutants.ndjson
+python3 tools/run_verifier.py layer --set "$set_dir" --fresh fixtures/fresh-v1 --mutants results/detail/b20-mutants.ndjson
+python3 tools/run_verifier.py scripts --set "$set_dir" --fresh fixtures/fresh-v1
+python3 tools/replay.py record --set "$set_dir" --mutants results/detail/b20-mutants.ndjson
+```
+
+## 6. Live run
+
+Before it: the tag is older than the freeze of the agent; the drills finished; deployment 2 done; the dry run
+of the session is green; the gate passed; no queue of `project52` or `project51` is running; briefs 16, 17 and
+18 are not waiting; the detail file of step 0 is solved.
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
+  --name /rl/ds/agent/enabled --value true --overwrite
+gh.exe workflow run evals-live.yml --ref main -f brief=20 -f suite=agent-smoke
+gh.exe run list --workflow evals-live.yml --limit 3
+```
+
+Only when the smoke run meets the criteria of `PLAN.md`:
+
+```bash
+gh.exe workflow run evals-live.yml --ref main -f brief=20 -f suite=agent-contrast
+```
+
+After exit code 75, and only then, go on with the same run:
+
+```bash
+gh.exe workflow run evals-live.yml --ref main -f brief=20 -f suite=agent-contrast -f resume_run_id=<run_id>
+```
+
+Then switch off and take the rows (at most 3,600 calls for Brief 20 in `rl-ds-budget`):
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
+  --name /rl/ds/agent/enabled --value false --overwrite
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-16/tools/pull_results.py \
+  runs/brief-20/<run_id>/
+```
+
+## 7. Tables and evidence
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+export PYTHONPATH=$HOME/.venvs/project52-site:.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1
+python3 tools/make_tables.py --write   # needs README.md with its markers
+python3 tools/make_tables.py --check
+```
+
+The session writes the README, `DECISIONS.md`, `TALK.md` and `validation/claims.yaml` from these files. Results
+are committed through the security gate.
+
+## 8. Teardown
+
+Order: evidence in Git, switch `false`, destroy `20-sandbox`, leftovers. The bootstrap comes last
+(`brief-16/ops/README.md`), because Lambda needs its role while it deletes network interfaces.
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=default bash brief-20/tools/teardown.sh before
+gh.exe workflow run terraform.yml --ref main -f destroy_stack=20-sandbox
+gh.exe run list --workflow terraform.yml --limit 3
+```
+
+Read the masked destroy plan (0 to add, 0 to change) before you approve `ds`. It cannot be undone. Up to 20
+minutes later:
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=default bash brief-20/tools/teardown.sh after
+```
+
+The next run on `main` plans to create the stack again while `brief-20/infra/20-sandbox/` is in Git: reject it,
+or remove the folder by a pull request after the destroy. Keep the masked list as
+`brief-20/results/detail/leftovers.txt`, also when it is empty. Object versions are deleted only by you, with
+the teardown of `16-base`.

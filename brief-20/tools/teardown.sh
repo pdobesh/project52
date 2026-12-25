@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Removal of the stack 20-sandbox: teardown.sh before|after
-# It reads and prints. It never destroys, deletes or changes anything: the owner runs the printed
-# commands from the own machine, so it needs no input of any workflow.
+# It reads and prints. It never destroys, deletes or changes anything: the owner starts the destroy
+# through terraform.yml.
 # Run in WSL with a read profile for this one command, for example
 #   WSLENV=AWS_PROFILE AWS_PROFILE=<profile> bash brief-20/tools/teardown.sh before
 set -uo pipefail
@@ -45,17 +45,15 @@ elif [ -n "$(git -C "$brief" status --porcelain -- results 2> /dev/null)" ]; the
 fi
 
 [ "$fail" -eq 0 ] || exit 1
-zeros=$(printf '0%.0s' {1..64})
 cat <<EOF
 before: all checks passed.
 
-By the owner, from the repository root, with the profile that may destroy this stack. The package
-keys are not used by a destroy, but the variable has no default, so any valid value will do.
+By the owner: destroy the stack only through terraform.yml, which shows a masked plan and waits for the
+approval of the environment ds. Do not destroy it from a local machine.
 
-  WSLENV=AWS_PROFILE AWS_PROFILE=<profile> terraform.exe -chdir=brief-20/infra/20-sandbox init -backend-config=backend.hcl -lockfile=readonly
-  WSLENV=AWS_PROFILE AWS_PROFILE=<profile> terraform.exe -chdir=brief-20/infra/20-sandbox destroy -var 'package_keys={sandbox="packages/20-sandbox/$zeros.zip",analyst="packages/20-sandbox/$zeros.zip"}'
+  gh.exe workflow run terraform.yml --ref main -f destroy_stack=20-sandbox
 
-Read the plan before answering: 0 to add, 0 to change. Lambda releases its network interfaces up to
+Read the plan before you approve: 0 to add, 0 to change. Lambda releases its network interfaces up to
 20 minutes after the function is gone, and the subnet and security group wait for that. Destroy
 20-sandbox before 16-base and before the bootstrap, which holds the roles.
 

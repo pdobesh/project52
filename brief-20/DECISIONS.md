@@ -3,6 +3,63 @@
 What the coding agent wrote, what the owner reviewed or changed, and what was rejected. The plan and its
 open questions are in `PLAN.md`.
 
+## What the coding agent wrote
+
+Claude Code, partly with subagents, wrote the commits below; each carries its co-author line. No line-by-line
+review of the code by the owner is recorded here, and none is claimed.
+
+| Commit | Content |
+|---|---|
+| `791a884` | the owner's decisions 20 to 26 written into the plan |
+| `e5a8d7e` | seed stub, probe definition, permission parts |
+| `1cd9e35` | executor contract, runner, `local` backend |
+| `16b25b3` | task generators, graders, seed screening |
+| `a657de1`, `29fb18d` | mutant edit list and script (fixed before the layer was written), mutant programs |
+| `9af25ac` | verification layer and relations |
+| `f0a8bda` | analyst, stack, agent, drills, analysis plan, offline checks |
+| `da517ab` | the frozen set `analysis-v1` and its fresh sets |
+
+## The owner's decisions, as recorded in `PLAN.md`
+
+The owner approved the plan on 2026-12-24. Decisions of that day:
+
+- **Probe.** A manual test of the VPC function first, by the owner; the other probe items in two waves.
+- **If the function cannot be created in a VPC**, the backend `agentcore` becomes MUST. Its network
+  exception is still to be confirmed (open question 18).
+- **Contracts.** `contract_sha256` names the analysis contract, `executor_contract_sha256` the executor
+  contract; the analyst checks both.
+- **Seeds.** Kept when the reference is `correct`, and the naive script `trap` on the 72 trap questions or
+  `correct` on the 14 trap-free ones; no condition on the naive script for the 14 null questions.
+- **Mutants.** The 28 questions without a named mistake get a third edit from the list.
+- **Questions.** `finding` is required also for five trap-free questions, expected `true`.
+- **Layer.** Comparing the declaration with the causal graph and with the decision rule is part of it.
+- **Guardrails.** Breached above 5 blocked references of 100, or when lost correct answers reach the net fall.
+  The 13 points are a net fall. The main run stops early only if the smoke run has no submission at all.
+- **Required check.** The four resource drills run outside it, the other nine inside.
+- **Order and time.** One live run at a time, never beside `project51`; five hours per session means working
+  time; subagents may write trap families.
+- **Operations.** The stack is destroyed through a manual input of `terraform.yml`; `rl-ds-operator` may read
+  and change only the switch.
+
+Open for the owner: questions 2, 18 and 19 of `PLAN.md`, the tag `plan-b20-v1`, and the acceptance of
+[ADR 0001](docs/adr/0001-sandbox-boundary.md) (status: proposed). The ADR also records that the Brief 16
+session reported the owner's approval of the EC2 exceptions in the role parts.
+
+## Alternatives rejected in the plan
+
+| Rejected | Chosen | Why |
+|---|---|---|
+| apply the stack right after the permissions | after the freeze and `16-base` | the analyst package holds the frozen tables |
+| a Deny that spares network interfaces | the Deny covers them too | by the AWS documentation Lambda's own calls do not carry the function key; to be checked on the account |
+| tag the plan only before the live run | tag before the main measurement, the drills and the live run | protected labels are used earlier |
+| CI replays the programs of the agent on `local` | CI replays committed scripts only | code of a model never runs outside the executor |
+| drills after the live run | live drills before it | both would use the same function |
+| all 13 drills in the required check | nine in it, four outside | the resource attacks could fail the check for other briefs |
+| the whole call cap for one rerun | 300 calls kept for smoke runs and interrupts, rerun at most 1,500 | the cap includes smoke calls |
+| one footer with the bound of 79 % | two-sided intervals, the one-sided bounds labelled, counts per question | the unit is the question |
+| interleaving sandbox work with model calls | no interleaving | it saves little and an interrupt would cost more |
+| the truth of the process as reference value | the value of `reference.py` on the given table | the band is around what a careful analysis of that table gives |
+
 ## 2026-12-25: freeze of `analysis-v1`
 
 **Written by the coding agent.** The generators, graders, screening and freeze tools, the screen table

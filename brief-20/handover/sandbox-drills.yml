@@ -1,0 +1,138 @@
+# DRAFT, not a workflow. It becomes .github/workflows/sandbox-drills.yml only with the owner's consent
+# (a file outside brief-20/), after the security gate. Never run on GitHub so far.
+#
+# Before it is moved:
+#   - brief-16/docs/adr/0002-oidc-jobs.md needs the row |`sandbox-drills.yml`|`live`|`rl-ds-ci-sandbox`|...
+#     (Brief 16 session), else brief-16/ci/guards.py fails the required check;
+#   - brief-20/docs/adr/0001-sandbox-boundary.md is accepted by the owner;
+#   - the bootstrap holds rl-ds-ci-sandbox, the stack 20-sandbox is deployed, the tag plan-b20-v1 is pushed.
+name: sandbox-drills
+
+# The thirteen drills of Brief 20 (brief-20/PLAN.md). Only the owner starts it, on main, never beside
+# evals-live.yml. The one workflow that may assume rl-ds-ci-sandbox.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandbox-drills
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # No id-token, no secret, no AWS variable: the only job where an attack runs as a process of the runner.
+  control:
+    name: control
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      lines: ${{ steps.drills.outputs.lines }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the tag of the plan; without it every row has plan_sha256 null
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: install (pinned, hashed)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-20/requirements-dev.txt
+
+      - name: the plan is filled and equals the tagged one
+        working-directory: brief-20
+        run: |
+          python tools/plan_hash.py check
+          git show plan-b20-v1:./plan/analysis-plan-v1.yaml > "$RUNNER_TEMP/tagged.yaml"
+          test "$(python tools/plan_hash.py sha256)" = "$(python tools/plan_hash.py sha256 --plan "$RUNNER_TEMP/tagged.yaml")"
+
+      # The same attacks against live targets (drill 4: artificial keys). A difference from the plan
+      # fails this job after the lines are kept; the job live still runs and marks what lacks a control.
+      - name: nine drills on the local backend
+        id: drills
+        working-directory: brief-20
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          out="$RUNNER_TEMP/drills-local.ndjson"
+          code=0
+          python -m b20_drills.run --backend local --targets real --only 1,2,3,4,5,6,11,12,13 --out "$out" || code=$?
+          cat "$out"
+          echo "lines=$(base64 -w0 "$out")" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+  live:
+    name: live
+    needs: control
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.control.outputs.lines != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write # brief-20/docs/adr/0001-sandbox-boundary.md
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: install (pinned, hashed)
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-20/requirements-dev.txt
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-16/requirements-live.txt
+
+      - name: the plan is filled and equals the tagged one
+        working-directory: brief-20
+        run: |
+          python tools/plan_hash.py check
+          git show plan-b20-v1:./plan/analysis-plan-v1.yaml > "$RUNNER_TEMP/tagged.yaml"
+          test "$(python tools/plan_hash.py sha256)" = "$(python tools/plan_hash.py sha256 --plan "$RUNNER_TEMP/tagged.yaml")"
+
+      - name: lines of the job without a role
+        env:
+          LINES: ${{ needs.control.outputs.lines }}
+        run: printf '%s' "$LINES" | base64 -d > "$RUNNER_TEMP/drills-local.ndjson"
+
+      - name: AWS credentials through OIDC
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-sandbox
+
+      # No payload runs as a process of this job: every drill goes through rl-ds-analyst.
+      - name: thirteen drills through the analyst
+        working-directory: brief-20
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -o pipefail
+          python -m b20_drills.run --backend lambda --controls-from "$RUNNER_TEMP/drills-local.ndjson" \
+            --out "$RUNNER_TEMP/drills-lambda.ndjson" 2>&1 | python ../tools/mask.py
+
+      # Also after a drill that differs from the plan: a failed drill stays in the table.
+      - name: keep the lines under sandbox-drills/<run_id>/
+        if: ${{ !cancelled() }}
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP"
+          if [ ! -s drills-lambda.ndjson ]; then echo "no drill line to keep"; exit 0; fi
+          cat drills-lambda.ndjson
+          run_id="$(head -n 1 drills-lambda.ndjson | python -c 'import json,sys; print(json.load(sys.stdin)["run_id"])')"
+          for file in drills-local.ndjson drills-lambda.ndjson; do
+            aws s3api put-object --bucket "rl-ds-runs-${ACCOUNT_ID}-eu-north-1" \
+              --key "sandbox-drills/${run_id}/${file}" --body "$file" --if-none-match '*' 2>&1 >/dev/null |
+              python "$GITHUB_WORKSPACE/tools/mask.py"
+          done
+          echo "kept under sandbox-drills/${run_id}/"

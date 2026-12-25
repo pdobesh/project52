@@ -45,6 +45,13 @@ else
   absent "verifier lock (b20_verify/VERIFIER_LOCK.json is not written yet)"
 fi
 
+# Cheap, so it stands before the long steps and is reached also when one of them fails
+if [ -f README.md ]; then
+  step "$python" tools/make_tables.py --check
+else
+  absent "README tables (no README.md yet)"
+fi
+
 # Frozen sets rebuild to their hashes, and the recorded scripts reproduce their results
 set_dir=fixtures/labsim/v1/analysis-v1
 if [ -f "$set_dir/SHA256SUMS" ]; then
@@ -60,9 +67,3 @@ fi
 
 # Nine drills against stand-ins on the loopback interface
 step "$python" -m b20_drills.run --backend local --targets stand-in --only 1,2,3,4,5,6,11,12,13
-
-if [ -f README.md ]; then
-  step "$python" tools/make_tables.py --check
-else
-  absent "README tables (no README.md yet)"
-fi

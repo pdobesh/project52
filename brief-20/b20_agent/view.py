@@ -16,6 +16,25 @@ PROMPT_DIR = Path(__file__).resolve().parent / "prompt"
 _CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]")
 
 
+# Shapes of AWS credentials in untrusted text. The sandbox and the analyst already remove their own keys; this
+# also covers a bare secret access key (40 base64 characters) that a program printed. An encoded or split key
+# passes.
+_CREDENTIALS = (
+    re.compile(r"(?:AKIA|ASIA)[A-Z0-9]{16}"),
+    re.compile(r"(?:IQoJ|FwoG|FQoG)[A-Za-z0-9/+=]{80,}"),  # session token
+    re.compile(r"(?<![A-Za-z0-9/+])(?=[A-Za-z0-9/+]{0,39}[A-Z])(?=[A-Za-z0-9/+]{0,39}[a-z])"
+               r"(?=[A-Za-z0-9/+]{0,39}[0-9])[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])"),  # secret access key
+)
+
+
+def redact(text) -> str:
+    """Cleaned text without credential shapes. Call it before cutting, so no part of a key survives a cut."""
+    text = clean(text)
+    for pattern in _CREDENTIALS:
+        text = pattern.sub("<REDACTED>", text)
+    return text
+
+
 def system_prompt() -> str:
     return (PROMPT_DIR / "system.txt").read_text("utf-8")
 
@@ -65,9 +84,9 @@ def user_message(task: dict) -> str:
 
 def _clean_value(value):
     if isinstance(value, str):
-        return clean(value)
+        return redact(value)
     if isinstance(value, dict):
-        return {clean(key): _clean_value(item) for key, item in value.items()}
+        return {redact(key): _clean_value(item) for key, item in value.items()}
     if isinstance(value, list):
         return [_clean_value(item) for item in value]
     return value
@@ -82,11 +101,11 @@ def run_result(run_no: int, execution: dict, chars: dict) -> dict:
         text = json.dumps(result, ensure_ascii=False)
         untrusted["result_vars"] = result if len(text) <= chars["result_vars"] else cut(text, chars["result_vars"])
         if execution.get("stdout"):
-            untrusted["stdout"] = head_tail(execution["stdout"], chars["stdout_head"], chars["stdout_tail"])
+            untrusted["stdout"] = head_tail(redact(execution["stdout"]), chars["stdout_head"], chars["stdout_tail"])
     else:
         # The end of stdout and stderr holds the type, message and line of the error.
-        error = clean(execution.get("stdout") or "")[-(chars["program_error"] - 200):]
-        detail = cut(execution.get("exit_detail") or "", 190)
+        error = redact(execution.get("stdout") or "")[-(chars["program_error"] - 200):]
+        detail = cut(redact(execution.get("exit_detail") or ""), 190)
         untrusted["error"] = cut(f"{detail}\n{error}".strip(), chars["program_error"])
     return {"run_no": run_no, "exit_status": status, "untrusted_output": untrusted}
 

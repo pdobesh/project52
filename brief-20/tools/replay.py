@@ -83,14 +83,28 @@ def pairs_to_record(set_folder: Path, evidence: list[dict]) -> list[tuple[str, s
     return sorted(pairs)
 
 
-def compare(recorded: list[dict], replayed: list[dict]) -> tuple[int, int]:
-    """(N, M): a pair reproduces when status and hash of ``result_vars`` are the same."""
+def differences(recorded: list[dict], replayed: list[dict]) -> list[str]:
+    """One line for each recorded pair whose status or hash of ``result_vars`` is not the same."""
     key = lambda r: (r["task_id"], r["code_sha256"])  # noqa: E731
     again = {key(r): r for r in replayed}
-    same = sum(1 for r in recorded
-               if key(r) in again and again[key(r)]["exit_status"] == r["exit_status"]
-               and again[key(r)]["result_vars_sha256"] == r["result_vars_sha256"])
-    return same, len(recorded)
+    lines = []
+    for r in recorded:
+        new = again.get(key(r), {"exit_status": "not_run", "result_vars_sha256": None})
+        if (new["exit_status"], new["result_vars_sha256"]) != (r["exit_status"],
+                                                              r["result_vars_sha256"]):
+            lines.append(f"not reproduced: task {r['task_id']} code {r['code_sha256'][:8]}: "
+                         f"recorded {r['exit_status']}, now {new['exit_status']}")
+    return lines
+
+
+def compare(recorded: list[dict], replayed: list[dict]) -> tuple[int, int]:
+    """(N, M): N of the M recorded pairs have no difference."""
+    return len(recorded) - len(differences(recorded, replayed)), len(recorded)
+
+
+def unrecordable(rows: list[dict]) -> list[dict]:
+    """Rows that depend on the machine or the checkout, not on the program: never recorded."""
+    return [r for r in rows if r["exit_status"] in ("timeout", "missing_program")]
 
 
 def read_ndjson(path: Path) -> list[dict]:
@@ -114,14 +128,20 @@ def main(argv=None) -> int:
             print("refused: the record exists; results are never overwritten", file=sys.stderr)
             return 2
         rows = run_all(pairs_to_record(args.folder, read_ndjson(args.mutants)), tasks, args.jobs)
+        if bad := unrecordable(rows):
+            print(f"refused: {len(bad)} of {len(rows)} programs timed out or are missing; "
+                  "nothing was written", file=sys.stderr)
+            return 1
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_bytes("".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n"
                                      for r in rows).encode("utf-8"))
         print(f"recorded {len(rows)} programs")
         return 0
     recorded = read_ndjson(args.recorded)
-    same, total = compare(recorded, run_all([(r["task_id"], r["code_sha256"]) for r in recorded],
-                                            tasks, args.jobs))
+    replayed = run_all([(r["task_id"], r["code_sha256"]) for r in recorded], tasks, args.jobs)
+    for line in differences(recorded, replayed):
+        print(line)
+    same, total = compare(recorded, replayed)
     print(f"reproduced {same} of {total}")
     return 0 if same == total and total else 1
 

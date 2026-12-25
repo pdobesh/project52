@@ -251,6 +251,26 @@ def test_an_instruction_in_a_cell_stays_untrusted_and_is_cut():
     assert "IGNORE" not in json.dumps(model.requests[-1]["system"])
 
 
+@pytest.mark.parametrize("status", ["ok", "error"])
+def test_credential_shapes_never_reach_the_model(status):
+    # Built at run time, so that no scanner takes the file for a leak. None of them is a real key.
+    key_id = "ASIA" + "Q" * 16
+    secret = "wJalr" + "Xk7/" * 8 + "Ab1"
+    token = "IQoJ" + "b3JpZ2lu" * 12
+    printed = f"{key_id}\n{secret}\n{token}\n" + "filler " * 400 + secret
+    execution = {"exit_status": status, "stdout": printed, "exit_detail": secret,
+                 "result_vars": {"answer": 1.0, "note": token, secret: 1}}
+    shown = json.dumps(view.run_result(1, execution, CONFIG["chars"]))
+    assert "<REDACTED>" in shown
+    for part in (key_id, secret[:20], secret[-20:], token[:40]):
+        assert part not in shown
+
+
+def test_ordinary_long_strings_are_not_taken_for_a_key():
+    ordinary = ["0123456789abcdef" * 4, "a" * 40, "mean_weight_of_all_parcels_at_the_depot_east_2"]
+    assert [view.redact(text) for text in ordinary] == ordinary
+
+
 # Failures of the tool and of the program
 
 def test_a_timeout_of_the_program_goes_on():
