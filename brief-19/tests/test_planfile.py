@@ -36,10 +36,11 @@ def test_duplicate_key_is_an_error():
         planfile.parse_plan("a: 1\nb: {c: 1, c: 2}\n")
 
 
-def test_draft_plan_is_not_complete():
-    found = planfile.problems(planfile.parse_plan(REAL))
-    assert "unfilled field: taskset.taskset_sha256" in found
-    assert not any(f.startswith("matrix cell") for f in found)
+def test_committed_plan_is_complete_and_an_empty_field_is_found():
+    plan = planfile.parse_plan(REAL)
+    assert planfile.problems(plan) == []
+    plan["taskset"]["taskset_sha256"] = "TO_FILL"
+    assert "unfilled field: taskset.taskset_sha256" in planfile.problems(plan)
 
 
 def test_committed_file_is_canonical():
@@ -181,3 +182,12 @@ def test_check_finds_missing_cell_and_wrong_size(repo):
     found = planfile.problems(plan, repo)
     assert "matrix cell missing or invalid: class_mix x accuracy" in found
     assert any(f.startswith("design.sizes.covariate_shift") for f in found)
+
+
+def test_the_tag_record_holds_no_tagger(repo):
+    from b19_score import tag_record
+
+    tag(repo)
+    record = tag_record.record(root=repo)
+    assert set(record) == {"schema", "tag", "commit", "tagged_at", "plan_sha256"}
+    assert "@" not in str(record) and record["tagged_at"].endswith("Z")

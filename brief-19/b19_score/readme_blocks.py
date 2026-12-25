@@ -14,11 +14,12 @@ from pathlib import Path
 
 import yaml
 
-from b19_score import planfile
+from b19_score import live_table, planfile, result_tables
 from b19_score.stats import cp_interval
 
 ROOT = Path(__file__).resolve().parents[1]
-BLOCKS = ("status", "set", "plan", "calibration", "method1", "method2")
+BLOCKS = ("status", "set", "plan", "calibration", "method1", "method2",
+          "table1", "budget", "failures", "cost", "table2")
 STREAM_V1 = "fixtures/labsim/v1/stream-v1"
 METHOD_TABLES = "results/detail/method-tables-v1.json"
 THRESHOLDS = "plan/thresholds-v1.json"
@@ -57,9 +58,6 @@ def calibration(root):
 
 
 def status_block(root):
-    scored = [name for name in planfile.RESULT_FILES if (root / name).exists()]
-    if scored:
-        raise BlockError(f"{', '.join(scored)} exists, but this module does not build the result tables yet")
     done = []
     if (root / STREAM_V1 / "manifest.json").is_file():
         done.append("the frozen set is committed")
@@ -68,7 +66,14 @@ def status_block(root):
     if calibration(root):
         done.append("the limits are calibrated on `control_a`")
     missing = [] if calibration(root) else ["calibration"]
-    missing += ["budget check on `control_b`", "drift scoring", "live drills"]
+    if all((root / name).is_file() for name in result_tables.aggregate.RESULTS):
+        done.append("`control_b` and the drift streams are scored")
+    else:
+        missing += ["budget check on `control_b`", "drift scoring"]
+    if (root / live_table.RESULTS).is_file():
+        done.append("the live drills are compared")
+    else:
+        missing.append("live drills")
     tagged = any((root / name).is_file() for name in TAG_RECORDS)
     return (f"Status: {'; '.join(done) or 'skeleton'}.\n"
             f"Not measured yet: {', '.join(missing)}. "
@@ -177,10 +182,17 @@ def method2_block(root):
             f"over runs of 30 batches.\n\n" + _table(header, rows))
 
 
+def table2_block(root):
+    text = live_table.report(root)
+    return "Live drills: not run. No claim about the deployed monitor." if text == live_table.NOT_MEASURED else text
+
+
 def build(root=ROOT):
     """Block name -> text between the markers."""
     root = Path(root)
-    builders = (status_block, set_block, plan_block, calibration_block, method1_block, method2_block)
+    builders = (status_block, set_block, plan_block, calibration_block, method1_block, method2_block,
+                result_tables.detection_block, result_tables.control_block, result_tables.failures_block,
+                result_tables.cost_block, table2_block)
     return {name: builder(root) for name, builder in zip(BLOCKS, builders)}
 
 
@@ -220,7 +232,7 @@ def main(argv, root=ROOT) -> int:
             path.write_bytes(replace(text, blocks).encode("utf-8"))
             print(f"README.md: {len(stale)} block(s) rewritten")
             return 0
-    except BlockError as error:
+    except (RuntimeError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
     if stale:

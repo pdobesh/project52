@@ -13,7 +13,7 @@ export OPENBLAS_NUM_THREADS=1
 
 python="${PYTHON:-python}"
 not_run=()
-PENDING=("analysis plan" "demo on the stub")
+PENDING=()
 
 pending() {
   local item

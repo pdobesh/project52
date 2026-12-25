@@ -1,8 +1,8 @@
 # Brief 19: Drift drills with a false-alarm budget
 
 <!-- b19:status:begin -->
-Status: the frozen set is committed; the two method tables are simulated (source `sim`).
-Not measured yet: calibration, budget check on `control_b`, drift scoring, live drills. No record of a plan tag is committed.
+Status: the frozen set is committed; the two method tables are simulated (source `sim`); the limits are calibrated on `control_a`.
+Not measured yet: budget check on `control_b`, drift scoring, live drills. No record of a plan tag is committed.
 <!-- b19:status:end -->
 
 Synthetic data, no regulated use.
@@ -65,20 +65,22 @@ Task set hash `a3f47690f1980b6170a9bc654a9738de2e5cd7316a55713211311534e1f4b316`
 ### Plan and calibration
 
 <!-- b19:plan:begin -->
-Plan hash: not final (draft, unfilled fields: 12).
-Thresholds hash: not measured yet.
+Plan hash: `a2cb7a291c3e62f6d9719e91622c3fb5c49e22f0dfbc65c92188b82bed68a38a`.
+Thresholds hash: `a41900483e15cbd5db4ff565c9e69ef4b4e4e9d3eacc7c6fa8766221ab5d8dc7`.
 Tag `plan-b19-v1`: no record committed.
-Number of configurations tried: not measured yet.
+Number of configurations tried: 3.
 <!-- b19:plan:end -->
 
 The limits are set on `control_a` only:
 
 <!-- b19:calibration:begin -->
+Source `measured`: the detectors ran on the simulated streams of `control_a`. The target was 5 alarm batches per monitor. These counts were used to set the limits, so they are not the budget check.
+
 | Monitor | Limits | Alarm batches on `control_a` | Streams with an alarm (exact 95%) | Choice of the point |
 | --- | --- | --- | --- | --- |
-| `data-drift` | not measured yet | not measured yet | not measured yet | not measured yet |
-| `prediction-drift` | not measured yet | not measured yet | not measured yet | not measured yet |
-| `accuracy` | not measured yet | not measured yet | not measured yet | not measured yet |
+| `data-drift` | test 9.07384 (minus log p), CUSUM 7.537 (k = 0.5) | 5 of 1,800 | 5 of 30 (0.056 to 0.347) | plateau |
+| `prediction-drift` | test 6.935507 (minus log p) | 4 of 1,800 | 4 of 30 (0.038 to 0.307) | jump |
+| `accuracy` | CUSUM 3.75 (p0 = 0.202364, p1 = 0.302364) | 2 of 1,800 | 2 of 30 (0.008 to 0.221) | jump |
 <!-- b19:calibration:end -->
 
 ## 4. Baseline
@@ -95,7 +97,7 @@ Planned source: measured; detectors run on simulated streams.
 
 <!-- b19:table1:begin -->
 | Type | Monitor | Expectation | Detected within H | Delay, batches | Channel named | Alarm before onset | False alarms, `control_b` |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | `covariate_shift` | `data-drift` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
 | `covariate_shift` | `prediction-drift` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
 | `covariate_shift` | `accuracy` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
@@ -127,6 +129,16 @@ Planned source: measured; detectors run on simulated streams.
 | `unseen_class` | `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
 | `unseen_class` | `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
 <!-- b19:table1:end -->
+
+<!-- b19:budget:begin -->
+| Arm | Role | Alarm batches (upper 95%) | Batches that can alarm (upper 95%) | Streams with an alarm (upper 95%) | Budget |
+| --- | --- | --- | --- | --- | --- |
+| `data-drift` | monitor | not measured yet | not measured yet | not measured yet | not measured yet |
+| `prediction-drift` | monitor | not measured yet | not measured yet | not measured yet | not measured yet |
+| `accuracy` | monitor | not measured yet | not measured yet | not measured yet | not measured yet |
+| `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet |
+| `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet |
+<!-- b19:budget:end -->
 
 The bound over control batches holds only for independent batches; the bound over control streams
 decides as well. A broken budget stays in the table.
@@ -170,8 +182,8 @@ Rates come from simulated streams with independent batches and the injected size
 ## 6. Cost
 
 <!-- b19:cost:begin -->
-AWS cost: not measured yet. Package size: not measured yet. Live model calls: not measured yet
-(planned: none).
+AWS cost: offline work USD 0 (no AWS); live drills not measured yet. Package size: not measured yet.
+Live model calls: not measured yet (planned: none).
 <!-- b19:cost:end -->
 
 ## 7. Failures

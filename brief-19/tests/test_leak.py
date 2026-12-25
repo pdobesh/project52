@@ -355,6 +355,10 @@ def test_L5_thresholds_summary_and_state(stub):
         if (ROOT / "plan" / name).is_file():
             files.append(json.loads((ROOT / "plan" / name).read_bytes()))
     for data in files:
+        # The thresholds record where the limits came from. That one split name says nothing about a run.
+        if "calibration_split" in data:
+            assert data["calibration_split"] == "control_a"
+            data = {k: v for k, v in data.items() if k != "calibration_split"}
         check_summary(data, ids)
     must_fail("L5", check_summary, {**files[2], "stream_id": ids[0]}, ids)
 

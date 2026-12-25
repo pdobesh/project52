@@ -1,0 +1,11 @@
+Skeleton demo, synthetic data
+task set: stream-stub-v1
+stream: fe37404e2b20fc5b
+batches: 12 (numbered from 0)
+thresholds: a41900483e15
+data-drift: batch 5, channel x_03; alarms before onset: 0
+prediction-drift: no alarm; alarms before onset: 0
+accuracy: no alarm; alarms before onset: 0
+injection: covariate_shift, onset batch 5, size 0.5 sd, channel x_03
+data-drift: r=1, channel matches
+One stub stream. Not a rate.

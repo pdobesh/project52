@@ -15,9 +15,9 @@ budget:
   rule: Both limits hold, for each monitor on its own. Baselines are only reported.
 calibration:
   configurations_tried:
-    accuracy: TO_FILL
-    data-drift: TO_FILL
-    prediction-drift: TO_FILL
+    accuracy: 1
+    data-drift: 1
+    prediction-drift: 1
   grid_points:
     accuracy: 221
     data-drift: 65
@@ -43,9 +43,9 @@ correct_channels:
   - manifest_channel
   unseen_class: []
 design:
-  error_after_concept_swap: TO_FILL
-  error_after_unseen_class: TO_FILL
-  reference_error: TO_FILL
+  error_after_concept_swap: 0.355653
+  error_after_unseen_class: 0.361891
+  reference_error: 0.202364
   sizes:
     broken_feature: 0.3
     class_mix: 0.5
@@ -69,7 +69,7 @@ detector_code:
   - b19_score/delayed_labels.py
   - b19_score/offline.py
   - b19_score/score.py
-  sha256: TO_FILL
+  sha256: 38a3ffd9154e6329dabc5cdb9b6b482d0dd3c86b3a6ae867a5b7013d7cadfc58
 deviations: plan/deviations.md
 estimands:
   delay:
@@ -141,23 +141,23 @@ monitors:
     nameable_channels: 2
 plan_id: plan-b19-v1
 question: How often and how fast does the monitor detect six types of drift at a fixed false alarm budget?
-reference_sha256: TO_FILL
+reference_sha256: 0192aa05182c2b9e0eeb7104926a289a4b6d635f48646e6f632fcd33f8317ea3
 schema: analysis-plan/v1
 scope: Simulated streams, independent batches, injected sizes. Synthetic data, no regulated use.
 scorer:
-  artefact_sha256: TO_FILL
+  artefact_sha256: 289723584c99cac290386fcc673a9376a2a715ccec835decf6b617f3455da9e9
   model_id: b19-standin
 source: measured
 stopping_rule: Fixed extent. control_b and drift are scored once, in one run, with no interim look.
 taskset:
   batch_rows: 200
   batches: 60
-  dgp_sha256: TO_FILL
+  dgp_sha256: 1011cb55ba67e91de525116809feeb885af4695a75e07d22d86e89dbc074e789
   n_control_b: 30
   n_drift_per_type: 20
   path: fixtures/labsim/v1/stream-v1
   taskset_id: stream-v1
-  taskset_sha256: TO_FILL
-thresholds_sha256: TO_FILL
+  taskset_sha256: a3f47690f1980b6170a9bc654a9738de2e5cd7316a55713211311534e1f4b316
+thresholds_sha256: a41900483e15cbd5db4ff565c9e69ef4b4e4e9d3eacc7c6fa8766221ab5d8dc7
 trials_per_unit: 1
 unit: stream

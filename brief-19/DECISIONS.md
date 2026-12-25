@@ -71,10 +71,17 @@ The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open t
 - The role also has to read `monitor/`, not only write it.
 - A rebase merge changes commit hashes: the data set is frozen only after the generator is on `main`.
 
+## Calibration (source measured, `control_a` of `stream-v1` only)
+
+- Alarm batches of 1,800 with the chosen limits: data drift 5, prediction drift 4, accuracy 2 (target 5).
+  These counts set the limits, so they are not the budget check.
+- One configuration per monitor was tried. Reference error on the monitoring rows: 3270 of 16159.
+- Expected error after `concept_swap` 5747 of 16159 and after `unseen_class` 0.362, both computed from
+  the reference set; no drift stream was read.
+
 ## Not run or not verified
 
-- Calibration, the `control_b` check and drift scoring: no results. `plan/analysis-plan-v1.yaml` still has
-  `TO_FILL` fields and the tag `plan-b19-v1` does not exist.
+- The `control_b` check and drift scoring: not run. The tag `plan-b19-v1` does not exist.
 - Probe, apply of `19-monitor`, live drills, teardown: not run (owner steps).
 - Cost: not measured.
 - `ci/offline.sh` as a whole: not run by the author of this file.
