@@ -1,0 +1,139 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ProbeFunctions",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:DeleteFunction"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-lambda",
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-alarm"
+      ]
+    },
+    {
+      "Sid": "ProbeVersionsAndAlias",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateAlias",
+        "lambda:PublishVersion",
+        "lambda:PutFunctionConcurrency",
+        "lambda:UpdateFunctionCode"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-lambda"
+      ]
+    },
+    {
+      "Sid": "ProbeInvoke",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:InvokeFunction"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-lambda",
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-lambda:*"
+      ]
+    },
+    {
+      "Sid": "ProbePermission",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:AddPermission"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-alarm"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "lambda:Principal": "events.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ProbeAlarm",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:SetAlarmState"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:rl-ds-probe-alarm"
+      ]
+    },
+    {
+      "Sid": "ProbeRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:DeleteRule",
+        "events:PutRule",
+        "events:PutTargets",
+        "events:RemoveTargets"
+      ],
+      "Resource": [
+        "arn:aws:events:${region}:${account_id}:rule/rl-ds-probe-alarm"
+      ]
+    },
+    {
+      "Sid": "ProbeLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DeleteLogGroup",
+        "logs:FilterLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-probe-lambda:*",
+        "arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-probe-alarm:*"
+      ]
+    },
+    {
+      "Sid": "ProbeObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-registry-${account_id}-${region}/probe/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ProbeListVersions",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucketVersions"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-registry-${account_id}-${region}"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": "probe/*"
+        },
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ModelSwitch",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:PutParameter"
+      ],
+      "Resource": [
+        "arn:aws:ssm:${region}:${account_id}:parameter/rl/ds/model/enabled"
+      ]
+    }
+  ]
+}

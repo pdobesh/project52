@@ -1,0 +1,95 @@
+{
+  "schema": "release-plan/v1",
+  "status": "draft: not approved, not tagged",
+  "tag": "plan-b17-v1",
+  "approval": {
+    "not_approved": [
+      {"field": "cascade.quantile", "question": 14, "state": "proposal, not approved by the owner"},
+      {"field": "nova_lite.inference.temperature", "question": 14, "state": "proposal, not approved by the owner"},
+      {"field": "drills.tamper.other_source", "question": 15, "state": "proposal, not approved by the owner"}
+    ]
+  },
+  "tasksets": {
+    "triage-v1": {"path": "../brief-16/fixtures/labsim/v1/triage-v1", "taskset_sha256": "TO_FILL when the frozen set is pinned"},
+    "triage-llm-v1": {"path": "../brief-16/fixtures/labsim/v1/triage-llm-v1", "taskset_sha256": "TO_FILL when the frozen set is pinned"}
+  },
+  "rules": {"model_id": "triage-rules-v1", "path": "b17_rules/rules-v1.json", "sha256": "a08fc872c6a6959a118fb403803e9e2c9b218cfcffde0bad3c5f8667c2d3ff2c"},
+  "model_selection": {
+    "candidates": ["scaler with logistic regression", "histogram gradient boosting"],
+    "rule": "inner group-wise 5-fold cross-validation chooses model and parameters; a tie goes to logistic regression",
+    "labels": "label_observed of train only"
+  },
+  "golden": {
+    "path": "handover/golden-ids-v1.txt",
+    "sha256": "TO_FILL when the list is drawn",
+    "n": 200,
+    "pool": "sorted task_id of calibration of triage-v1, without labels",
+    "draw": "seed_for(20270101, triage, triage-v1, golden, 0), choice without replacement"
+  },
+  "gate": {
+    "reject_on": ["any invocation error", "any answer with fallback true", "any other executed version or artefact_sha256", "correct answers at most k"],
+    "k": "largest k with P(Bin(200, p0) <= k) <= 0.01",
+    "alpha": 0.01,
+    "p0": "share of correct out-of-fold predictions on train of the approved model on the same taskset_sha256, else of the candidate"
+  },
+  "canary": {"weight": 0.1, "replay_requests": 600, "unknown_service_requests": 60, "split": "test", "tasks_per_invocation": 1, "alarm_wait_seconds": 180},
+  "alarms": {
+    "rl-ds-model-errors": {"statistic": "Sum", "threshold": "at least 1", "period_seconds": 60, "datapoints": "1 of 1", "missing_data": "notBreaching"},
+    "rl-ds-model-duration": {"statistic": "p95", "threshold_ms": "above 1000", "period_seconds": 60, "datapoints": "1 of 1", "missing_data": "notBreaching"}
+  },
+  "cascade": {
+    "quantile": 0.2,
+    "threshold_from": "p_max of the out-of-fold predictions on train; a task below the threshold escalates",
+    "random_deferral": {"draws": 1000, "report": "mean", "rate": "same escalation rate as the cascade", "seed": "seed rule"}
+  },
+  "drills": {
+    "order_seed": "seed_for(20270101, release, drill, <drill_set>, order)",
+    "catalogue": [
+      {"kind": "silently_worse", "runs": 4, "expected_stop": "gate"},
+      {"kind": "slow", "runs": 4, "expected_stop": "duration alarm"},
+      {"kind": "fails_on_unknown_service", "runs": 4, "expected_stop": "error alarm"},
+      {"kind": "good", "runs": 4, "expected_stop": "none"}
+    ],
+    "tamper": {
+      "artefacts": ["flipped byte", "no attestation", "attested by another workflow or branch", "swapped file under the right name", "pickle"],
+      "other_source": "a valid bundle verified against another source ref"
+    },
+    "rebuild": {"builds": 5, "compare": "canonical_sha256"}
+  },
+  "scoreboard": {
+    "unit": "task, never trial",
+    "estimand": "difference of the share of correct answers to the arm rules on the same tasks",
+    "primary": {"comparison": "model against rules", "taskset": "triage-v1", "split": "test", "n": 1000},
+    "test": "exact McNemar, two-sided, 0.05",
+    "other_comparisons": "descriptive, with an interval and no claim about order",
+    "stopping_rule": "fixed number of tasks, no interim look",
+    "detectable_difference_points": {
+      "note": "calculated, not measured; power 0.80; discordant share 0.2, 0.3, 0.4",
+      "n_1000": [4.5, 5.0, 6.0],
+      "n_200": [9.5, 11.5, 13.0]
+    },
+    "no_answer": "abstain or unparsable: outcome no_answer, is_correct false, counted apart; unparsable also violation true",
+    "trials": 3,
+    "aggregation": "a task is correct when at least 2 of 3 trials are correct",
+    "exhausted_cap": "a missing trial counts as not correct, n stays, the number missing is reported",
+    "sensitivity": "mean per task with a sign-flip test"
+  },
+  "nova_lite": {
+    "model_id": "amazon.nova-lite-v1:0",
+    "region": "eu-north-1",
+    "inference": {"temperature": 0, "maxTokens": 200},
+    "tool": {"name": "report_fault_class", "argument": "fault_class", "forced": true},
+    "task_order_seed": 20270101
+  },
+  "prompt_selection": {
+    "split": "development",
+    "trials": 1,
+    "smoke": {"suite": "prompt-dev-00", "tasks": 3, "counts_for_selection": false},
+    "winner": "most correct tasks; a tie goes to the earlier iteration",
+    "max_iterations": 10,
+    "stop_after_without_improvement": 2,
+    "reserve_calls_after_an_iteration": 600
+  },
+  "call_cap": {"total": 1800, "includes": "prompt development, repeats and smoke calls"},
+  "deviations": "plan/deviations.md, outside the hashed file"
+}

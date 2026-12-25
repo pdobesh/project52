@@ -1,0 +1,34 @@
+{
+ "ambiguous_rate": 0.05,
+ "bayes_p": "1 - difficulty/2",
+ "class_assignment": "group index modulo 6 (priors are not used in the stub)",
+ "classes": [
+  "cpu_saturation",
+  "memory_leak",
+  "crash_loop",
+  "error_burst",
+  "latency_regression",
+  "queue_lag"
+ ],
+ "difficulty": "Beta(2,2)",
+ "group_noise_sd": 0.4,
+ "label_noise": 0.0,
+ "mix": "(1 - difficulty/2) * class + difficulty/2 * confuser",
+ "priors": [
+  0.3,
+  0.22,
+  0.18,
+  0.14,
+  0.1,
+  0.06
+ ],
+ "prototype": "x_01..x_06: 3.0 at the index of the class, else 0.0; x_07..x_10: noise",
+ "services": [
+  "api",
+  "auth",
+  "billing",
+  "search",
+  "worker"
+ ],
+ "variant_noise_sd": 0.05
+}

@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteProbeLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": [
+        "arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-probe-lambda:*",
+        "arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-probe-alarm:*"
+      ]
+    }
+  ]
+}

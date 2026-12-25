@@ -1,0 +1,94 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadFunctions",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunction",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:GetFunctionConfiguration",
+        "lambda:GetPolicy",
+        "lambda:ListTags",
+        "lambda:ListVersionsByFunction"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model",
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model:*",
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model-rollback",
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model-rollback:*"
+      ]
+    },
+    {
+      "Sid": "ReadAlias",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetAlias"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model"
+      ]
+    },
+    {
+      "Sid": "ReadAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:rl-ds-model-errors",
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:rl-ds-model-duration"
+      ]
+    },
+    {
+      "Sid": "ReadRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:DescribeRule",
+        "events:ListTagsForResource",
+        "events:ListTargetsByRule"
+      ],
+      "Resource": [
+        "arn:aws:events:${region}:${account_id}:rule/rl-ds-model-rollback"
+      ]
+    },
+    {
+      "Sid": "ReadSwitch",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:ssm:${region}:${account_id}:parameter/rl/ds/model/enabled"
+      ]
+    },
+    {
+      "Sid": "ReadLogGroupTags",
+      "Effect": "Allow",
+      "Action": [
+        "logs:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-model",
+        "arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-model-rollback"
+      ]
+    },
+    {
+      "Sid": "ReadPackages",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-registry-${account_id}-${region}/packages/17-serve/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    }
+  ]
+}

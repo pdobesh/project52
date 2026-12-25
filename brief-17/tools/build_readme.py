@@ -1,0 +1,183 @@
+"""Writes the result sections of README.md from the files in results/. No number is typed by hand.
+
+    python tools/build_readme.py
+
+A missing file gives "Not run.", never a number. Inputs under results/:
+    b17-scoreboard-offline.ndjson, b17-scoreboard.ndjson        eval-result-v1
+    detail/b17-cascade.json    {"escalated": {<taskset_sha256>: [task_id, ...]}}
+    detail/b17-drill.json      {"runs": [{fault, stopped_at (gate|alarm|none), seconds_to_alarm,
+                                          seconds_alarm_to_alias, bad_version_requests}]}
+    detail/b17-release.json    {"approval_to_full_weight_s"}
+    detail/b17-rebuild.json    {"equal", "builds"}
+    detail/b17-cost.json       {"usd_per_release", "usd_per_idle_day"}
+The formats of the detail files are proposals until the tools that write them exist.
+"""
+import json
+import statistics
+import sys
+from math import ceil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+for extra in (ROOT, ROOT / "plan"):
+    sys.path.append(str(extra))
+
+import planfile  # noqa: E402
+
+from b17_stats import mcnemar_exact_p  # noqa: E402
+from evals import grading  # noqa: E402
+
+NOT_RUN = "Not run."
+ARMS = ("majority", "rules", "model", "llm", "cascade")
+FAULTS = ("silently_worse", "slow", "fails_on_unknown_service")
+
+
+def _json(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def _rows(path):
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _table(head, lines):
+    return "\n".join(["|" + "|".join(head) + "|", "|" + "---|" * len(head)]
+                     + ["|" + "|".join(line) + "|" for line in lines])
+
+
+def _spread(values):
+    if not values:
+        return "none"
+    return f"{statistics.median(values):g} ({min(values):g} to {max(values):g})"
+
+
+def release_table(results) -> str:
+    drill = _json(results / "detail" / "b17-drill.json")
+    if not drill:
+        return NOT_RUN
+    lines, planted = [], 0
+    for fault in FAULTS:
+        runs = [r for r in drill["runs"] if r["fault"] == fault]
+        planted += len(runs)
+        alarm = [r for r in runs if r["stopped_at"] == "alarm"]
+        lines.append([
+            fault.replace("_", " "),
+            str(len(runs)),
+            str(sum(r["stopped_at"] == "gate" for r in runs)),
+            str(len(alarm)),
+            str(sum(r["stopped_at"] == "none" for r in runs)),
+            _spread([r["seconds_to_alarm"] for r in alarm]),
+            _spread([r["seconds_alarm_to_alias"] for r in alarm]),
+            str(sum(r["bad_version_requests"] for r in runs)),
+        ])
+    head = ["Planted fault", "Runs", "Stopped at the gate", "Rolled back by an alarm", "Not stopped",
+            "Seconds to alarm (median, range)", "Seconds from alarm to alias",
+            "Replayed requests answered by the bad version"]
+    footer = "Requests are replayed, not real."
+    if planted == 12:
+        footer += (" Twelve drills are too few for a rate: 12 of 12 stopped still allows a miss in about"
+                   " 1 release of 5.")
+    return _table(head, lines) + "\n\n" + footer
+
+
+def measured_rows(results) -> str:
+    detail = results / "detail"
+    release, rebuild = _json(detail / "b17-release.json"), _json(detail / "b17-rebuild.json")
+    drill, cost = _json(detail / "b17-drill.json"), _json(detail / "b17-cost.json")
+    good = [r for r in drill["runs"] if r["fault"] == "good"] if drill else []
+    return "\n".join([
+        "- Time from approval to full weight: "
+        + (f"{release['approval_to_full_weight_s']:g} s (measured)." if release else NOT_RUN),
+        "- Rebuilds equal: " + (f"{rebuild['equal']} of {rebuild['builds']}." if rebuild else NOT_RUN),
+        "- Good releases wrongly stopped: "
+        + (f"{sum(r['stopped_at'] != 'none' for r in good)} of {len(good)}." if good else NOT_RUN),
+        "- Cost per release and per idle day: "
+        + (f"{cost['usd_per_release']} USD and {cost['usd_per_idle_day']} USD (estimate from measured use)."
+           if cost else NOT_RUN),
+    ])
+
+
+def scoreboard(results, plan) -> str:
+    rows = _rows(results / "b17-scoreboard-offline.ndjson") + _rows(results / "b17-scoreboard.ndjson")
+    if not rows:
+        return NOT_RUN
+    if any(r["plan_sha256"] != planfile.plan_sha256(plan) for r in rows):
+        raise ValueError("a result row carries another plan_sha256")
+    sources = {r["source"] for r in rows}
+    if len(sources) != 1:
+        raise ValueError("sim, measured and real rows are never pooled")
+    escalated = (_json(results / "detail" / "b17-cascade.json") or {}).get("escalated", {})
+    names = {entry["taskset_sha256"]: name for name, entry in plan["tasksets"].items()}
+    head = ["Arm", "Correct k of n", "Exact interval", "Paired difference to rules", "Escalated",
+            "Wrong among non-escalated", "USD per 1,000", "p95 ms"]
+    parts = []
+    for taskset in sorted({r["taskset_sha256"] for r in rows}):
+        here = [r for r in rows if r["taskset_sha256"] == taskset]
+        task_ids = sorted({r["task_id"] for r in here if r["arm"] == "rules"})
+        if not task_ids:
+            raise ValueError("no rows of the arm rules to compare with")
+        by_arm = {arm: [r for r in here if r["arm"] == arm] for arm in ARMS}
+        rules = grading.task_outcomes(by_arm["rules"], task_ids, 1)
+        lines, notes = [], []
+        for arm in ARMS:
+            found = by_arm[arm]
+            if not found:
+                continue
+            trials = plan["scoreboard"]["trials"] if arm == "llm" else 1
+            outcomes = grading.task_outcomes(found, task_ids, trials)
+            sent = set(escalated.get(taskset, [])) if arm == "cascade" else set()
+            if arm == "cascade" and taskset not in escalated:
+                raise ValueError("cascade rows without the list of escalated tasks")
+            ungraded = arm == "cascade" and any(r["outcome"] == "escalated" for r in found)
+            correct = interval = paired = "no LLM answers"
+            if not ungraded:
+                k, n, (low, high) = grading.correct_interval(outcomes)
+                correct, interval = f"{k} of {n}", f"{low:.3f} to {high:.3f}"
+                b = sum(outcomes[t] and not rules[t] for t in task_ids)
+                c = sum(rules[t] and not outcomes[t] for t in task_ids)
+                paired = "reference" if arm == "rules" else f"{b - c:+d} of {n} ({b} better, {c} worse)"
+                if arm == "model" and names.get(taskset) == plan["scoreboard"]["primary"]["taskset"]:
+                    paired += f", exact McNemar p = {mcnemar_exact_p(b, c):.3g}"
+                if outcomes.missing_trials:
+                    notes.append(f"{arm}: {outcomes.missing_trials} missing trials, counted as not correct.")
+            kept = [t for t in task_ids if t not in sent]
+            cost = sum(float(r["cost_usd"]) for r in found) / len(task_ids) * 1000
+            times = sorted(r["latency_ms"] for r in found if r["latency_ms"] is not None)
+            lines.append([
+                arm, correct, interval, paired,
+                f"{len(sent)} of {len(task_ids)}" if arm == "cascade" else "none",
+                f"{sum(not outcomes[t] for t in kept)} of {len(kept)}",
+                f"{cost:.4f}",
+                f"{times[ceil(0.95 * len(times)) - 1]:g}" if times else "not measured",
+            ])
+        title = f"Task set {names.get(taskset, taskset[:16])}, source `{next(iter(sources))}`, interval `cp_interval`."
+        parts.append("\n\n".join([title, _table(head, lines)] + notes))
+    footer = "Tasks are simulated; the order of the arms depends on the published noise settings. LLM rows rest on 200 tasks."
+    return "\n\n".join(parts + [footer])
+
+
+def replace_section(text, heading, body) -> str:
+    """Replace what stands between the heading line and the next heading."""
+    lines = text.split("\n")
+    start = lines.index(heading)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("#")), len(lines))
+    return "\n".join(lines[: start + 1] + ["", body, ""] + lines[end:])
+
+
+def build(text, results, plan) -> str:
+    text = replace_section(text, "### Release path", release_table(results))
+    text = replace_section(text, "### Measured rows", measured_rows(results))
+    return replace_section(text, "### Scoreboard", scoreboard(results, plan))
+
+
+def main() -> int:
+    readme = ROOT / "README.md"
+    text = build(readme.read_text(encoding="utf-8"), ROOT / "results", planfile.load_plan())
+    readme.write_text(text, encoding="utf-8", newline="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
