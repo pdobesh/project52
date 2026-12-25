@@ -1,0 +1,14 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_group_key",
+  "skip_unit_conversion",
+  "repeat_until_significant"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "parts.gauge",
+  "a": "g1",
+  "b": "g2"
+ }
+}

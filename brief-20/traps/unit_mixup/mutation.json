@@ -1,0 +1,13 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_denominator",
+  "wrong_group_key"
+ ],
+ "equals_named_mistake": "skip_unit_conversion",
+ "surrogate_key": {
+  "column": "batches.shift",
+  "a": "early",
+  "b": "late"
+ }
+}

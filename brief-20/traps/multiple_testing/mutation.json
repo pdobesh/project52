@@ -1,0 +1,14 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_denominator",
+  "wrong_group_key",
+  "repeat_until_significant"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "tickets.shift",
+  "a": "day",
+  "b": "night"
+ }
+}
