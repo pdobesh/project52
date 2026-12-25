@@ -5,7 +5,7 @@ import json
 
 def _rounded(value):
     if isinstance(value, float):
-        return round(value, 6)
+        return round(value, 6) + 0.0  # -0.0 and 0.0 must give the same hash
     if isinstance(value, dict):
         return {key: _rounded(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):

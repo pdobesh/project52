@@ -1,5 +1,6 @@
 """Checks before a model file is loaded (plan steps 8 and 16), and the rebuild count."""
 import importlib.util
+import re
 import subprocess
 from collections import Counter
 from pathlib import Path
@@ -9,8 +10,19 @@ from .common import sha256_hex
 WORKFLOW = ".github/workflows/model-release.yml"
 
 
+# gh exits 1 for a refusal and for a failed request alike, so the message decides.
+# Anything not recognised as a refusal is a tool error: it stops the job all the same.
+TRANSPORT_ERRORS = re.compile(
+    r"dial tcp|error connecting|no such host|connection (refused|reset)|timeout|timed out|deadline exceeded"
+    r"|\btls\b|x509: certificate signed|proxyconnect|unexpected eof|rate limit|http (401|403|429|5\d\d)"
+    r"|tuf client", re.IGNORECASE)
+REFUSALS = re.compile(
+    r"no attestations? found|verification failed|verifying with issuer|failed to verify certificate identity"
+    r"|expected \w+ to be .+, got", re.IGNORECASE)
+
+
 class ToolError(Exception):
-    """gh could not run; this is not a rejection."""
+    """gh could not run or could not decide; this is not a rejection."""
 
 
 class Rejected(Exception):
@@ -42,7 +54,8 @@ def gh_verify(path, repo, source_ref="refs/heads/main", bundle=None, trusted_roo
         raise ToolError(str(error)) from error
     if done.returncode == 0:
         return True
-    if done.returncode == 1 and "unknown" not in (done.stderr or "").lower():
+    message = done.stderr or ""
+    if done.returncode == 1 and not TRANSPORT_ERRORS.search(message) and REFUSALS.search(message):
         return False
     raise ToolError(f"gh exit code {done.returncode}")
 

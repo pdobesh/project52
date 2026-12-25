@@ -16,3 +16,10 @@ PY="${PYTHON:-python3}"
 "$PY" tools/mask_evidence.py --gate .
 
 "$PY" -m pytest -q
+
+# The cases of the live-call contract that every brief runs (brief-16/contracts/live-call-contract-v1.md).
+if [ -d ../brief-16/evalqueue ]; then
+  PYTHONPATH=../brief-16 "$PY" -m evalqueue.contract
+else
+  echo "offline.sh: brief-16/evalqueue is not in this checkout; queue cases and queue tests not run" >&2
+fi

@@ -105,6 +105,34 @@ def measured_rows(results) -> str:
     ])
 
 
+def sign_flip_p(differences) -> float:
+    """Exact two-sided sign-flip test of integer paired differences, one per task."""
+    chance = {0: 1.0}
+    for step in (abs(d) for d in differences if d):
+        following = {}
+        for total, p in chance.items():
+            for moved in (total + step, total - step):
+                following[moved] = following.get(moved, 0.0) + p / 2
+        chance = following
+    observed = abs(sum(differences))
+    return sum(p for total, p in chance.items() if abs(total) >= observed)
+
+
+def sensitivity(rows, rules, task_ids, trials) -> str:
+    """The llm arm as the mean of its trials per task against rules; a missing trial is not correct."""
+    right = dict.fromkeys(task_ids, 0)
+    for row in rows:
+        right[row["task_id"]] += bool(row["is_correct"])
+    differences = [right[t] - trials * rules[t] for t in task_ids]
+    n = len(task_ids)
+    line = ["llm", str(n), f"{sum(right.values()) / trials:.2f} of {n}",
+            f"{sum(differences) / trials:+.2f} of {n}", f"{sign_flip_p(differences):.3g}"]
+    head = ["Arm", "Tasks", "Correct, mean per task", "Paired difference to rules, mean per task",
+            "Sign-flip p (exact, two-sided)"]
+    return ("Sensitivity table (pre-specified): mean per task instead of the majority of the trials.\n\n"
+            + _table(head, [line]))
+
+
 def scoreboard(results, plan) -> str:
     rows = _rows(results / "b17-scoreboard-offline.ndjson") + _rows(results / "b17-scoreboard.ndjson")
     if not rows:
@@ -139,6 +167,7 @@ def scoreboard(results, plan) -> str:
                 raise ValueError("cascade rows without the list of escalated tasks")
             ungraded = arm == "cascade" and any(r["outcome"] == "escalated" for r in found)
             correct = interval = paired = "no LLM answers"
+            cost = sum(float(r["cost_usd"]) for r in found) / len(task_ids) * 1000
             if not ungraded:
                 k, n, (low, high) = grading.correct_interval(outcomes)
                 correct, interval = f"{k} of {n}", f"{low:.3f} to {high:.3f}"
@@ -147,10 +176,13 @@ def scoreboard(results, plan) -> str:
                 paired = "reference" if arm == "rules" else f"{b - c:+d} of {n} ({b} better, {c} worse)"
                 if arm == "model" and names.get(taskset) == plan["scoreboard"]["primary"]["taskset"]:
                     paired += f", exact McNemar p = {mcnemar_exact_p(b, c):.3g}"
+                if arm == "llm":
+                    notes.append(f"llm: USD per 1,000 tasks is for {trials} calls per task;"
+                                 f" for one call it is {cost / trials:.4f}.")
+                    notes.append(sensitivity(found, rules, task_ids, trials))
                 if outcomes.missing_trials:
                     notes.append(f"{arm}: {outcomes.missing_trials} missing trials, counted as not correct.")
             kept = [t for t in task_ids if t not in sent]
-            cost = sum(float(r["cost_usd"]) for r in found) / len(task_ids) * 1000
             times = sorted(r["latency_ms"] for r in found if r["latency_ms"] is not None)
             lines.append([
                 arm, correct, interval, paired,
@@ -167,6 +199,22 @@ def scoreboard(results, plan) -> str:
         parts.append("\n\n".join([title, _table(head, lines)] + notes))
     footer = "Tasks are simulated; the order of the arms depends on the published noise settings. LLM rows rest on 200 tasks."
     return "\n\n".join(parts + [footer] + leakage(results, plan))
+
+
+def baseline(results) -> str:
+    """On how many test tasks the rules fail (wrong or abstain), per task set."""
+    rows = [r for r in _rows(results / "b17-scoreboard-offline.ndjson") if r["arm"] == "rules"]
+    if not rows:
+        return NOT_RUN
+    lines = []
+    for taskset in sorted({r["taskset_sha256"] for r in rows}):
+        here = [r for r in rows if r["taskset_sha256"] == taskset]
+        outcomes = grading.task_outcomes(here, sorted({r["task_id"] for r in here}), 1)
+        k, n = len(outcomes) - sum(outcomes.values()), len(outcomes)
+        low, high = cp_interval(k, n, 0.95)
+        lines.append(f"- Task set `{taskset[:16]}`: the rules fail on {k} of {n} test tasks"
+                     f" (wrong or abstain; `cp_interval` {low:.3f} to {high:.3f}).")
+    return "\n".join(lines)
 
 
 def leakage(results, plan) -> list:
@@ -193,6 +241,7 @@ def replace_section(text, heading, body) -> str:
 
 
 def build(text, results, plan) -> str:
+    text = replace_section(text, "### Measured baseline", baseline(results))
     text = replace_section(text, "### Release path", release_table(results))
     text = replace_section(text, "### Measured rows", measured_rows(results))
     return replace_section(text, "### Scoreboard", scoreboard(results, plan))

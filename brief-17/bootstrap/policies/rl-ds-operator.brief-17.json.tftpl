@@ -14,6 +14,17 @@
       ]
     },
     {
+      "Sid": "ProbeAskBeforeCreate",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunctionConfiguration"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-lambda",
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-alarm"
+      ]
+    },
+    {
       "Sid": "ProbeVersionsAndAlias",
       "Effect": "Allow",
       "Action": [
@@ -57,6 +68,7 @@
       "Effect": "Allow",
       "Action": [
         "cloudwatch:DeleteAlarms",
+        "cloudwatch:DescribeAlarms",
         "cloudwatch:PutMetricAlarm",
         "cloudwatch:SetAlarmState"
       ],
@@ -69,6 +81,7 @@
       "Effect": "Allow",
       "Action": [
         "events:DeleteRule",
+        "events:DescribeRule",
         "events:PutRule",
         "events:PutTargets",
         "events:RemoveTargets"
@@ -128,12 +141,83 @@
       "Sid": "ModelSwitch",
       "Effect": "Allow",
       "Action": [
-        "ssm:GetParameter",
         "ssm:PutParameter"
       ],
       "Resource": [
         "arn:aws:ssm:${region}:${account_id}:parameter/rl/ds/model/enabled"
       ]
+    },
+    {
+      "Sid": "LeftoverRegistryVersions",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucketVersions"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-registry-${account_id}-${region}"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "snapshots/*",
+            "models/*",
+            "releases/*",
+            "packages/17-serve/*"
+          ]
+        },
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "LeftoverRunVersions",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucketVersions"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-runs-${account_id}-${region}"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "inference-log/*",
+            "labels/*",
+            "release-log/*"
+          ]
+        },
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "LeftoverAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:rl-ds-model-errors",
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:rl-ds-model-duration"
+      ]
+    },
+    {
+      "Sid": "LeftoverFindLogGroupsAndParameters",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "ssm:DescribeParameters"
+      ],
+      "Resource": [
+        "*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
     }
   ]
 }

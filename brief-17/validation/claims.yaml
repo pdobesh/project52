@@ -31,7 +31,7 @@
       "requirement": "a second upload to an artefact key is refused and the alias item changes only by a conditional update",
       "risk": "an artefact or the alias is overwritten",
       "test": "conditional write outputs saved by the release job",
-      "evidence": "results/detail/b17-conditional.json",
+      "evidence": "results/detail/b17-conditional.txt",
       "status": "not met"
     },
     {
@@ -62,8 +62,8 @@
       "id": "B17-C08",
       "requirement": "the tag of the plan is older than the first live call and drill, and every result row carries its plan_sha256",
       "risk": "the plan is changed after the results are seen",
-      "test": "plan/planfile.py and tools/build_readme.py",
-      "evidence": "plan/release-plan-v1.yaml",
+      "test": "evals/run_live.py and the jobs check the tag; tools/build_readme.py checks plan_sha256",
+      "evidence": "results/detail/b17-plan-tag.txt",
       "status": "not met"
     },
     {

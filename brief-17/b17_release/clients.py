@@ -93,7 +93,8 @@ class Registry:
         if expected_revision is None:
             args["ConditionExpression"] = "attribute_not_exists(model_id)"
         else:
-            args["ConditionExpression"] = "revision = :r"
+            args["ConditionExpression"] = "#r = :r"
+            args["ExpressionAttributeNames"] = {"#r": "revision"}
             args["ExpressionAttributeValues"] = {":r": expected_revision}
         try:
             self.table.put_item(**args)

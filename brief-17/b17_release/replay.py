@@ -3,8 +3,8 @@ from .common import ALIAS, FUNCTION, InvokeError, iso
 
 
 def replay(lambda_, tasks, source="replay", qualifier=ALIAS):
-    """Return the answered rows, the invocation errors and the answers without a log."""
-    rows, errors, unlogged = [], 0, 0
+    """Return the answered rows, the invocation errors, the answers without a log and the log keys."""
+    rows, errors, unlogged, log_keys = [], 0, 0, []
     for task in tasks:
         try:
             response = lambda_.invoke(FUNCTION, qualifier, {"source": source, "tasks": [task]})
@@ -14,7 +14,9 @@ def replay(lambda_, tasks, source="replay", qualifier=ALIAS):
         rows.extend(response["results"])
         if response.get("log_key") is None:
             unlogged += len(response["results"])
-    return {"rows": rows, "errors": errors, "unlogged": unlogged}
+        else:
+            log_keys.append(response["log_key"])
+    return {"rows": rows, "errors": errors, "unlogged": unlogged, "log_keys": log_keys}
 
 
 def delayed_labels(rows, labels, clock):

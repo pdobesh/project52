@@ -65,8 +65,15 @@ def test_scoreboard_and_leakage_reach_the_readme(tmp_path):
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     built = build_readme.build(text, results, plan)
     for wanted in ("|majority|", "|rules|", "|model|", "|llm|8 of 8|", "|cascade|", "|group folds|",
-                   "Random deferral", "3 of 8"):
+                   "Random deferral", "3 of 8", "Sensitivity table", "|llm|8|5.33 of 8|"):
         assert wanted in built
+
+
+def test_sign_flip_p_is_exact():
+    assert build_readme.sign_flip_p([1, 1, 1]) == 0.25
+    assert build_readme.sign_flip_p([3, -3]) == 1.0
+    assert build_readme.sign_flip_p([0, 0]) == 1.0
+    assert build_readme.sign_flip_p([2, 1]) == 0.5
 
 
 def test_the_out_of_fold_file_must_be_of_this_train_split():

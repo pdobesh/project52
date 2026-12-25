@@ -209,6 +209,19 @@ def test_rollback_between_item_write_and_alias_move():
     check_rolled_back(deps, run(deps, tasks, labels))
 
 
+def test_rollback_that_the_alarm_history_does_not_show_yet():
+    deps, tasks, labels = setup()
+    sleep = deps.clock.sleep
+
+    def silent(seconds):
+        sleep(seconds)
+        if seconds == canary.ALARM_WAIT_S:
+            rollback_function(deps)
+
+    deps.clock.sleep = silent
+    check_rolled_back(deps, run(deps, tasks, labels))
+
+
 def test_not_promoted_on_fallback_or_no_answer():
     for new, count in (({"fallback": True}, 600), ({}, 5)):
         deps, tasks, labels = setup(new)
@@ -271,6 +284,20 @@ def test_demo_returns_to_version_one():
     state = deps.registry.get(ALIAS_KEY)
     assert record["answered"] == 10 and record["evidence"] == f"ev:model:triage-clf@{NEW[:16]}"
     assert (deps.lambda_.version, state["version"], state["previous_version"]) == ("1", "1", None)
+    assert record["inference_log_keys"] == ["k"] * 10  # BRIEF step 10
+
+
+def test_demo_needs_the_inference_log():
+    deps, tasks, _ = setup()
+    deps.registry = Registry()
+    invoke = deps.lambda_.invoke
+    deps.lambda_.invoke = lambda *args: dict(invoke(*args), log_key=None)
+    try:
+        release.demo(deps, RUN, NEW, package, tasks, "reg")
+    except ReleaseError as error:
+        assert "inference log" in str(error)
+    else:
+        raise AssertionError("accepted")
 
 
 if __name__ == "__main__":

@@ -127,6 +127,14 @@ def test_switch_drill_restores_the_switch():
         assert result["passed"] is passed and values == ["false", "true"], result
 
 
+def test_switch_drill_keeps_an_earlier_result(tmp_path):
+    out = tmp_path / "b17-switch.json"
+    out.write_text("failed run", encoding="utf-8")
+    # Refused before the task file is read and before any client is built.
+    assert switch_drill.main(["no-such-file", "--out", str(out)]) == 2
+    assert out.read_text(encoding="utf-8") == "failed run"
+
+
 def test_leftovers_are_listed_and_masked():
     def pages(*found):
         return SimpleNamespace(paginate=lambda **_: list(found))
@@ -135,12 +143,21 @@ def test_leftovers_are_listed_and_masked():
     logs = SimpleNamespace(get_paginator=lambda _: pages(
         {"logGroups": [{"logGroupName": "/aws/lambda/rl-ds-model"}]}))
     ssm = SimpleNamespace(describe_parameters=lambda **_: {"Parameters": []})
-    cloudwatch = SimpleNamespace(get_paginator=lambda _: pages({"MetricAlarms": []}))
+    asked = []
+
+    def describe_alarms(**args):
+        asked.append(args)
+        return {"MetricAlarms": [{"AlarmName": "rl-ds-probe-alarm"}]}
+
+    cloudwatch = SimpleNamespace(describe_alarms=describe_alarms)
     s3 = SimpleNamespace(get_paginator=lambda _: pages({"Versions": [{}, {}]}))
     table = SimpleNamespace(query=lambda **_: {"Items": [{"item_id": f"alias#{account}"}]})
     lines = check_leftovers.collect(logs, ssm, cloudwatch, s3, table,
                                     {"registry": "r", "runs": "s"})
-    assert "registry item alias#<ACCT>" in lines and len(lines) == 9, lines
+    assert "registry item alias#<ACCT>" in lines and len(lines) == 10, lines
+    assert asked == [{"AlarmNames": ["rl-ds-model-errors", "rl-ds-model-duration",
+                                     "rl-ds-probe-alarm"]}]
+    assert "alarm rl-ds-probe-alarm" in lines
 
 
 def test_verify_rejects_before_loading():

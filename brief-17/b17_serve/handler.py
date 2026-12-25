@@ -101,6 +101,11 @@ class App:
         self.predict = loader(data)
         self.model_id, self.artefact = model_id, digest
 
+    def connect(self) -> None:
+        """Create the clients ahead of the first request."""
+        self.ssm = self.ssm or aws_client("ssm")
+        self.s3 = self.s3 or aws_client("s3")
+
     def enabled(self) -> bool:
         """The switch, cached for 5 s. Not `true` or unreadable means off; an expired value is never reused."""
         now = self.clock()
@@ -171,6 +176,11 @@ class App:
 
 
 _app = None
+# In Lambda the model and the clients load in the init phase, which Duration does not count: a cold start
+# inside handler() would, and one slow sample in a quiet minute is enough for the p95 alarm to roll back.
+if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+    _app = App()
+    _app.connect()
 
 
 def handler(event, context):

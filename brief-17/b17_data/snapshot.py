@@ -5,7 +5,6 @@ from pathlib import Path
 from . import taskset
 from .canonical import dumps, sha256_hex
 
-LABELLED_SPLITS = ("train", "test")
 TASK_FIELDS = frozenset(
     ["task_id", "group_id", "variant_no", "split", "service", "ts", "summary"]
     + [f"x_{i:02d}" for i in range(1, 11)]
@@ -43,7 +42,7 @@ def build(taskset_dir, out_dir, git_commit, lock_entry=None) -> dict:
             raise SnapshotError(f"split not in the task-set manifest: {split}")
         group_splits[task["group_id"]].add(split)
         row = dict(task)
-        if split in LABELLED_SPLITS:
+        if split in taskset.LABELLED_SPLITS:
             label = data.labels.get(task["task_id"])
             if label is None:
                 raise SnapshotError(f"no label line for a {split} task")

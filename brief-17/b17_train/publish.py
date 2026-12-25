@@ -125,10 +125,10 @@ def main(argv=None) -> None:
         set_attestation(args.out, args.model_bundle)
         return
     import boto3
-    s3 = boto3.client("s3")
+    s3 = boto3.client("s3", region_name="eu-north-1")
     publish_snapshot(args.snapshot, s3, args.bucket)
     publish_model(args.out, args.model_bundle, args.manifest_bundle, s3,
-                  boto3.client("dynamodb"), args.bucket, args.table)
+                  boto3.client("dynamodb", region_name="eu-north-1"), args.bucket, args.table)
 
 
 if __name__ == "__main__":

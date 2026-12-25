@@ -8,7 +8,6 @@
         "lambda:GetFunction",
         "lambda:GetFunctionCodeSigningConfig",
         "lambda:GetFunctionConfiguration",
-        "lambda:GetPolicy",
         "lambda:ListTags",
         "lambda:ListVersionsByFunction"
       ],
@@ -17,6 +16,16 @@
         "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model:*",
         "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model-rollback",
         "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model-rollback:*"
+      ]
+    },
+    {
+      "Sid": "ReadFunctionPolicy",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetPolicy"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model-rollback"
       ]
     },
     {
@@ -97,7 +106,6 @@
       "Action": [
         "lambda:CreateFunction",
         "lambda:DeleteFunction",
-        "lambda:PublishVersion",
         "lambda:TagResource",
         "lambda:UntagResource",
         "lambda:UpdateFunctionCode",
@@ -109,6 +117,16 @@
       ]
     },
     {
+      "Sid": "PublishModelVersions",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:PublishVersion"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model"
+      ]
+    },
+    {
       "Sid": "ManageAlias",
       "Effect": "Allow",
       "Action": [
@@ -117,8 +135,7 @@
         "lambda:UpdateAlias"
       ],
       "Resource": [
-        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model",
-        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model-rollback"
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model"
       ]
     },
     {
@@ -129,7 +146,6 @@
         "lambda:RemovePermission"
       ],
       "Resource": [
-        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model",
         "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model-rollback"
       ],
       "Condition": {

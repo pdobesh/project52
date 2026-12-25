@@ -7,6 +7,8 @@ from .canonical import sha256_hex
 
 # Never opened here: holdout labels are read only through holdout scoring.
 _NEVER_READ = "labels.holdout.ndjson"
+# Calibration labels are read by the golden gate alone, and only for the golden IDs.
+LABELLED_SPLITS = ("train", "test")
 
 
 class TaskSetError(ValueError):
@@ -18,7 +20,7 @@ class TaskSet:
     manifest: dict
     taskset_sha256: str
     tasks: list   # task lines of tasks.ndjson and, if present, tasks.holdout.ndjson
-    labels: dict  # task_id -> label line of labels.ndjson
+    labels: dict  # task_id -> label line of labels.ndjson, train and test tasks only
 
 
 def _ndjson(data: bytes) -> list:
@@ -65,5 +67,7 @@ def load(path, lock_entry=None) -> TaskSet:
         raise TaskSetError("not listed in SHA256SUMS: tasks.holdout.ndjson")
 
     tasks = _ndjson(files["tasks.ndjson"]) + _ndjson(files.get("tasks.holdout.ndjson", b""))
-    labels = {row["task_id"]: row for row in _ndjson(files["labels.ndjson"])}
+    wanted = {task["task_id"] for task in tasks if task["split"] in LABELLED_SPLITS}
+    labels = {row["task_id"]: row for row in _ndjson(files["labels.ndjson"])
+              if row["task_id"] in wanted}
     return TaskSet(manifest, digest, tasks, labels)

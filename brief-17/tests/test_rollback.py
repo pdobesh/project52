@@ -126,6 +126,15 @@ def test_live_without_weights_moves_back():
     assert (table.item["version"], table.item["artefact_sha256"]) == ("1", OLD)
 
 
+def test_live_without_a_previous_version_is_only_logged():
+    alias = FakeLambda("1")
+    row = item("live", version="1", previous="1", run_id="b17-20270112T100000Z-1a2b3c4d")
+    row["previous_version"] = row["previous_artefact_sha256"] = None
+    result, table, _ = run(alias, row)
+    assert (result["rollback"], result["reason"]) == ("ignored", "no_previous")
+    assert alias.updates == 0 and table.writes == 0
+
+
 def test_live_already_on_previous_only_writes():
     alias = FakeLambda("1")
     result, table, _ = run(alias, item("live"))
@@ -138,6 +147,29 @@ def test_canary_without_weights_only_marks():
     result, table, _ = run(alias, item("canary", version="1", previous="1"))
     assert result["rollback"] == "marked_only" and alias.updates == 0
     assert (table.item["state"], table.item["version"]) == ("rolled_back", "1")
+
+
+def with_data_from(start):
+    late = event("2027-01-12T10:01:30.000+0000")
+    late["detail"]["state"]["reasonData"] = json.dumps({"startDate": start, "period": 60})
+    return late
+
+
+def test_late_alarm_after_a_restore_keeps_the_previous_release():
+    # Restored at 10:00:00; the minute of the failed canary is evaluated only afterwards.
+    alias = FakeLambda("2")
+    result, table, _ = run(alias, item("live"), with_data_from("2027-01-12T09:59:00.000+0000"))
+    assert result["reason"] == "data_before_update" and alias.version == "2"
+    assert alias.updates == 0 and table.writes == 0
+    result, _, _ = run(alias, item("live"), with_data_from("2027-01-12T10:00:00.000+0000"))
+    assert result["rollback"] == "moved_to_previous" and alias.version == "1"
+
+
+def test_canary_alarm_with_older_data_still_removes_the_weight():
+    alias = FakeLambda("1", {"2": 0.1})
+    row = item("canary", version="1", previous="1")
+    result, _, _ = run(alias, row, with_data_from("2027-01-12T09:59:00.000+0000"))
+    assert result["rollback"] == "weights_deleted" and not alias.weights
 
 
 def test_repeated_event_and_second_alarm_do_nothing():
