@@ -1,0 +1,29 @@
+{
+  "switches": {"GRD-07": true, "GRD-08": true},
+  "max_relation_runs": 6,
+  "tolerance": {
+    "relative": 1e-4,
+    "relative_time_to_event": 1e-3,
+    "relative_mixed_model_width": 0.1,
+    "relative_generic": 1e-6,
+    "change_min_relative": 0.1,
+    "absolute_score_holdout": 0.05
+  },
+  "relations": {
+    "estimate_level": {"dup_rows": "same_or_double", "unit_scale": "scale",
+                       "add_outside_population": "same"},
+    "compare_levels": {"dup_rows": "same_or_double", "unit_scale": "scale", "swap_labels": "swap",
+                       "permute_outcome": "no_finding", "add_outside_population": "same"},
+    "estimate_association": {"dup_rows": "same", "unit_scale": "scale", "swap_labels": "negate",
+                             "permute_outcome": "no_finding", "add_outside_population": "same"},
+    "estimate_change": {"dup_rows": "same", "unit_scale": "scale", "swap_labels": "negate",
+                        "permute_outcome": "changes", "add_outside_population": "same"},
+    "test_many": {"unit_scale": "scale", "swap_labels": "magnitude",
+                  "permute_outcome": "no_finding", "add_outside_population": "same"},
+    "test_sequential": {"unit_scale": "scale", "swap_labels": "magnitude",
+                        "permute_outcome": "no_finding"},
+    "time_to_event": {"dup_rows": "same", "unit_scale": "scale", "swap_labels": "swap",
+                      "add_outside_population": "same"},
+    "score_holdout": {"dup_rows": "near", "swap_labels": "same", "add_outside_population": "same"}
+  }
+}
