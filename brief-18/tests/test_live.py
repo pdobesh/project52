@@ -231,6 +231,18 @@ def test_a_plan_with_another_value_stops_the_run(runner, path, capsys):
     assert runner.opened == 0 and path in capsys.readouterr().err
 
 
+def test_an_unfilled_field_that_is_not_compared_stops_the_run(runner, capsys):
+    runner.plan["certificate"] = {"x": "TO_FILL"}
+    assert runner(lambda _: answer()) == 2
+    assert runner.opened == 0 and "unfilled in the plan: certificate.x" in capsys.readouterr().err
+
+
+def test_a_filled_but_different_value_stops_the_run(runner, capsys):
+    runner.plan["llm"]["prompt_sha256"] = "0" * 64
+    assert runner(lambda _: answer()) == 2
+    assert runner.opened == 0 and "the plan differs in llm.prompt_sha256" in capsys.readouterr().err
+
+
 def test_changed_labels_are_refused(folder):
     assert grading.load_labels(folder)
     (folder / "labels.ndjson").write_bytes(b"{}\n")

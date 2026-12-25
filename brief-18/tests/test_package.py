@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -43,9 +44,9 @@ def zips(tmp_path_factory):
     if not shutil.which("bash") or not all(path.is_file() for path in NEEDED):
         pytest.skip("needs bash, brief-16/ops/packages.py and the frozen task set")
     folders = [tmp_path_factory.mktemp(name) for name in ("first", "second")]
-    for folder in folders:
-        done = build(folder)
-        assert done.returncode == 0, done.stderr
+    with ThreadPoolExecutor(len(folders)) as pool:  # two independent builds, at the same time
+        for done in pool.map(build, folders):
+            assert done.returncode == 0, done.stderr
     return folders
 
 
@@ -123,17 +124,24 @@ def test_the_golden_policy_is_valid_json():
 ACCOUNT = "9" * 12
 FAKE_CLI = r"""#!/usr/bin/env bash
 # "objects" holds one line per version: kind, version ID, key.
-here="$(dirname "${BASH_SOURCE[0]}")"
+here="${BASH_SOURCE[0]%/*}"  # only builtins: a new process costs seconds on a busy Windows machine
 echo "$*" >> "$here/calls"
 case "$1 $2" in
   "sts get-caller-identity") printf '%s\r\n' "$FAKE_ACCOUNT" ;;
   "s3api list-object-versions")
     [[ "$*" == *"$FAKE_DENY[]"* ]] && { echo "An error occurred (AccessDenied) for $FAKE_ACCOUNT" >&2; exit 254; }
     kind=Versions; [[ "$*" == *"DeleteMarkers[]"* ]] && kind=DeleteMarkers
-    rows="$(grep "^$kind" "$here/objects" | cut -f 2-)"
+    rows=""
+    while IFS= read -r line; do
+      [[ "$line" == "$kind"* ]] && rows+="${rows:+$'\n'}${line#*$'\t'}"
+    done < "$here/objects"
     printf '%s\r\n' "${rows:-None}" ;;
   "s3api delete-object")
-    grep -v -F "$(printf '\t%s\t%s' "$8" "$6")" "$here/objects" > "$here/rest"; mv "$here/rest" "$here/objects" ;;
+    rest=""
+    while IFS= read -r line; do
+      [[ "$line" == *$'\t'"$8"$'\t'"$6"* ]] || rest+="$line"$'\n'
+    done < "$here/objects"
+    printf '%s' "$rest" > "$here/objects" ;;
   *) exit 99 ;;
 esac
 """

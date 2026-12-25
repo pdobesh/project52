@@ -31,7 +31,7 @@ Source: `PLAN.md`, "Otevřené otázky", and the shared files.
 | 2026-12-24 | The name of the helper bucket of the probe |
 | 2026-12-24 | All 10,000 simulated calibrations per scenario stay in the required check |
 
-**Not yet reviewed by the owner:** the code, the draft analysis plan and its proposals (`plan/README.md`), both ADRs,
+**Not yet reviewed by the owner:** the code, the draft analysis plan and its proposals (`plan/README.md`), the three ADRs,
 the prompt, and the names outside `ds-interfaces-v1.md`.
 
 ## Alternatives rejected
@@ -61,7 +61,7 @@ This table is a statement about the code and the sessions. The labels in Git are
 
 Differences from the tagged analysis plan are in `plan/deviations.md`.
 
-| No. | Brief | Done | Why |
+| No. | Brief | Built or planned | Why |
 |---|---|---|---|
 | 1 | The stack is the first step of session B | It comes after the certificate | The final policy is in the package, so one apply is enough |
 | 2 | The six cut-offs are numbers in the plan | The plan holds the rule; the numbers are in `policy/cutoffs-v1.json` | The plan is tagged before the first live call, and the golden scores come later |
@@ -78,6 +78,7 @@ Differences from the tagged analysis plan are in `plan/deviations.md`.
 | 13 | LLM leg: the same procedure | Four cut-offs, not six | The score has four values |
 | 14 | No rule for a drill without a certificate, or for the reset | See the owner's decisions above | Needed before the drill |
 | 15 | Planning table: "the best share any rule could reach" in brackets | Two columns: the best of the six cut-offs and the best of any threshold | The figures in the brief match the best of the six cut-offs |
-| 16 | Planning table, 200 tasks: 0.45 / 0.29 | Our simulation gives 0.427 / 0.319; the table prints both | Measured; the cause is not known |
+| 16 | Planning table, 200 tasks: 0.45 / 0.29 | Our simulation gives 0.427 / 0.319; the table prints both | Source `sim`; the cause is not known |
 | 17 | Naive tuning breaks the target in 0.22 and 0.05 of calibrations | With cut-offs from golden tasks 0.24 and 0.095 | The brief's figures hold for fixed cut-offs only |
 | 18 | Drill replay within the 60 minutes of its step | Estimated 80 to 100 minutes; the script resumes | Batches, pacing and the wait after a reset |
+| 19 | The holdout score is also an artifact of the job | No artifact: log, job summary and `holdout-scores/`; `holdout/save_score.py` checks the SHA-256 | No approved commit hash of an upload action in the lab settings |

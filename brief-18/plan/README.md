@@ -38,7 +38,7 @@ chosen cut-off go into `policy/policy-v1.json`.
 Choices for the owner, all proposals of the session:
 
 - Golden scores: rank rule, ties, six decimals; a model answer without a score is escalated.
-- LLM leg: temperature 0.7 (**waits for the owner**), at most 200 tokens, two calls per sample, the certificate procedure on
+- LLM leg: temperature 0.7 (**waits for the owner**), at most 200 tokens, at most two calls per sample and start, the certificate procedure on
   `calibration` only and `test` as description.
 - Smoke run, **waits for the owner**: go on with at least 36 of 40 readable answers.
 - Holdout: a failure after the counter uses the read up; the plain score does not treat ambiguous tasks

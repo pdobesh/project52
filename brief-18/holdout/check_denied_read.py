@@ -5,8 +5,9 @@
 Run from brief-18/ with HOLDOUT_BUCKET set and credentials from the environment. It asks for the first byte only and
 throws the body away, so a broken policy shows no label. "AccessDenied" alone is weak evidence: a missing object or
 a missing Allow looks the same. So "denied_by_bucket_policy" needs an error that names an explicit deny in a
-resource-based policy. That the object exists is shown by the version ID of the upload and by the scoring run.
-Exit codes: 0 both reads denied by the policy, 1 a read went through, 2 unclear.
+resource-based policy. AWS may name the identity policy of the role instead; the refusal holds, but it says nothing
+about the seal of the bucket, so it is recorded as "denied_by_identity_policy" and stays unclear. That the object exists is shown by the version ID of the upload and by the scoring run.
+Exit codes: 0 both reads denied by the bucket policy, 1 a read went through, 2 unclear.
 """
 
 import argparse
@@ -18,7 +19,8 @@ import sys
 from holdout.score import LABEL_KEY, REGION
 
 ROLES = ("rl-ds-operator", "rl-ds-ci-apply")
-EXPLICIT = re.compile(r"explicit deny in a resource-based policy", re.IGNORECASE)
+EXPLICIT = re.compile(r"explicit deny in (?:a |an )?(resource|identity)-based policy", re.IGNORECASE)
+WORDS = {"resource": "denied_by_bucket_policy", "identity": "denied_by_identity_policy"}
 
 
 def classify(read) -> str:
@@ -29,7 +31,8 @@ def classify(read) -> str:
         details = getattr(error, "response", {}).get("Error", {})
         if details.get("Code") != "AccessDenied":
             return "unclear"
-        return "denied_by_bucket_policy" if EXPLICIT.search(details.get("Message", "")) else "denied_reason_not_named"
+        named = EXPLICIT.search(details.get("Message", ""))
+        return WORDS[named.group(1).lower()] if named else "denied_reason_not_named"
     return "read_went_through"
 
 

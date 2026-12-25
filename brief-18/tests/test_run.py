@@ -3,12 +3,14 @@
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 import pytest
 
 from b18_certify import run
 from b18_decide.canon import sha256_obj
+from plan import planfile
 from tools import pick_cutoffs
 
 BRIEF = Path(__file__).resolve().parents[1]
@@ -41,7 +43,7 @@ def make(folder, wrong_from=0.8):
         base = {"taskset_sha256": sha, "task_id": t, "split": "calibration", "config_hash": None,
                 "trial_no": 1, "run_id": "b17-made-up", "p": None, "p_max": None, "artefact_sha256": None}
         rows += [
-            base | {"arm": "model", "model_id": "clf", "artefact_sha256": "a" * 64, "pred": "memory_leak",
+            base | {"arm": "model", "model_id": run.STUB_MODEL_ID, "artefact_sha256": "a" * 64, "pred": "memory_leak",
                     "p_max": round(0.99 - 0.0005 * i, 6)},
             base | {"arm": "rules", "model_id": "rules-v1", "pred": "abstain" if i % 4 == 0 else "queue_lag"},
             base | {"arm": "majority", "model_id": "majority", "pred": "cpu_saturation"},
@@ -231,3 +233,52 @@ def test_llm_leg_changes_nothing_else(done):
     for bad in ({"leg": "llm", "status": "certificate"}, {"leg": "model", "status": "description"}):
         with pytest.raises(ValueError, match="description"):
             run.add_description_leg(certificate, bad)
+
+
+def planned(folder, tmp_path, **changes):
+    """Arguments of a measured run under a filled copy of the plan that names the files of `folder`."""
+    text = PLAN.read_text(encoding="utf-8")
+    plan = planfile.parse(text)
+    plan = json.loads(re.sub(r'"TO_FILL[^"]*"', f'"{"0" * 64}"', json.dumps(plan)))
+    plan["tasksets"]["main"]["taskset_sha256"] = run.file_sha256(folder / "SHA256SUMS")
+    plan["tasksets"]["golden_ids"]["sha256"] = run.file_sha256(folder / "golden.txt")
+    for name, value in changes.items():
+        section, key = name.split("__")
+        plan["tasksets"][section][key] = value
+    (tmp_path / "plan.yaml").write_text(json.dumps(plan), encoding="utf-8")  # JSON is YAML
+    return ["--plan", str(tmp_path / "plan.yaml"), "--source", "measured"]
+
+
+def test_measured_run_follows_the_plan(tmp_path, monkeypatch, capsys):
+    folder = make(tmp_path / "set")
+    more = planned(folder, tmp_path)
+    monkeypatch.setattr(run, "RESULTS_DIR", (folder / "out").resolve())
+    assert pick(folder, *more) == certify(folder, *more) == 0
+    capsys.readouterr()
+    (folder / "labels.ndjson").unlink()  # a refusal comes before the labels
+    assert certify(folder, *more, "--out-dir", str(folder / "again")) == 2
+    assert "only to brief-18/results" in capsys.readouterr().err
+    assert not (folder / "again").exists()
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"main__taskset_sha256": "1" * 64}, "taskset_sha256"),
+    ({"golden_ids__sha256": "1" * 64}, "golden_ids.sha256"),
+    ({"golden_ids__n": 199}, "golden_ids.n"),
+])
+def test_measured_run_refuses_other_files(tmp_path, capsys, changes, message):
+    folder = make(tmp_path / "set")
+    assert pick(folder, *planned(folder, tmp_path, **changes)) == 2
+    assert message in capsys.readouterr().err
+    assert not (folder / "cutoffs.json").exists()
+
+
+def test_sim_is_only_for_the_stub(tmp_path, capsys):
+    folder = make(tmp_path / "set")
+    rows = run.read_ndjson(folder / "predictions.ndjson")
+    for row in rows:
+        if row["arm"] == "model":
+            row["model_id"] = "clf"
+    write(folder / "predictions.ndjson", rows)
+    assert pick(folder) == 2
+    assert "only for the stub" in capsys.readouterr().err

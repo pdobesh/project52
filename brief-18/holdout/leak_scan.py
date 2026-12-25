@@ -27,24 +27,31 @@ def findings(raw: bytes, ids: set, labels_sha: str) -> list[str]:
     return found
 
 
+def scan(arguments, paths: Paths = Paths()) -> tuple[int, list]:
+    """(number of files, [(path, kind)]). ValueError when there is nothing to scan or to scan for."""
+    labels_sha = json.loads((paths.taskset / "manifest.json").read_bytes())["holdout_labels_sha256"]
+    tasks = (paths.taskset / "tasks.holdout.ndjson").read_bytes()
+    ids = {json.loads(line)["task_id"] for line in tasks.splitlines()}
+    files = [(path, path.read_bytes()) for argument in map(Path, arguments)
+             for path in ([argument] if not argument.is_dir() else sorted(argument.rglob("*")))
+             if not path.is_dir()]
+    if not files or not ids:
+        raise LookupError("nothing to scan")
+    return len(files), [(path, kind) for path, raw in files for kind in findings(raw, ids, labels_sha)]
+
+
 def main(arguments: list[str], paths: Paths = Paths()) -> int:
     try:
-        labels_sha = json.loads((paths.taskset / "manifest.json").read_bytes())["holdout_labels_sha256"]
-        tasks = (paths.taskset / "tasks.holdout.ndjson").read_bytes()
-        ids = {json.loads(line)["task_id"] for line in tasks.splitlines()}
-        files = [(path, path.read_bytes()) for argument in map(Path, arguments)
-                 for path in ([argument] if not argument.is_dir() else sorted(argument.rglob("*")))
-                 if not path.is_dir()]
+        files, found = scan(arguments, paths)
     except (OSError, KeyError, ValueError):
         print("leak_scan: a path or the public part of the holdout cannot be read", file=sys.stderr)
         return 2
-    if not files or not ids:
+    except LookupError:
         print("leak_scan: nothing to scan", file=sys.stderr)
         return 2
-    found = [(path, kind) for path, raw in files for kind in findings(raw, ids, labels_sha)]
     for path, kind in found:
         print(f"{path.as_posix()}: {kind}")
-    print(f"leak_scan: {len(found)} findings in {len(files)} files")
+    print(f"leak_scan: {len(found)} findings in {files} files")
     return 1 if found else 0
 
 

@@ -1,0 +1,755 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "certificate-v1",
+  "title": "results/certificate-v1.json: the model leg of b18_certify.run, then the LLM leg of b18_certify.llm. Counts and bounds, no task.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "created_at",
+    "source",
+    "synthetic",
+    "plan_sha256",
+    "policy_sha256",
+    "x",
+    "delta",
+    "test",
+    "bound_fn",
+    "legs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "b18-certificate/v1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^b18-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "source": {
+      "enum": [
+        "measured",
+        "sim"
+      ]
+    },
+    "synthetic": {
+      "const": true
+    },
+    "plan_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "policy_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "x": {
+      "$ref": "#/$defs/share"
+    },
+    "delta": {
+      "$ref": "#/$defs/share"
+    },
+    "test": {
+      "const": "exact_binomial_one_sided"
+    },
+    "bound_fn": {
+      "const": "cp_bound"
+    },
+    "legs": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/model_leg"
+        },
+        {
+          "$ref": "#/$defs/llm_leg"
+        }
+      ],
+      "items": false,
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "share_or_null": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "model_leg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leg",
+        "status",
+        "split",
+        "taskset_sha256",
+        "artefact_sha256",
+        "predictions_sha256",
+        "golden_ids_sha256",
+        "n_tasks",
+        "n_golden_excluded",
+        "n_unscored",
+        "trials_per_task",
+        "steps",
+        "result",
+        "chosen",
+        "naive",
+        "automate_all",
+        "baselines",
+        "random_deferral"
+      ],
+      "properties": {
+        "leg": {
+          "const": "model"
+        },
+        "status": {
+          "const": "certificate"
+        },
+        "split": {
+          "const": "calibration"
+        },
+        "taskset_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "artefact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "predictions_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "golden_ids_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "n_tasks": {
+          "$ref": "#/$defs/count"
+        },
+        "n_golden_excluded": {
+          "$ref": "#/$defs/count"
+        },
+        "n_unscored": {
+          "$ref": "#/$defs/count"
+        },
+        "trials_per_task": {
+          "const": 1
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cutoff",
+              "m",
+              "k",
+              "p",
+              "accepted",
+              "upper",
+              "tested"
+            ],
+            "properties": {
+              "cutoff": {
+                "type": "number"
+              },
+              "m": {
+                "$ref": "#/$defs/count"
+              },
+              "k": {
+                "$ref": "#/$defs/count"
+              },
+              "p": {
+                "$ref": "#/$defs/share_or_null"
+              },
+              "accepted": {
+                "type": "boolean"
+              },
+              "upper": {
+                "$ref": "#/$defs/share"
+              },
+              "tested": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "result": {
+          "enum": [
+            "certified",
+            "nothing_certified"
+          ]
+        },
+        "chosen": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cutoff",
+                "m",
+                "k",
+                "upper"
+              ],
+              "properties": {
+                "cutoff": {
+                  "type": "number"
+                },
+                "m": {
+                  "$ref": "#/$defs/count"
+                },
+                "k": {
+                  "$ref": "#/$defs/count"
+                },
+                "upper": {
+                  "$ref": "#/$defs/share"
+                }
+              }
+            }
+          ]
+        },
+        "naive": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cutoff",
+                "m",
+                "k"
+              ],
+              "properties": {
+                "cutoff": {
+                  "type": "number"
+                },
+                "m": {
+                  "$ref": "#/$defs/count"
+                },
+                "k": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            }
+          ]
+        },
+        "automate_all": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arm",
+            "m",
+            "k",
+            "low",
+            "high"
+          ],
+          "properties": {
+            "arm": {
+              "const": "model"
+            },
+            "m": {
+              "$ref": "#/$defs/count"
+            },
+            "k": {
+              "$ref": "#/$defs/count"
+            },
+            "low": {
+              "$ref": "#/$defs/share_or_null"
+            },
+            "high": {
+              "$ref": "#/$defs/share_or_null"
+            }
+          }
+        },
+        "baselines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "arm",
+              "m",
+              "k",
+              "low",
+              "high",
+              "abstained"
+            ],
+            "properties": {
+              "arm": {
+                "enum": [
+                  "rules",
+                  "majority"
+                ]
+              },
+              "m": {
+                "$ref": "#/$defs/count"
+              },
+              "k": {
+                "$ref": "#/$defs/count"
+              },
+              "low": {
+                "$ref": "#/$defs/share_or_null"
+              },
+              "high": {
+                "$ref": "#/$defs/share_or_null"
+              },
+              "abstained": {
+                "$ref": "#/$defs/count"
+              }
+            }
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "random_deferral": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "arm",
+                "m",
+                "k",
+                "low",
+                "high",
+                "mean_k",
+                "low_k",
+                "high_k"
+              ],
+              "properties": {
+                "arm": {
+                  "const": "random_deferral"
+                },
+                "m": {
+                  "$ref": "#/$defs/count"
+                },
+                "k": {
+                  "$ref": "#/$defs/count"
+                },
+                "low": {
+                  "$ref": "#/$defs/share_or_null"
+                },
+                "high": {
+                  "$ref": "#/$defs/share_or_null"
+                },
+                "mean_k": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "low_k": {
+                  "$ref": "#/$defs/count"
+                },
+                "high_k": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "llm_leg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leg",
+        "status",
+        "split",
+        "taskset_sha256",
+        "artefact_sha256",
+        "predictions_sha256",
+        "model_id",
+        "config_hash",
+        "live_run_id",
+        "trials_per_task",
+        "missing_samples",
+        "n_tasks",
+        "scores",
+        "samples",
+        "unreadable_samples",
+        "baselines",
+        "steps",
+        "result",
+        "chosen",
+        "test",
+        "statement"
+      ],
+      "properties": {
+        "leg": {
+          "const": "llm"
+        },
+        "status": {
+          "const": "description"
+        },
+        "split": {
+          "const": "calibration"
+        },
+        "taskset_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "artefact_sha256": {
+          "type": "null"
+        },
+        "predictions_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_hash": {
+          "type": "string",
+          "minLength": 1
+        },
+        "live_run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trials_per_task": {
+          "const": 4
+        },
+        "missing_samples": {
+          "$ref": "#/$defs/count"
+        },
+        "n_tasks": {
+          "$ref": "#/$defs/count"
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "score",
+              "tasks",
+              "errors",
+              "share_interval"
+            ],
+            "properties": {
+              "score": {
+                "enum": [
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              },
+              "tasks": {
+                "$ref": "#/$defs/count"
+              },
+              "errors": {
+                "$ref": "#/$defs/count"
+              },
+              "share_interval": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/share"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "samples": {
+          "$ref": "#/$defs/count"
+        },
+        "unreadable_samples": {
+          "$ref": "#/$defs/count"
+        },
+        "baselines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "arm",
+              "m",
+              "k",
+              "low",
+              "high",
+              "abstained"
+            ],
+            "properties": {
+              "arm": {
+                "enum": [
+                  "rules",
+                  "majority"
+                ]
+              },
+              "m": {
+                "$ref": "#/$defs/count"
+              },
+              "k": {
+                "$ref": "#/$defs/count"
+              },
+              "low": {
+                "$ref": "#/$defs/share_or_null"
+              },
+              "high": {
+                "$ref": "#/$defs/share_or_null"
+              },
+              "abstained": {
+                "$ref": "#/$defs/count"
+              }
+            }
+          },
+          "maxItems": 2
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cutoff",
+              "m",
+              "k",
+              "p",
+              "accepted",
+              "upper",
+              "tested"
+            ],
+            "properties": {
+              "cutoff": {
+                "enum": [
+                  3,
+                  2,
+                  1,
+                  0
+                ]
+              },
+              "m": {
+                "$ref": "#/$defs/count"
+              },
+              "k": {
+                "$ref": "#/$defs/count"
+              },
+              "p": {
+                "$ref": "#/$defs/share_or_null"
+              },
+              "accepted": {
+                "type": "boolean"
+              },
+              "upper": {
+                "$ref": "#/$defs/share"
+              },
+              "tested": {
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "result": {
+          "enum": [
+            "certified",
+            "nothing_certified"
+          ]
+        },
+        "chosen": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cutoff",
+                "m",
+                "k",
+                "upper"
+              ],
+              "properties": {
+                "cutoff": {
+                  "enum": [
+                    3,
+                    2,
+                    1,
+                    0
+                  ]
+                },
+                "m": {
+                  "$ref": "#/$defs/count"
+                },
+                "k": {
+                  "$ref": "#/$defs/count"
+                },
+                "upper": {
+                  "$ref": "#/$defs/share"
+                }
+              }
+            }
+          ]
+        },
+        "test": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n_tasks",
+            "scores",
+            "samples",
+            "unreadable_samples",
+            "baselines",
+            "cutoffs"
+          ],
+          "properties": {
+            "n_tasks": {
+              "$ref": "#/$defs/count"
+            },
+            "scores": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "score",
+                  "tasks",
+                  "errors",
+                  "share_interval"
+                ],
+                "properties": {
+                  "score": {
+                    "enum": [
+                      3,
+                      2,
+                      1,
+                      0
+                    ]
+                  },
+                  "tasks": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "errors": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "share_interval": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/share"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "samples": {
+              "$ref": "#/$defs/count"
+            },
+            "unreadable_samples": {
+              "$ref": "#/$defs/count"
+            },
+            "baselines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "arm",
+                  "m",
+                  "k",
+                  "low",
+                  "high",
+                  "abstained"
+                ],
+                "properties": {
+                  "arm": {
+                    "enum": [
+                      "rules",
+                      "majority"
+                    ]
+                  },
+                  "m": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "k": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "low": {
+                    "$ref": "#/$defs/share_or_null"
+                  },
+                  "high": {
+                    "$ref": "#/$defs/share_or_null"
+                  },
+                  "abstained": {
+                    "$ref": "#/$defs/count"
+                  }
+                }
+              },
+              "maxItems": 2
+            },
+            "cutoffs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cutoff",
+                  "m",
+                  "k",
+                  "upper"
+                ],
+                "properties": {
+                  "cutoff": {
+                    "enum": [
+                      3,
+                      2,
+                      1,
+                      0
+                    ]
+                  },
+                  "m": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "k": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "upper": {
+                    "$ref": "#/$defs/share"
+                  }
+                }
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          }
+        },
+        "statement": {
+          "type": "string",
+          "pattern": "^LLM leg, description only"
+        }
+      }
+    }
+  }
+}

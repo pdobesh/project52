@@ -42,7 +42,8 @@ resource "aws_ssm_parameter" "cascade_mode" {
 }
 
 # rl-ds-audit writes the metric as a line of its log (embedded metric format). It has no dimensions: a stream ID would
-# make 40 metrics. The alarm tells a person; the function itself switches the mode. The threshold is the limit of the
+# make 40 metrics. The alarm has no action: it is
+# only seen in the console; the function itself switches the mode. The threshold is the limit of the
 # chart in the analysis plan. Metric name: open question 9 of the plan.
 resource "aws_cloudwatch_metric_alarm" "decide_audit" {
   alarm_name          = "rl-ds-decide-audit"

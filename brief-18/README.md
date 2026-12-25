@@ -168,7 +168,10 @@ the simulated row for an automated share of 0.20 shows how many to expect.
 
 ## 6. Cost
 
-Planned: 1,600 samples and at most 150 smoke calls, cap 2,000 calls and 2 USD.
+Planned: 1,600 samples and at most 150 smoke calls, cap 2,000 calls. The brief plans about 0.7 USD for the calls
+(an estimate from third-party token prices) and caps them at 2 USD. The stack `18-decide` is estimated at about
+0.37 USD a month, without S3, DynamoDB and log storage, whose prices are not in the reference; neither figure is
+measured.
 
 <!-- BEGIN table:cost -->
 Source: `measured`. Sums of `cost_usd` in the result lines.
@@ -208,6 +211,11 @@ Met: 0 of 8. Risk, test and evidence path: `brief-18/validation/claims.yaml`.
 - The holdout cannot tell an error rate of 0.10 from one slightly above it; the detectable rates are in the plan.
 - The seal of the holdout guards against mistakes, not against an administrator who may change the bucket policy.
 - No regulated use; synthetic data.
+
+The brief relates this to two texts. OWASP LLM07:2026 Misinformation: a confident wrong answer that nobody
+questions. Draft EU GMP Annex 22: section 9 (log confidence, set a threshold, flag "undecided") and sections
+5.6 and 6 (test data never used in development, with an access log). This is a mapping of ideas, not an assessment
+against either text.
 
 ## 9. One run command
 

@@ -4,12 +4,14 @@ Every search that must find nothing has a planted case that it must find.
 
     python tests/test_leak.py <path> ...     scans downloaded logs and artifacts; exit 1 on a finding
 """
+import _strptime  # noqa: F401  the first strptime would open its .pyc inside the file check (L2)
 import ast
 import hashlib
 import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -244,11 +246,13 @@ def _object_leaks(obj, ids) -> bool:
 def file_findings(paths, ids, labels_sha256=None) -> list[str]:
     """Files that hold a holdout label: by name, by hash or by a line that joins an ID with a result."""
     found, ids = [], frozenset(ids)
-    for path in map(Path, paths):
-        if path.name == "labels.holdout.ndjson":
+    paths = [Path(p) for p in paths]
+    with ThreadPoolExecutor(16) as pool:  # the reads wait for the disk; the order of the findings stays
+        contents = list(pool.map(lambda p: None if p.name == "labels.holdout.ndjson" else p.read_bytes(), paths))
+    for path, data in zip(paths, contents):
+        if data is None:
             found.append(f"{path.name}: file name")
             continue
-        data = path.read_bytes()
         if labels_sha256 and hashlib.sha256(data).hexdigest() == labels_sha256:
             found.append(f"{path.name}: hash")
             continue

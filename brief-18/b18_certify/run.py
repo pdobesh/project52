@@ -36,6 +36,8 @@ X, DELTA = 0.10, 0.05
 SPLIT = "calibration"
 ROOT_SEED = 20270101
 VOLATILE = ("run_id", "created_at", "occurred_at")
+STUB_MODEL_ID = "b18-stub-logistic"  # the only model that `--source sim` accepts
+RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"  # the one look of a measured run
 
 
 # --- files -------------------------------------------------------------------------------------
@@ -95,6 +97,20 @@ def read_plan(path, source="measured") -> str:
     if source == "measured" and unfilled(plan):
         raise ValueError("the plan has unfilled fields: it is not tagged yet")
     return plan_sha256(plan)
+
+
+def check_planned_inputs(plan_path, taskset_sha256: str, golden_path, n_golden: int) -> None:
+    """A measured run uses the task set and the golden list that the plan names, or none."""
+    from plan.planfile import load_plan
+
+    sets = load_plan(plan_path)["tasksets"]
+    golden = sets["golden_ids"]
+    if sets["main"]["taskset_sha256"] != taskset_sha256:
+        raise ValueError("the task set differs from tasksets.main.taskset_sha256 of the plan")
+    if golden["sha256"] != file_sha256(golden_path):
+        raise ValueError("the golden list differs from tasksets.golden_ids.sha256 of the plan")
+    if not golden["n"] == n_golden == len(read_golden(golden_path, None)):
+        raise ValueError("the number of golden tasks differs from tasksets.golden_ids.n of the plan")
 
 
 # --- before the labels -------------------------------------------------------------------------
@@ -350,9 +366,14 @@ def cutoffs_from_files(args) -> dict:
     tasks = {r["task_id"] for r in read_ndjson(args.taskset_dir / "tasks.ndjson") if r["split"] == SPLIT}
     if tasks != {r["task_id"] for r in calibration_rows(predictions, taskset_sha256)["model"]}:
         raise ValueError("the predictions do not cover the calibration tasks of the frozen set")
+    plan_hash = read_plan(args.plan, args.source)
+    if args.source == "measured":
+        check_planned_inputs(args.plan, taskset_sha256, args.golden_ids, args.n_golden)
+    elif {r["model_id"] for r in predictions if r["arm"] == "model"} != {STUB_MODEL_ID}:
+        raise ValueError(f"--source sim is only for the stub, model_id {STUB_MODEL_ID}")
     return cutoff_document(
         predictions, read_golden(args.golden_ids, args.n_golden),
-        taskset_sha256=taskset_sha256, plan_hash=read_plan(args.plan, args.source),
+        taskset_sha256=taskset_sha256, plan_hash=plan_hash,
         predictions_sha256=file_sha256(args.predictions),
         golden_ids_sha256=file_sha256(args.golden_ids))
 
@@ -372,6 +393,8 @@ def main(argv=None) -> int:
         "report": args.out_dir / "detail" / "calibration-report-v1.json",
     }
     try:
+        if args.source == "measured" and args.out_dir.resolve() != RESULTS_DIR:
+            raise ValueError("a measured run writes only to brief-18/results: the labels are looked at once")
         if not args.check and paths["certificate"].exists():
             raise ValueError("a certificate exists: the labels are looked at once (use --check)")
         cutoffs_doc = json.loads(args.cutoffs.read_text(encoding="utf-8"))

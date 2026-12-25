@@ -6,17 +6,23 @@
 
 ## Abstract
 
-A classifier answers triage tasks. Which answers may go out without a person? We fix six cut-offs before anyone sees a
-label, test them from strict to loose, and stop at the first failure. The result is a sentence with a number: at most one
-in ten automated answers is wrong, certified under stated assumptions on synthetic data. Then we break an assumption on
-purpose, count how many decisions pass before an audit chart notices, and watch the system fall back to people. The talk
-also shows how the obvious way of choosing a cut-off quietly misses its target.
+A classifier answers triage tasks. Which answers may go out without a person? We fix six cut-offs from scores without
+labels, test them from strict to loose, and stop at the first failure. The hoped-for result: at most one in ten
+automated answers is wrong, certified under the stated assumptions on this synthetic data. A planned drill then breaks
+an assumption and counts decisions until an audit chart sends everything back to people. In simulation, the obvious way
+of choosing a cut-off can miss its target.
 
 ## Three figures
 
-1. Error rate against automated share, with the six cut-offs and the line at X (`results/detail/calibration-report-v1.json`).
-2. How often naive tuning and the fixed order break the target (`sim/calibrations-v1.json`, `sim`).
-3. The audit chart of one drill stream and one control stream, with the swap and the alarm (`results/detail/b18-drill.json`).
+`python tools/figures.py` draws them from committed result files; `--check` compares.
+
+1. Error rate against automated share, with the six cut-offs and the line at X
+   (`figures/risk-coverage.svg` from `results/detail/calibration-report-v1.json`). Not run.
+2. How often naive tuning and the fixed order break the target
+   ([`figures/target-breaks.svg`](figures/target-breaks.svg) from `sim/calibrations-v1.json`, `sim`).
+3. Swap and alarm in one drill stream and one control stream
+   (`figures/drill-streams.svg` from `results/detail/b18-drill.json`). Not run. It shows positions, not the path of
+   the audit chart: the result file does not hold the path.
 
 ## One failure
 

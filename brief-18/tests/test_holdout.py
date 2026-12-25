@@ -450,6 +450,16 @@ def test_the_counter_write_is_conditional(monkeypatch):
             refusing(error).claim(item)
 
 
+def test_the_counter_client_does_not_retry(monkeypatch):
+    config = SimpleNamespace(Config=lambda **options: options)
+    boto3 = SimpleNamespace(client=lambda service, **options: SimpleNamespace(options=options))
+    monkeypatch.setitem(sys.modules, "boto3", boto3)
+    monkeypatch.setitem(sys.modules, "botocore", SimpleNamespace(config=config))
+    monkeypatch.setitem(sys.modules, "botocore.config", config)
+    store = sut.AwsStore("h", "r")
+    assert store.counter.options.get("config") == {"retries": {"total_max_attempts": 1}}
+
+
 # --- step 15: reading the score -----------------------------------------------------------------------------------
 
 THRESHOLDS = {200: 28, 400: 51, 500: 62, 700: 84, 770: 92, 800: 95, 900: 106, 1000: 117}
@@ -520,8 +530,13 @@ BY_POLICY = Refusal("AccessDenied", "User: arn:aws:sts::<ACCT>:assumed-role/rl-d
                                     "perform: s3:GetObject with an explicit deny in a resource-based policy")
 
 
+BY_IDENTITY = Refusal("AccessDenied", "is not authorized to perform: s3:GetObject with an explicit deny in an "
+                                      "identity-based policy")
+
+
 @pytest.mark.parametrize("error, word, code", [
-    (BY_POLICY, "denied_by_bucket_policy", 0), (Refusal("AccessDenied", "Access Denied"), "denied_reason_not_named", 2),
+    (BY_POLICY, "denied_by_bucket_policy", 0), (BY_IDENTITY, "denied_by_identity_policy", 2),
+    (Refusal("AccessDenied", "Access Denied"), "denied_reason_not_named", 2),
     (Refusal("NoSuchKey"), "unclear", 2), (OSError(), "unclear", 2), (None, "read_went_through", 1),
 ])
 def test_a_denied_read_needs_the_reason(error, word, code):

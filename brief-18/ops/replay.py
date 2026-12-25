@@ -4,7 +4,8 @@
     replay.py send    --taskset <dir> --predictions <file> --policy <file> --golden <file> --work <dir>
     replay.py report  --taskset <dir> --policy <file> --offline <file> --work <dir> --rows <file> --out <file>
 
-`offline` and `report` need no AWS. `send` is started by the owner with the operator profile. It sends
+`offline` and `report` need no AWS. `report` also copies the digest check from `--work` to
+`b18-digest-check.json` beside `--out` (or `--digest-out`), with the listed fields only. `send` is started by the owner with the operator profile. It sends
 one stream after another, because the mode is one parameter for the whole function, and it continues
 after a stop: a finished stream is never sent again. `send` reads neither labels nor the drill
 manifest, so it cannot tell a drill stream from a control stream. `--work` lies outside Git.
@@ -36,6 +37,14 @@ TRIES = 3             # of one batch
 ATTEMPTS = 3          # of one stream
 RECORD_FIELDS = (
     "seq_no", "task_id", "decision", "answer", "score", "reason", "certified", "mode", "decided_at",
+)
+
+
+# Fields of a decision record that may be published: no bucket, no ARN, no account ID.
+DIGEST_FIELDS = (
+    "schema", "run_id", "task_id", "source", "decision", "answer", "score", "reason", "certified",
+    "cutoff_applied", "mode", "mode_version", "policy_sha256", "plan_sha256", "taskset_sha256",
+    "artefact_sha256", "policy_artefact_sha256", "decided_at", "synthetic",
 )
 
 
@@ -400,6 +409,15 @@ def summary(rows, total, cp_bound):
     return result
 
 
+def digest_report(record):
+    """The committed copy of the live digest check. A record that was not escalated is kept as it is."""
+    return {
+        "schema": "b18-digest-check/v1", "synthetic": True, "source": "measured",
+        "escalated": record.get("decision") == "escalate",
+        "record": {name: record.get(name) for name in DIGEST_FIELDS},
+    }
+
+
 # Command line
 
 def labels_of(taskset, order):
@@ -420,6 +438,8 @@ def parser():
         sub = commands.add_parser(command)
         for name in names:
             sub.add_argument(f"--{name}", required=True)
+        if command == "report":
+            sub.add_argument("--digest-out", help="default: b18-digest-check.json beside --out")
         if command == "send":
             sub.add_argument("--limit", type=int, help="send at most this many streams now")
             sub.add_argument("--max-minutes", type=float, default=50.0,
@@ -441,6 +461,12 @@ def run(args, client=None, clock=Clock):
         Path(args.rows).parent.mkdir(parents=True, exist_ok=True)
         Path(args.rows).write_bytes(streams.ndjson_bytes(rows))
         write_json(args.out, detail)
+        check = Path(args.work) / "digest-check.json"
+        if check.is_file():
+            target = args.digest_out or Path(args.out).with_name("b18-digest-check.json")
+            write_json(target, digest_report(read_json(check)))
+        else:
+            print("no digest-check.json in --work: b18-digest-check.json is not written")
         print(json.dumps(detail["summary"], sort_keys=True))
         return
     tasks, by_task, order = load_inputs(args.taskset, args.predictions)
@@ -463,9 +489,12 @@ def main(argv=None):
     except ReplayError as error:
         sys.exit(f"replay: {error}")
     except Exception as error:
-        if getattr(error, "response", None) is None:
-            raise
-        sys.exit(f"replay: AWS refused the call: {describe(error)}")
+        if getattr(error, "response", None) is not None:
+            sys.exit(f"replay: AWS refused the call: {describe(error)}")
+        if type(error).__module__.split(".")[0] in ("botocore", "boto3"):
+            # A connection error names the URL, and the bucket name holds the account ID
+            sys.exit(f"replay: AWS call failed: {type(error).__name__}")
+        raise
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ The same job prints the claims of its token in the mode that assumes no role. No
 read the labels. Plan and apply of the stack use the jobs of `terraform.yml` (ADR 0002 of Brief 16).
 
 **2. The seal.** The bucket policy denies reads of objects to every principal except `rl-ds-ci-holdout`, and writes to
-every principal except `rl-ds-operator`. It denies no bucket action and no delete, so the plan role reads the
+every principal except `rl-ds-operator`. Apart from requests without TLS, it denies no bucket action and no delete, so the plan role reads the
 configuration and the owner can always empty and remove the bucket. The limit: whoever may change the policy, which
 includes `rl-ds-ci-apply` after an approval, can lift the seal. It guards against mistakes, not against an administrator.
 
