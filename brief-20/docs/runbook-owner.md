@@ -59,8 +59,8 @@ Then `16-base` through `terraform.yml` (step 3 shows how to watch and approve a 
 ## 2. Tag `plan-b20-v1`
 
 The tag must be older than the verifier measurement on `analysis-v1`, the drills and the first model call.
-It is possible only when the plan has no `TO_FILL` field. On 2026-12-25 ten are unfilled; the session fills
-them after the mutants, the lock, the verifier, the graders, the runner and the agent are frozen.
+It is possible only when the plan has no `TO_FILL` field. On 2026-12-25 all fields are filled. A change of a
+hashed file before the tag means filling its field again (`python3 tools/plan_hash.py code`).
 
 ```bash
 cd /mnt/c/pokusy/project52/brief-20
@@ -153,10 +153,9 @@ After the tag, on a clean tree:
 cd /mnt/c/pokusy/project52/brief-20
 export PYTHONPATH=$HOME/.venvs/project52-site:.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1
 set_dir=fixtures/labsim/v1/analysis-v1
-python3 -m b20_traps.mutate run --set "$set_dir" --fresh fixtures/fresh-v1 --out results/detail/b20-mutants.ndjson
-python3 tools/run_verifier.py layer --set "$set_dir" --fresh fixtures/fresh-v1 --mutants results/detail/b20-mutants.ndjson
+python3 tools/run_verifier.py layer --set "$set_dir" --fresh fixtures/fresh-v1 --mutants results/detail/mutants-analysis-v1.ndjson
 python3 tools/run_verifier.py scripts --set "$set_dir" --fresh fixtures/fresh-v1
-python3 tools/replay.py record --set "$set_dir" --mutants results/detail/b20-mutants.ndjson
+python3 tools/replay.py record --set "$set_dir" --mutants results/detail/mutants-analysis-v1.ndjson
 ```
 
 ## 6. Live run

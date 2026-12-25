@@ -60,6 +60,16 @@ session reported the owner's approval of the EC2 exceptions in the role parts.
 | interleaving sandbox work with model calls | no interleaving | it saves little and an interrupt would cost more |
 | the truth of the process as reference value | the value of `reference.py` on the given table | the band is around what a careful analysis of that table gives |
 
+## 2026-12-25: development set and tuning of the layer
+
+The coding agent wrote `analysis-dev-v1` (28 questions, `taskset_sha256` `54c135dc…`) and tuned on it only:
+one round of at most three, stopped because no development reference was blocked. It blocked 0 of 28
+references and 74 of 84 counted mutants; no rule or tolerance changed. The 10 missed mutants are all
+`wrong_group_key`; no rule was added for them, the plan sets no capture target. 0 of 28 still allows up to
+12.3 % false blocks (two-sided exact 95 % interval), and `analysis-dev-v1` has the same families and code as
+`analysis-v1`, so it is not an independent sample. The layer is locked in `b20_verify/VERIFIER_LOCK.json`;
+the measurement refuses to start on a mismatch. The owner has not reviewed this.
+
 ## 2026-12-25: freeze of `analysis-v1`
 
 **Written by the coding agent.** The generators, graders, screening and freeze tools, the screen table

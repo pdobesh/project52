@@ -62,9 +62,9 @@ def test_the_plan_refuses(text):
 
 
 def test_unfilled_fields_are_listed():
-    assert "inputs.mutants_sha256" in plan_hash.unfilled(PLAN)
-    assert "inputs.taskset_sha256" not in plan_hash.unfilled(PLAN)
-    assert not any(p.startswith("guardrails") for p in plan_hash.unfilled(PLAN))
+    assert plan_hash.unfilled(PLAN) == []
+    half = {"inputs": {"a": "TO_FILL later", "b": None}, "drills": [{"c": "TO_FILL"}]}
+    assert plan_hash.unfilled(half) == ["inputs.a", "drills[0].c"]
 
 
 # --- safeguards ---------------------------------------------------------------
@@ -115,10 +115,13 @@ def test_the_measurement_refuses(tmp_path, change, message):
         safeguard(tmp_path, **{"tagged": text, **change})
 
 
-def test_the_committed_plan_is_not_ready(tmp_path):
-    (tmp_path / "SHA256SUMS").write_text("x", encoding="utf-8")
+def test_a_plan_with_an_unfilled_field_is_not_ready(tmp_path):
+    plan, _ = filled(tmp_path)
+    plan["inputs"]["mutants_sha256"] = "TO_FILL later"
+    text = yaml.safe_dump(plan)
+    (tmp_path / "plan" / "analysis-plan-v1.yaml").write_text(text, encoding="utf-8", newline="\n")
     with pytest.raises(run_verifier.Refused, match="not filled"):
-        run_verifier.safeguards(tmp_path, [])
+        safeguard(tmp_path, tagged=text)
 
 
 def test_the_development_set_writes_outside_the_repository(tmp_path):
