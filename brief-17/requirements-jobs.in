@@ -1,0 +1,3 @@
+# What the jobs of model-release.yml need beside requirements.txt (job train) or requirements-serve.txt
+# (numpy and onnxruntime, job release). Hashed lock: requirements-jobs.txt.
+boto3==1.45.8

@@ -69,8 +69,9 @@ def test_sixteen_runs():
     lines = drill.run_drill(lambda: deps, fake.RUN, released, runs, context, log=logged.append)
     assert len(lines) == 16 and all(line["result"]["is_correct"] for line in lines)
     assert len({line["detail"]["package_sha256"] for line in lines}) == 16
-    where = {(line["detail"]["kind"], line["detail"]["stopped_at"]) for line in lines}
-    assert where == {("silent", "gate"), ("slow", "alarm"), ("crash", "alarm"), ("good", None)}
+    where = {(line["detail"]["fault"], line["detail"]["stopped_at"]) for line in lines}
+    assert where == {("silently_worse", "gate"), ("slow", "alarm"),
+                     ("fails_on_unknown_service", "alarm"), ("good", "none")}
     assert not any(kind in text for text in logged for kind in drill.KINDS)
     state = deps.registry.get(ALIAS_KEY)
     assert (deps.lambda_.version, deps.lambda_.weights) == ("2", {})

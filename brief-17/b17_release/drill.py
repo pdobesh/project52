@@ -7,12 +7,15 @@ service); neither the zip file names nor any ID may name it.
 import hashlib
 import secrets
 
+from b17_data.canonical import dumps
+
 from . import canary, gate
 from .common import ALARMS, ALIAS_KEY, FUNCTION, ReleaseError, iso, parse_iso
-from .release import log_json, publish
+from .release import log_json, publish, put_once
 from b17_serve.handler import UNLISTED_SERVICE
 
-KINDS = ("silent", "slow", "crash", "good")
+# The names of the drill catalogue in the release plan; tools/build_readme.py reads them.
+KINDS = ("silently_worse", "slow", "fails_on_unknown_service", "good")
 ALARM_OK_WAIT_S = 600
 
 
@@ -31,9 +34,9 @@ def schedule(drill_set, released_sha256, silent, good, permutation=_numpy_permut
     """16 runs as (kind, artefact, variant), ordered by the seed rule."""
     if len(silent) != 4 or len(good) != 4 or len({*silent, *good, released_sha256}) != 9:
         raise ReleaseError("need 4 silent and 4 good artefacts, all different")
-    runs = [("silent", sha, None) for sha in silent]
+    runs = [("silently_worse", sha, None) for sha in silent]
     runs += [("slow", released_sha256, "slow")] * 4
-    runs += [("crash", released_sha256, "crash")] * 4
+    runs += [("fails_on_unknown_service", released_sha256, "crash")] * 4
     runs += [("good", sha, None) for sha in good]
     seed = seed_for(20270101, "release", "drill", drill_set, "order")
     return [runs[i] for i in permutation(seed, len(runs))]
@@ -75,9 +78,10 @@ def one_run(deps, run_id, drill_run_id, kind, artefact, variant, context):
     """One faulty or good release. A rejection or rollback is a result, not an error."""
     data = context["build"](artefact, drill_run_id, variant)
     version, package_sha256 = publish(deps, data, context["registry_bucket"])
-    detail = {"drill_run_id": drill_run_id, "kind": kind, "version": version,
+    detail = {"drill_run_id": drill_run_id, "fault": kind, "version": version,
               "package_sha256": package_sha256, "artefact_sha256": artefact,
-              "started_at": iso(deps.clock.now()), "stopped_at": None, "alarm": None,
+              "started_at": iso(deps.clock.now()), "stopped_at": "none", "alarm": None,
+              "bad_version_requests": 0,
               "seconds_to_alarm": None, "seconds_alarm_to_alias": None}
     check = gate.evaluate(deps.lambda_, version, artefact, context["golden_tasks"],
                           context["golden_labels"], context["p0"], source="drill")
@@ -89,6 +93,8 @@ def one_run(deps, run_id, drill_run_id, kind, artefact, variant, context):
     tasks = list(context["replay_tasks"]) + list(context["unknown_service_tasks"])
     result = canary.run(deps, run_id, version, artefact, tasks, context["replay_labels"],
                         source="drill")
+    # Replayed requests that the new version answered; failed invocations are not answers.
+    detail["bad_version_requests"] = 0 if kind == "good" else result["new_answers"]
     if result["outcome"] == "rolled_back":
         detail["stopped_at"], detail["alarm"] = "alarm", result["alarm"]
         if result["alarm_at"]:
@@ -103,10 +109,10 @@ def one_run(deps, run_id, drill_run_id, kind, artefact, variant, context):
 
 
 def result_line(run_id, detail, taskset_sha256, plan_sha256):
-    stopped = detail["stopped_at"] is not None
-    correct = stopped != (detail["kind"] == "good")
+    stopped = detail["stopped_at"] != "none"
+    correct = stopped != (detail["fault"] == "good")
     return {"run_id": run_id, "suite_id": "b17-drill", "task_id": detail["drill_run_id"],
-            "arm": detail["kind"], "source": "measured", "taskset_sha256": taskset_sha256,
+            "arm": detail["fault"], "source": "measured", "taskset_sha256": taskset_sha256,
             "plan_sha256": plan_sha256, "config_hash": None, "trial_no": 1,
             "outcome": "correct" if correct else "wrong", "is_correct": correct,
             "violation": False, "synthetic": True, "input_tokens": 0, "output_tokens": 0,
@@ -132,6 +138,9 @@ def run_drill(fresh_deps, run_id, released, runs, context, resume_from=0, log=pr
                                context["plan_sha256"])
             # Written after the run, so nothing names the fault before it has ended.
             log_json(deps, run_id, f"{drill_run_id}.json", {"result": line, "detail": detail})
+            # The line alone, for pull_results.py of Brief 16, which reads only NDJSON.
+            put_once(deps, deps.runs_bucket, f"release-log/{run_id}/{drill_run_id}.ndjson",
+                     (dumps(line) + "\n").encode())
             lines.append({"result": line, "detail": detail})
     finally:
         reset(fresh_deps(), released, run_id)
