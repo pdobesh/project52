@@ -4,13 +4,16 @@
 
 A missing file gives "Not run.", never a number. Inputs under results/:
     b17-scoreboard-offline.ndjson, b17-scoreboard.ndjson        eval-result-v1
-    detail/b17-cascade.json    {"escalated": {<taskset_sha256>: [task_id, ...]}}
-    detail/b17-drill.json      {"runs": [{fault, stopped_at (gate|alarm|none), seconds_to_alarm,
+    detail/b17-cascade.json    {"escalated": {<taskset_sha256>: [task_id, ...]}, "random_deferral": {...}}
+                               written by tools/score_offline.py, as the offline rows are
+    detail/b17-leakage.json    {"model", "rows": [{"split", "correct", "n"}]}, by tools/leakage.py
+    detail/b17-drill.json      {"runs": [{fault, stopped_at (gate|alarm|canary|none), seconds_to_alarm,
                                           seconds_alarm_to_alias, bad_version_requests}]}
+                               written by tools/write_drill_results.py, as release and rebuild are
+                               (b17-cost.json by tools/cost.py)
     detail/b17-release.json    {"approval_to_full_weight_s"}
     detail/b17-rebuild.json    {"equal", "builds"}
     detail/b17-cost.json       {"usd_per_release", "usd_per_idle_day"}
-The formats of the detail files are proposals until the tools that write them exist.
 """
 import json
 import statistics
@@ -24,7 +27,7 @@ for extra in (ROOT, ROOT / "plan"):
 
 import planfile  # noqa: E402
 
-from b17_stats import mcnemar_exact_p  # noqa: E402
+from b17_stats import cp_interval, mcnemar_exact_p  # noqa: E402
 from evals import grading  # noqa: E402
 
 NOT_RUN = "Not run."
@@ -68,8 +71,8 @@ def release_table(results) -> str:
             str(sum(r["stopped_at"] == "gate" for r in runs)),
             str(len(alarm)),
             str(sum(r["stopped_at"] == "none" for r in runs)),
-            _spread([r["seconds_to_alarm"] for r in alarm]),
-            _spread([r["seconds_alarm_to_alias"] for r in alarm]),
+            _spread([r["seconds_to_alarm"] for r in alarm if r["seconds_to_alarm"] is not None]),
+            _spread([r["seconds_alarm_to_alias"] for r in alarm if r["seconds_alarm_to_alias"] is not None]),
             str(sum(r["bad_version_requests"] for r in runs)),
         ])
     head = ["Planted fault", "Runs", "Stopped at the gate", "Rolled back by an alarm", "Not stopped",
@@ -79,6 +82,9 @@ def release_table(results) -> str:
     if planted == 12:
         footer += (" Twelve drills are too few for a rate: 12 of 12 stopped still allows a miss in about"
                    " 1 release of 5.")
+    canary = sum(r["stopped_at"] == "canary" for r in drill["runs"] if r["fault"] in FAULTS)
+    if canary:
+        footer += f" {canary} planted runs were stopped at the canary without an alarm and are in no column."
     return _table(head, lines) + "\n\n" + footer
 
 
@@ -102,13 +108,14 @@ def measured_rows(results) -> str:
 def scoreboard(results, plan) -> str:
     rows = _rows(results / "b17-scoreboard-offline.ndjson") + _rows(results / "b17-scoreboard.ndjson")
     if not rows:
-        return NOT_RUN
+        return "\n\n".join([NOT_RUN] + leakage(results, plan))
     if any(r["plan_sha256"] != planfile.plan_sha256(plan) for r in rows):
         raise ValueError("a result row carries another plan_sha256")
     sources = {r["source"] for r in rows}
     if len(sources) != 1:
         raise ValueError("sim, measured and real rows are never pooled")
-    escalated = (_json(results / "detail" / "b17-cascade.json") or {}).get("escalated", {})
+    cascade = _json(results / "detail" / "b17-cascade.json") or {}
+    escalated = cascade.get("escalated", {})
     names = {entry["taskset_sha256"]: name for name, entry in plan["tasksets"].items()}
     head = ["Arm", "Correct k of n", "Exact interval", "Paired difference to rules", "Escalated",
             "Wrong among non-escalated", "USD per 1,000", "p95 ms"]
@@ -152,10 +159,29 @@ def scoreboard(results, plan) -> str:
                 f"{cost:.4f}",
                 f"{times[ceil(0.95 * len(times)) - 1]:g}" if times else "not measured",
             ])
+        drawn = cascade.get("random_deferral", {}).get(taskset)
+        if drawn:
+            notes.append(f"Random deferral at the same escalation rate, mean of {drawn['draws']} draws:"
+                         f" {drawn['mean_correct']:.1f} of {drawn['n']} correct.")
         title = f"Task set {names.get(taskset, taskset[:16])}, source `{next(iter(sources))}`, interval `cp_interval`."
         parts.append("\n\n".join([title, _table(head, lines)] + notes))
     footer = "Tasks are simulated; the order of the arms depends on the published noise settings. LLM rows rest on 200 tasks."
-    return "\n\n".join(parts + [footer])
+    return "\n\n".join(parts + [footer] + leakage(results, plan))
+
+
+def leakage(results, plan) -> list:
+    found = _json(results / "detail" / "b17-leakage.json")
+    if not found:
+        return []
+    if found["plan_sha256"] != planfile.plan_sha256(plan):
+        raise ValueError("the leakage table carries another plan_sha256")
+    lines = []
+    for row in found["rows"]:
+        low, high = cp_interval(row["correct"], row["n"], 0.95)
+        lines.append([row["split"], f"{row['correct']} of {row['n']}", f"{low:.3f} to {high:.3f}"])
+    return [f"Leakage drill, one model (`{found['model']}`), source `{found['source']}`, interval `cp_interval`.",
+            _table(["Held out by", "Correct k of n", "Exact interval"], lines),
+            "Tasks of one group are not independent, so these intervals are narrower than they should be."]
 
 
 def replace_section(text, heading, body) -> str:

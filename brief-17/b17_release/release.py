@@ -9,7 +9,7 @@ from b17_rules import rules_sha256
 
 from . import canary, gate
 from .common import (ALIAS, ALIAS_KEY, FUNCTION, MODEL_ID, Exists, ReleaseError, iso,
-                     sha256_hex)
+                     parse_iso, sha256_hex)
 from .replay import replay
 
 FIRST_VERSION = "1"  # rules only, created by Terraform
@@ -38,8 +38,9 @@ def log_json(deps, run_id, name, record):
 
 
 def log_rows(deps, run_id, rows):
+    # .jsonl: pull_results.py of Brief 16 reads every .ndjson as result lines and would refuse these.
     data = "".join(dumps(row) + "\n" for row in rows).encode()
-    put_once(deps, deps.runs_bucket, f"release-log/{run_id}/inference-log.ndjson", data)
+    put_once(deps, deps.runs_bucket, f"release-log/{run_id}/inference-log.jsonl", data)
 
 
 def approved_manifest(deps, registry_bucket, read_json):
@@ -52,8 +53,9 @@ def approved_manifest(deps, registry_bucket, read_json):
 
 
 def release(deps, run_id, manifest, build, golden_tasks, golden_labels, replay_tasks,
-            replay_labels, registry_bucket, read_json):
-    started = deps.clock.now()
+            replay_labels, registry_bucket, read_json, started=None):
+    """started: when the job began after the approval; default now."""
+    started = started or deps.clock.now()
     artefact = manifest["artefact_sha256"]
     prior = canary.preflight(deps)
     p0, p0_source = gate.choose_p0(manifest, approved_manifest(deps, registry_bucket, read_json))
@@ -71,6 +73,9 @@ def release(deps, run_id, manifest, build, golden_tasks, golden_labels, replay_t
     result = canary.run(deps, run_id, version, artefact, replay_tasks, replay_labels)
     log_rows(deps, run_id, result.pop("rows"))
     record.update(result)
+    if "full_weight_at" in record:
+        full = parse_iso(record["full_weight_at"])
+        record["approval_to_full_weight_s"] = (full - parse_iso(record["started_at"])).total_seconds()
     log_json(deps, run_id, "release.json", record)
     return record
 

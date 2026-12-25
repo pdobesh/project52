@@ -57,13 +57,19 @@ def find_taskset(rows, taskset_dir=None):
     raise ValueError("no task set matches the snapshot")
 
 
-def run(snapshot_dir, out_dir, git_commit, lock_path, taskset_dir=None, attestation=None) -> dict:
+def run(snapshot_dir, out_dir, git_commit, lock_path, taskset_dir=None, attestation=None,
+        transform=None, variant=None) -> dict:
+    """`transform` changes the train rows of a drill model; `variant` then enters the config hash."""
     if not re.fullmatch(r"[0-9a-f]{40}", git_commit):
         raise ValueError("--git-commit must be 40 hex characters")
     lock_sha256 = sha256_hex(Path(lock_path).read_bytes())
     snapshot, splits = read_snapshot(snapshot_dir)
     train, test = splits["train"], splits["test"]
     data = find_taskset(train + test, taskset_dir)
+    if (transform is None) != (variant is None):
+        raise ValueError("a changed train split needs a variant name, and only then")
+    train = transform(train) if transform else train
+    config = dict(model.train_config(), **({"variant": variant} if variant else {}))
 
     services = features.services_of(train)
     y = [CLASSES.index(row["label_observed"]) for row in train]
@@ -106,7 +112,7 @@ def run(snapshot_dir, out_dir, git_commit, lock_path, taskset_dir=None, attestat
         "workflow_ref": os.environ.get("GITHUB_WORKFLOW_REF") or "local",
         "snapshot_id": snapshot["snapshot_id"],
         "taskset_sha256": data.taskset_sha256,
-        "train_config_sha256": sha256_hex(dumps(model.train_config()).encode("utf-8")),
+        "train_config_sha256": sha256_hex(dumps(config).encode("utf-8")),
         "lock_sha256": lock_sha256,
         "seeds": model.SEEDS,
         "metrics": {"oof_correct": int(oof_correct), "oof_n": len(train),
