@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "stream-detail/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "suite_id",
+    "task_id",
+    "arm",
+    "plan_sha256",
+    "split",
+    "drift_type",
+    "onset_batch",
+    "true_channel",
+    "horizon",
+    "n_batches",
+    "n_scorable",
+    "alarms",
+    "n_alarms",
+    "n_false_alarms",
+    "first_false_batch",
+    "first_valid_batch",
+    "detected",
+    "delay_batches",
+    "delay_censored",
+    "delay_labelled_batches",
+    "named_channel",
+    "channel_match"
+  ],
+  "properties": {
+    "schema": {
+      "const": "stream-detail/v1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "suite_id": {
+      "enum": [
+        "b19-control",
+        "b19-drift"
+      ]
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "arm": {
+      "enum": [
+        "data-drift",
+        "prediction-drift",
+        "accuracy",
+        "static-limit",
+        "psi"
+      ]
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "split": {
+      "enum": [
+        "control_b",
+        "drift"
+      ]
+    },
+    "drift_type": {
+      "enum": [
+        "covariate_shift",
+        "gradual_ramp",
+        "broken_feature",
+        "class_mix",
+        "concept_swap",
+        "unseen_class",
+        null
+      ]
+    },
+    "onset_batch": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 59
+    },
+    "true_channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "horizon": {
+      "enum": [
+        5,
+        15,
+        null
+      ]
+    },
+    "n_batches": {
+      "const": 60
+    },
+    "n_scorable": {
+      "enum": [
+        57,
+        60
+      ]
+    },
+    "alarms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batch",
+          "channel"
+        ],
+        "properties": {
+          "batch": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 59
+          },
+          "channel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "n_alarms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "n_false_alarms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "first_false_batch": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 59
+    },
+    "first_valid_batch": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 59
+    },
+    "detected": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "delay_batches": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "delay_censored": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "delay_labelled_batches": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "named_channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "channel_match": {
+      "enum": [
+        "exact",
+        "zero-share",
+        "other",
+        null
+      ]
+    }
+  }
+}

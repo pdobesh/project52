@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import types
@@ -156,3 +157,31 @@ def test_missing_planfile_refuses(monkeypatch):
 
 def test_control_a_needs_no_tag(no_tag):
     assert score.require_tag_for(["control_a"]) is None
+
+
+def test_replayed_rows_must_be_the_frozen_bytes():
+    from b19_stream import generate, layout
+
+    stub = Path(score.ROOT) / "fixtures" / "stub"
+    listed = dict(reversed(line.split(None, 1)) for line in (stub / "SHA256SUMS").read_text().splitlines())
+    listed = {name.strip().lstrip("*"): digest for name, digest in listed.items()}
+    batches = list(generate.generate_stream("stream-stub-v1", 0))
+    task_id = layout.stream_id("stream-stub-v1", 0)
+    score.check_stream_bytes(batches, task_id, listed)
+    with pytest.raises(ValueError):
+        score.check_stream_bytes(batches[:-1], task_id, listed)
+
+
+def test_other_control_a_counts_stop_the_run():
+    replays = [{"data-drift": [{"batch": 1}]}, {"data-drift": []}]
+    score.check_control_a(replays, {"monitors": {"data-drift": {"alarms": 1}}})
+    with pytest.raises(ValueError):
+        score.check_control_a(replays, {"monitors": {"data-drift": {"alarms": 2}}})
+
+
+def test_the_detail_records_match_their_schema():
+    schema = json.loads((Path(score.ROOT) / "contracts" / "stream-detail-v1.schema.json").read_bytes())
+    for injection, batches in ((None, [3]), (SHIFT, [19, 21]), (SHIFT, [])):
+        record = {**scored(batches, injection=injection), "schema": "stream-detail/v1", "run_id": "r",
+                  "suite_id": "b19-drift", "task_id": "0" * 16, "split": "drift", "plan_sha256": "0" * 64}
+        jsonschema.validate(record, schema)
