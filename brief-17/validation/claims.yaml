@@ -1,0 +1,86 @@
+{
+  "schema": "claims/v1",
+  "brief": 17,
+  "claims": [
+    {
+      "id": "B17-C01",
+      "requirement": "CI is green without AWS credentials, with the offline tamper drill refusing every artefact",
+      "risk": "an unchecked or unsafe artefact reaches the release path",
+      "test": "ci/offline.sh",
+      "evidence": "results/detail/b17-ci.json",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C02",
+      "requirement": "one release on triage-v1 passed training, approval, gate, canary weight and full weight",
+      "risk": "a version serves without the gates of the path",
+      "test": "run of model-release.yml in mode release",
+      "evidence": "results/detail/b17-release.json",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C03",
+      "requirement": "the drill table rests on saved runs of every planted bad release and every good release of the plan",
+      "risk": "rollback is assumed and not measured",
+      "test": "run of model-release.yml in mode drill",
+      "evidence": "results/b17-drill.ndjson",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C04",
+      "requirement": "a second upload to an artefact key is refused and the alias item changes only by a conditional update",
+      "risk": "an artefact or the alias is overwritten",
+      "test": "conditional write outputs saved by the release job",
+      "evidence": "results/detail/b17-conditional.json",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C05",
+      "requirement": "with the switch off the function answers with the rules and fallback true within the limit of the brief",
+      "risk": "the model cannot be stopped",
+      "test": "tools/switch_drill.py",
+      "evidence": "results/detail/b17-switch.json",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C06",
+      "requirement": "the scoreboard shows every arm with counts, exact intervals, the leakage table and the footer, and the rebuild count",
+      "risk": "a misleading comparison",
+      "test": "tools/build_readme.py",
+      "evidence": "results/b17-scoreboard.ndjson",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C07",
+      "requirement": "the budget item stays within the call cap and a script lists what is left after destroy",
+      "risk": "unbounded cost or leftovers",
+      "test": "tools/check_leftovers.py and the budget item",
+      "evidence": "results/detail/b17-budget.json",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C08",
+      "requirement": "the tag of the plan is older than the first live call and drill, and every result row carries its plan_sha256",
+      "risk": "the plan is changed after the results are seen",
+      "test": "plan/planfile.py and tools/build_readme.py",
+      "evidence": "plan/release-plan-v1.yaml",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C09",
+      "requirement": "after the drill alias#live points to the artefact that produced predictions-v1",
+      "risk": "the holdout score belongs to another model",
+      "test": "final check of the drill job",
+      "evidence": "handover/predictions-v1.ndjson",
+      "status": "not met"
+    },
+    {
+      "id": "B17-C10",
+      "requirement": "no unmasked account ID is in Git",
+      "risk": "the account ID is published",
+      "test": "tools/mask_evidence.py --gate",
+      "evidence": "results/detail/b17-mask.json",
+      "status": "not met"
+    }
+  ]
+}
