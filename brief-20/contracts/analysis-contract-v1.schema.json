@@ -1,0 +1,681 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analysis-contract-v1",
+  "title": "analysis-contract-v1",
+  "description": "Declaration of one analysis. Every field is required; unused fields are null, empty or none. Columns are written as table.column.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tables",
+    "population",
+    "unit_of_analysis",
+    "cluster",
+    "outcome",
+    "groups",
+    "adjust_for",
+    "missing",
+    "censoring",
+    "sentinels",
+    "measure",
+    "operation",
+    "unit",
+    "test",
+    "n_tests",
+    "correction",
+    "looks",
+    "stopping_rule",
+    "seeds"
+  ],
+  "properties": {
+    "tables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/name"
+      },
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "description": "Names of the tables the analysis reads."
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table",
+        "include",
+        "dedupe_by"
+      ],
+      "properties": {
+        "table": {
+          "$ref": "#/$defs/name",
+          "description": "Base table whose rows form the population."
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "maxItems": 8,
+          "description": "Conditions a row must satisfy; all of them apply together."
+        },
+        "dedupe_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "description": "Columns that identify repeated rows, of which one is kept."
+        }
+      },
+      "description": "Rows the analysis is about."
+    },
+    "unit_of_analysis": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/column"
+      },
+      "minItems": 1,
+      "maxItems": 3,
+      "description": "Columns that identify one row after any aggregation."
+    },
+    "cluster": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][a-z0-9_]{0,39}\\.[a-z][a-z0-9_]{0,39}$",
+      "description": "Column that identifies groups of related rows, or null."
+    },
+    "outcome": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/column"
+      },
+      "minItems": 1,
+      "maxItems": 40,
+      "description": "Columns that are measured."
+    },
+    "groups": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "compare",
+        "reference"
+      ],
+      "properties": {
+        "column": {
+          "$ref": "#/$defs/column"
+        },
+        "compare": {
+          "$ref": "#/$defs/scalar",
+          "description": "Value of the group being compared."
+        },
+        "reference": {
+          "$ref": "#/$defs/scalar",
+          "description": "Value of the group compared against."
+        }
+      },
+      "description": "Two groups of one column, or null."
+    },
+    "adjust_for": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/column"
+      },
+      "minItems": 0,
+      "maxItems": 5,
+      "description": "Columns held fixed in the estimate."
+    },
+    "missing": {
+      "type": "string",
+      "enum": [
+        "none_expected",
+        "drop_rows",
+        "as_category"
+      ],
+      "description": "Handling of missing values."
+    },
+    "censoring": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "flag",
+        "event_value",
+        "method"
+      ],
+      "properties": {
+        "flag": {
+          "$ref": "#/$defs/column"
+        },
+        "event_value": {
+          "$ref": "#/$defs/scalar",
+          "description": "Value of the flag that marks an observed event."
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "kaplan_meier",
+            "person_time",
+            "drop_censored",
+            "ignore"
+          ]
+        }
+      },
+      "description": "Flag of incomplete follow-up and its handling, or null."
+    },
+    "sentinels": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Special codes in columns and their handling.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "column",
+          "values",
+          "action"
+        ],
+        "properties": {
+          "column": {
+            "$ref": "#/$defs/column"
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ],
+              "maxLength": 200
+            }
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "to_missing",
+              "drop_rows",
+              "keep"
+            ]
+          }
+        }
+      }
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statistic",
+        "contrast"
+      ],
+      "properties": {
+        "statistic": {
+          "type": "string",
+          "enum": [
+            "mean",
+            "median",
+            "proportion",
+            "rate",
+            "count",
+            "sum",
+            "slope",
+            "survival",
+            "score"
+          ]
+        },
+        "contrast": {
+          "type": "string",
+          "enum": [
+            "none",
+            "difference",
+            "ratio"
+          ]
+        }
+      },
+      "description": "Summary that is computed and how groups are contrasted."
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "estimate_level",
+        "compare_levels",
+        "estimate_association",
+        "estimate_change",
+        "test_many",
+        "test_sequential",
+        "time_to_event",
+        "score_holdout"
+      ],
+      "description": "Kind of answer that the analysis produces."
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "Unit of the answer; 1 for a number without a dimension."
+    },
+    "test": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "alpha",
+        "sides"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "welch_t",
+            "paired_t",
+            "mann_whitney",
+            "fisher_exact",
+            "chi2",
+            "z_proportions",
+            "log_rank",
+            "regression_coef"
+          ]
+        },
+        "alpha": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 0.2
+        },
+        "sides": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        }
+      },
+      "description": "Statistical test, or null."
+    },
+    "n_tests": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "Number of hypotheses tested."
+    },
+    "correction": {
+      "type": "string",
+      "enum": [
+        "none",
+        "bonferroni",
+        "holm",
+        "benjamini_hochberg"
+      ],
+      "description": "Adjustment for the number of hypotheses."
+    },
+    "looks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Number of times the program looks at the result."
+    },
+    "stopping_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "planned_n"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fixed_n",
+            "group_sequential",
+            "until_significant"
+          ]
+        },
+        "planned_n": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "description": "Rule that ends data use."
+    },
+    "seeds": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "description": "Random seeds of the program, in order; empty without randomness."
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "X2",
+      "if": {
+        "required": [
+          "test"
+        ],
+        "properties": {
+          "test": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "n_tests": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "$comment": "X2",
+      "if": {
+        "required": [
+          "n_tests"
+        ],
+        "properties": {
+          "n_tests": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "test": {
+            "type": "null"
+          },
+          "correction": {
+            "const": "none"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "X3",
+      "if": {
+        "required": [
+          "measure"
+        ],
+        "properties": {
+          "measure": {
+            "required": [
+              "contrast"
+            ],
+            "properties": {
+              "contrast": {
+                "enum": [
+                  "difference",
+                  "ratio"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "groups": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "X4",
+      "if": {
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "const": "compare_levels"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "groups": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "X4",
+      "if": {
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "const": "time_to_event"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "censoring": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "X6",
+      "if": {
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "enum": [
+              "estimate_level",
+              "compare_levels",
+              "estimate_association",
+              "estimate_change",
+              "test_sequential",
+              "time_to_event",
+              "score_holdout"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "$comment": "X6",
+      "if": {
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "enum": [
+              "test_many",
+              "test_sequential"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "test": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "column": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}\\.[a-z][a-z0-9_]{0,39}$"
+    },
+    "scalar": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ],
+      "maxLength": 200
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "op",
+        "value"
+      ],
+      "properties": {
+        "column": {
+          "$ref": "#/$defs/column"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "in",
+            "not_null"
+          ]
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "eq",
+                  "ne"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ],
+                "maxLength": 200
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "lt",
+                  "le",
+                  "gt",
+                  "ge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "string"
+                ],
+                "maxLength": 200
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "in"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "$ref": "#/$defs/scalar"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "not_null"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
