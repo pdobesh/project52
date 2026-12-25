@@ -1,0 +1,45 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadSealedLabels",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": "arn:${partition}:s3:::${holdout_bucket}/labsim/triage-v1/labels.holdout.ndjson",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "CountTheRead",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem"
+      ],
+      "Resource": "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-holdout-reads"
+    },
+    {
+      "Sid": "ReadReleasedModel",
+      "Effect": "Allow",
+      "Action": "dynamodb:GetItem",
+      "Resource": "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-registry"
+    },
+    {
+      "Sid": "WriteCounts",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}/holdout-scores/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    }
+  ]
+}

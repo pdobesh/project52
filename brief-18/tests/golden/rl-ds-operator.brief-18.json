@@ -1,0 +1,93 @@
+{
+  "Statement": [
+    {
+      "Action": "s3:PutObject",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/labsim/triage-v1/labels.holdout.ndjson",
+      "Sid": "B18UploadSealedLabels"
+    },
+    {
+      "Action": "lambda:InvokeFunction",
+      "Effect": "Allow",
+      "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-decide",
+      "Sid": "B18Replay"
+    },
+    {
+      "Action": "s3:ListBucket",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "decisions/*",
+            "audit/*"
+          ]
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1",
+      "Sid": "B18ListReplay"
+    },
+    {
+      "Action": "s3:GetObject",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/decisions/*",
+        "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/audit/*"
+      ],
+      "Sid": "B18ReadReplay"
+    },
+    {
+      "Action": "s3:CreateBucket",
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-probe-b18-<ACCT>-eu-north-1",
+      "Sid": "B18CreateProbeBucket"
+    },
+    {
+      "Action": [
+        "s3:PutBucketPolicy",
+        "s3:GetBucketPolicy",
+        "s3:DeleteBucketPolicy",
+        "s3:ListBucket",
+        "s3:ListBucketVersions",
+        "s3:DeleteBucket"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-probe-b18-<ACCT>-eu-north-1",
+      "Sid": "B18ProbeBucket"
+    },
+    {
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-probe-b18-<ACCT>-eu-north-1/probe/object.txt",
+      "Sid": "B18ProbeObject"
+    }
+  ],
+  "Version": "2012-10-17"
+}

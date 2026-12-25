@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "b19-monitor-state-v1",
+  "title": "State of the Brief 19 monitor between two batches",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "next_batch", "thresholds_sha256", "reference_sha256", "cusum", "accuracy_sum", "labelled_batches", "pending", "counters"],
+  "properties": {
+    "schema": {"const": "b19-monitor-state/v1"},
+    "next_batch": {"type": "integer", "minimum": 0},
+    "thresholds_sha256": {"$ref": "#/$defs/hash"},
+    "reference_sha256": {"$ref": "#/$defs/hash"},
+    "cusum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_01", "x_02", "x_03", "x_04", "x_05", "x_06", "x_07", "x_08", "x_09", "x_10"],
+      "patternProperties": {
+        "^x_(0[1-9]|10)$": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}
+      }
+    },
+    "accuracy_sum": {"type": "number", "minimum": 0},
+    "labelled_batches": {"type": "integer", "minimum": 0},
+    "pending": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["batch", "preds", "last_occurred_at"],
+        "properties": {
+          "batch": {"type": "integer", "minimum": 0},
+          "preds": {
+            "type": "object",
+            "propertyNames": {"pattern": "^[0-9a-f]{16}$"},
+            "additionalProperties": {"type": "string", "minLength": 1}
+          },
+          "last_occurred_at": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "counters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["partial", "skipped", "missing_values", "unknown_category", "labels_unmatched", "labels_missing"],
+      "properties": {
+        "partial": {"$ref": "#/$defs/count"},
+        "skipped": {"$ref": "#/$defs/count"},
+        "missing_values": {"$ref": "#/$defs/count"},
+        "unknown_category": {"$ref": "#/$defs/count"},
+        "labels_unmatched": {"$ref": "#/$defs/count"},
+        "labels_missing": {"$ref": "#/$defs/count"}
+      }
+    }
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0}
+  }
+}

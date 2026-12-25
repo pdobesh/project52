@@ -1,0 +1,73 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-drill"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-drill": {
+      "Statement": [
+        {
+          "Action": "s3:PutObject",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/drill/*",
+          "Sid": "WriteDrill"
+        },
+        {
+          "Action": "s3:GetObject",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/monitor/*",
+          "Sid": "ReadMonitorResult"
+        },
+        {
+          "Action": "s3:ListBucket",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            },
+            "StringLike": {
+              "s3:prefix": [
+                "monitor/*"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1",
+          "Sid": "ListMonitorResult"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/drift-drills.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:ref:refs/heads/main"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubMain"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

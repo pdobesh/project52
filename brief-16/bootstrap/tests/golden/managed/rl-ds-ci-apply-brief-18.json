@@ -1,0 +1,185 @@
+{
+  "attached_to": [
+    "rl-ds-ci-apply"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": "s3:CreateBucket",
+        "Effect": "Allow",
+        "Resource": "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1",
+        "Sid": "B18CreateHoldoutBucket"
+      },
+      {
+        "Action": [
+          "s3:TagResource",
+          "s3:PutBucketTagging",
+          "s3:PutBucketVersioning",
+          "s3:PutBucketPublicAccessBlock",
+          "s3:PutBucketOwnershipControls",
+          "s3:PutBucketPolicy",
+          "s3:ListBucket",
+          "s3:GetBucketAcl",
+          "s3:GetBucketCORS",
+          "s3:GetBucketWebsite",
+          "s3:GetAccelerateConfiguration",
+          "s3:GetBucketRequestPayment",
+          "s3:GetBucketLogging",
+          "s3:GetLifecycleConfiguration",
+          "s3:GetReplicationConfiguration",
+          "s3:GetBucketObjectLockConfiguration",
+          "s3:GetBucketTagging",
+          "s3:GetBucketVersioning",
+          "s3:GetEncryptionConfiguration",
+          "s3:GetBucketPublicAccessBlock",
+          "s3:GetBucketOwnershipControls",
+          "s3:GetBucketPolicy",
+          "s3:ListTagsForResource"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1",
+        "Sid": "B18HoldoutBucket"
+      },
+      {
+        "Action": [
+          "dynamodb:CreateTable",
+          "dynamodb:UpdateTable",
+          "dynamodb:TagResource",
+          "dynamodb:DescribeTable",
+          "dynamodb:DescribeContinuousBackups",
+          "dynamodb:DescribeTimeToLive",
+          "dynamodb:ListTagsOfResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-holdout-reads",
+          "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-escalations"
+        ],
+        "Sid": "B18Tables"
+      },
+      {
+        "Action": [
+          "ssm:PutParameter",
+          "ssm:DeleteParameter",
+          "ssm:AddTagsToResource",
+          "ssm:GetParameter",
+          "ssm:GetParameters",
+          "ssm:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/cascade/mode",
+        "Sid": "B18Mode"
+      },
+      {
+        "Action": [
+          "lambda:CreateFunction",
+          "lambda:UpdateFunctionCode",
+          "lambda:UpdateFunctionConfiguration",
+          "lambda:PublishVersion",
+          "lambda:DeleteFunction",
+          "lambda:TagResource",
+          "lambda:GetFunction",
+          "lambda:GetFunctionConfiguration",
+          "lambda:GetFunctionCodeSigningConfig",
+          "lambda:ListVersionsByFunction",
+          "lambda:GetPolicy",
+          "lambda:GetFunctionEventInvokeConfig",
+          "lambda:ListTags"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-decide",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-audit"
+        ],
+        "Sid": "B18Functions"
+      },
+      {
+        "Action": "lambda:AddPermission",
+        "Condition": {
+          "StringEquals": {
+            "lambda:Principal": "events.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-audit",
+        "Sid": "B18AuditCaller"
+      },
+      {
+        "Action": [
+          "lambda:RemovePermission",
+          "lambda:PutFunctionEventInvokeConfig",
+          "lambda:UpdateFunctionEventInvokeConfig",
+          "lambda:DeleteFunctionEventInvokeConfig"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-audit",
+        "Sid": "B18AuditSettings"
+      },
+      {
+        "Action": [
+          "events:PutRule",
+          "events:DeleteRule",
+          "events:PutTargets",
+          "events:RemoveTargets",
+          "events:TagResource",
+          "events:DescribeRule",
+          "events:ListTargetsByRule",
+          "events:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:events:eu-north-1:<ACCT>:rule/rl-ds-audit",
+        "Sid": "B18Rule"
+      },
+      {
+        "Action": [
+          "cloudwatch:PutMetricAlarm",
+          "cloudwatch:DeleteAlarms",
+          "cloudwatch:TagResource",
+          "cloudwatch:DescribeAlarms",
+          "cloudwatch:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-decide-audit",
+        "Sid": "B18Alarm"
+      },
+      {
+        "Action": [
+          "logs:CreateLogGroup",
+          "logs:DeleteLogGroup",
+          "logs:PutRetentionPolicy",
+          "logs:TagResource",
+          "logs:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-decide",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-decide:*",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-audit",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-audit:*"
+        ],
+        "Sid": "B18LogGroups"
+      },
+      {
+        "Action": [
+          "logs:DescribeLogGroups",
+          "ssm:DescribeParameters"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B18FindParametersAndLogGroups"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

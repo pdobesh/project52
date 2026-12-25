@@ -1,0 +1,2 @@
+# Fresh table sets are rebuilt from the seed and checked against fixtures/fresh-v1/SHA256SUMS.
+fixtures/fresh-v1/data/

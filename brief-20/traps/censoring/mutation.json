@@ -1,0 +1,14 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_group_key",
+  "skip_unit_conversion",
+  "ignore_censoring"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "pumps.duty",
+  "a": "heavy",
+  "b": "normal"
+ }
+}

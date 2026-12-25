@@ -1,0 +1,43 @@
+{
+ "tables": [
+  "readings"
+ ],
+ "population": {
+  "table": "readings",
+  "include": [
+   {
+    "column": "readings.kind",
+    "op": "eq",
+    "value": "specimen"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "readings.row_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "readings.grade"
+ ],
+ "groups": null,
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "score",
+  "contrast": "none"
+ },
+ "operation": "score_holdout",
+ "unit": "1",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

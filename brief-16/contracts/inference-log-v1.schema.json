@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inference-log-v1",
+  "title": "One line per answered request, or one line per delayed label (Brief 17 to Brief 19)",
+  "type": "object",
+  "oneOf": [{"$ref": "#/$defs/request"}, {"$ref": "#/$defs/label"}],
+  "$defs": {
+    "request_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"},
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "label_observed", "labelled_at"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/request_id"},
+        "label_observed": {"type": "string", "minLength": 1},
+        "labelled_at": {"$ref": "#/$defs/utc"}
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "occurred_at", "source", "model_id", "artefact_sha256", "executed_version", "task_id", "x_01", "x_02", "x_03", "x_04", "x_05", "x_06", "x_07", "x_08", "x_09", "x_10", "f_01", "f_02", "f_03", "f_04", "f_05", "f_06", "service", "pred", "p_max", "fallback", "latency_ms", "synthetic"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/request_id"},
+        "occurred_at": {"$ref": "#/$defs/utc"},
+        "source": {"enum": ["replay", "drill"]},
+        "model_id": {"type": "string", "minLength": 1},
+        "artefact_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "executed_version": {"type": "string", "minLength": 1},
+        "task_id": {"type": ["string", "null"]},
+        "x_01": {"type": "number"},
+        "x_02": {"type": "number"},
+        "x_03": {"type": "number"},
+        "x_04": {"type": "number"},
+        "x_05": {"type": "number"},
+        "x_06": {"type": "number"},
+        "x_07": {"type": "number"},
+        "x_08": {"type": "number"},
+        "x_09": {"type": "number"},
+        "x_10": {"type": "number"},
+        "f_01": {"type": "number"},
+        "f_02": {"type": "number"},
+        "f_03": {"type": "number"},
+        "f_04": {"type": "number"},
+        "f_05": {"type": "number"},
+        "f_06": {"type": "number"},
+        "service": {"type": "string", "minLength": 1},
+        "pred": {"type": "string", "minLength": 1},
+        "p_max": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "fallback": {"type": "boolean"},
+        "latency_ms": {"type": "number", "minimum": 0},
+        "synthetic": {"type": "boolean"}
+      }
+    }
+  }
+}

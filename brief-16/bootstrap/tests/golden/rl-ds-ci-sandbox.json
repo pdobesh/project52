@@ -1,0 +1,55 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-sandbox"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-sandbox": {
+      "Statement": [
+        {
+          "Action": "lambda:InvokeFunction",
+          "Effect": "Allow",
+          "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-analyst",
+          "Sid": "InvokeAnalyst"
+        },
+        {
+          "Action": "s3:PutObject",
+          "Condition": {
+            "Null": {
+              "s3:if-none-match": "false"
+            },
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/sandbox-drills/*",
+          "Sid": "WriteDrills"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/sandbox-drills.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:ref:refs/heads/main"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubMain"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

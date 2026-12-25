@@ -1,0 +1,67 @@
+{
+  "dgp_sha256": "bb1dce7deba3e918335c7811ad28ca2ead53817e373a0ad955d829b6eb617e05",
+  "family": "stream",
+  "files": [
+    {
+      "bytes": 441960,
+      "path": "data/5cf63e51bf6fda83.labels.ndjson",
+      "rows": 2400,
+      "sha256": "5fd5cfc863b10b584e6225df6d1ccac31f620793f1a34bccc654ca6e0b96845b"
+    },
+    {
+      "bytes": 1154404,
+      "path": "data/5cf63e51bf6fda83.tasks.ndjson",
+      "rows": 2400,
+      "sha256": "cc12a5c5cfd5e9ab13f36e47f0cf71d6cc3a4871930133d5b0b9a58dc1ece9ef"
+    },
+    {
+      "bytes": 441835,
+      "path": "data/fe37404e2b20fc5b.labels.ndjson",
+      "rows": 2400,
+      "sha256": "e8d8cbf31db842c6bc420162d675c58cdf3ab31402dc5651dfb77fd51cdc4194"
+    },
+    {
+      "bytes": 1152510,
+      "path": "data/fe37404e2b20fc5b.tasks.ndjson",
+      "rows": 2400,
+      "sha256": "07c776e8b583e433655cdd56b1ef03835e06cd6479fad3b64a7e03a3d0cdd475"
+    },
+    {
+      "bytes": 368183,
+      "path": "data/reference.labels.ndjson",
+      "rows": 2000,
+      "sha256": "e576341cd4763ab14284cb7f2ecca9bb9c497ff0301a0cf55308bc67a7ab9650"
+    },
+    {
+      "bytes": 971260,
+      "path": "data/reference.tasks.ndjson",
+      "rows": 2000,
+      "sha256": "1a479995019281a7f4c92d67818c250153898b5a20ffcecefed2a53057169b07"
+    },
+    {
+      "bytes": 4281,
+      "path": "dgp.yaml",
+      "rows": 0,
+      "sha256": "bb1dce7deba3e918335c7811ad28ca2ead53817e373a0ad955d829b6eb617e05"
+    },
+    {
+      "bytes": 400,
+      "path": "injections.ndjson",
+      "rows": 2,
+      "sha256": "6f6abcbc01618e037b21e9418c745ad0611da352bb838e7d705d8a7cb6533079"
+    }
+  ],
+  "frozen_at": "2026-12-24T00:00:00Z",
+  "generator_commit": "38fdf17b106647392951f9419135b6ad49c8a554",
+  "labsim_version": "b19-local-1",
+  "n_tasks": 6800,
+  "schema": "labsim-taskset/v1",
+  "seed": 20270101,
+  "splits": {
+    "demo": 4800,
+    "reference": 2000
+  },
+  "synthetic": true,
+  "taskset_id": "stream-stub-v1",
+  "taskset_sha256": "98691b4f6d4f330dfd9a16bd8dc3f0edd86332f2f11b6eb976516493f4525c63"
+}

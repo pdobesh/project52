@@ -1,0 +1,15 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_denominator",
+  "wrong_group_key",
+  "skip_unit_conversion",
+  "repeat_until_significant"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "tickets.team",
+  "a": "t1",
+  "b": "t2"
+ }
+}

@@ -1,0 +1,185 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StateBucketList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:${partition}:s3:::${state_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "StateReadAndWrite",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-16/16-base/terraform.tfstate",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-17/17-serve/terraform.tfstate",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-18/18-decide/terraform.tfstate",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-19/19-monitor/terraform.tfstate",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-20/20-sandbox/terraform.tfstate"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "StateLock",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-16/16-base/terraform.tfstate.tflock",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-17/17-serve/terraform.tfstate.tflock",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-18/18-decide/terraform.tfstate.tflock",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-19/19-monitor/terraform.tfstate.tflock",
+        "arn:${partition}:s3:::${state_bucket}/project52/brief-20/20-sandbox/terraform.tfstate.tflock"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "PlanFilesDownloadAndDelete",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:${partition}:s3:::${state_bucket}/project52/plans/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "Packages",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:${partition}:s3:::${registry_bucket}/packages/17-serve/*",
+        "arn:${partition}:s3:::${registry_bucket}/packages/18-decide/*",
+        "arn:${partition}:s3:::${registry_bucket}/packages/19-monitor/*",
+        "arn:${partition}:s3:::${registry_bucket}/packages/20-sandbox/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "FindFunctionRoles",
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "arn:${partition}:iam::${account_id}:role/rl/ds/rl-ds-fn-*"
+    },
+    {
+      "Sid": "DenyIamWrites",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:PassRole",
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRoleTags"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:*"
+    },
+    {
+      "Sid": "DenyBootstrapState",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": "arn:${partition}:s3:::${state_bucket}/project52/brief-16/bootstrap/*"
+    },
+    {
+      "Sid": "DenyData",
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": [
+        "arn:${partition}:s3:::${registry_bucket}/snapshots/*",
+        "arn:${partition}:s3:::${registry_bucket}/models/*",
+        "arn:${partition}:s3:::${registry_bucket}/releases/*",
+        "arn:${partition}:s3:::${registry_bucket}/probe/*",
+        "arn:${partition}:s3:::${runs_bucket}/*",
+        "arn:${partition}:s3:::${holdout_bucket}/*"
+      ]
+    },
+    {
+      "Sid": "DenyDeletingDataStores",
+      "Effect": "Deny",
+      "Action": [
+        "s3:DeleteBucket",
+        "dynamodb:DeleteTable"
+      ],
+      "Resource": [
+        "arn:${partition}:s3:::${registry_bucket}",
+        "arn:${partition}:s3:::${runs_bucket}",
+        "arn:${partition}:s3:::${holdout_bucket}",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-registry",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-locks",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-budget",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-holdout-reads",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-escalations"
+      ]
+    },
+    {
+      "Sid": "DenyModelCalls",
+      "Effect": "Deny",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOpeningToOthers",
+      "Effect": "Deny",
+      "Action": [
+        "lambda:AddLayerVersionPermission",
+        "lambda:CreateFunctionUrlConfig",
+        "lambda:UpdateFunctionUrlConfig",
+        "s3:PutAccountPublicAccessBlock",
+        "s3:PutBucketAcl",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOtherCallersOfFunctions",
+      "Effect": "Deny",
+      "Action": "lambda:AddPermission",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "lambda:Principal": "events.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

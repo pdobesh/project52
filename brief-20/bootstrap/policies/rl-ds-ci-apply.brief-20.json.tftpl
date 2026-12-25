@@ -1,0 +1,238 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "B20Ec2Describe",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroupRules",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeVpcs"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    },
+    {
+      "Sid": "B20VpcAttribute",
+      "Effect": "Allow",
+      "Action": "ec2:DescribeVpcAttribute",
+      "Resource": "arn:${partition}:ec2:${region}:${account_id}:vpc/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/ManagedBy": "20-sandbox",
+          "aws:ResourceTag/Repo": "project52"
+        }
+      }
+    },
+    {
+      "Sid": "B20FunctionsRead",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunction",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:GetFunctionConfiguration",
+        "lambda:ListTags",
+        "lambda:ListVersionsByFunction"
+      ],
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-sandbox",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-analyst"
+      ]
+    },
+    {
+      "Sid": "B20ListOnly",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "ssm:DescribeParameters"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    },
+    {
+      "Sid": "B20LogGroupTags",
+      "Effect": "Allow",
+      "Action": "logs:ListTagsForResource",
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-sandbox",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-analyst"
+      ]
+    },
+    {
+      "Sid": "B20SwitchRead",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/agent/enabled"
+    },
+    {
+      "Sid": "B20CreateVpc",
+      "Effect": "Allow",
+      "Action": "ec2:CreateVpc",
+      "Resource": "arn:${partition}:ec2:${region}:${account_id}:vpc/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/ManagedBy": "20-sandbox",
+          "aws:RequestTag/Repo": "project52"
+        }
+      }
+    },
+    {
+      "Sid": "B20CreateInVpcNew",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateSecurityGroup",
+        "ec2:CreateSubnet"
+      ],
+      "Resource": [
+        "arn:${partition}:ec2:${region}:${account_id}:security-group/*",
+        "arn:${partition}:ec2:${region}:${account_id}:subnet/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/ManagedBy": "20-sandbox",
+          "aws:RequestTag/Repo": "project52"
+        }
+      }
+    },
+    {
+      "Sid": "B20CreateInVpcParent",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateSecurityGroup",
+        "ec2:CreateSubnet",
+        "ec2:GetSecurityGroupsForVpc"
+      ],
+      "Resource": "arn:${partition}:ec2:${region}:${account_id}:vpc/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/ManagedBy": "20-sandbox",
+          "aws:ResourceTag/Repo": "project52"
+        }
+      }
+    },
+    {
+      "Sid": "B20TagOnCreate",
+      "Effect": "Allow",
+      "Action": "ec2:CreateTags",
+      "Resource": [
+        "arn:${partition}:ec2:${region}:${account_id}:vpc/*",
+        "arn:${partition}:ec2:${region}:${account_id}:subnet/*",
+        "arn:${partition}:ec2:${region}:${account_id}:security-group/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:CreateAction": [
+            "CreateSecurityGroup",
+            "CreateSubnet",
+            "CreateVpc"
+          ],
+          "aws:RequestTag/ManagedBy": "20-sandbox",
+          "aws:RequestTag/Repo": "project52"
+        }
+      }
+    },
+    {
+      "Sid": "B20NetworkOwn",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DeleteSecurityGroup",
+        "ec2:DeleteSubnet",
+        "ec2:DeleteVpc",
+        "ec2:ModifyVpcAttribute",
+        "ec2:RevokeSecurityGroupEgress"
+      ],
+      "Resource": [
+        "arn:${partition}:ec2:${region}:${account_id}:vpc/*",
+        "arn:${partition}:ec2:${region}:${account_id}:subnet/*",
+        "arn:${partition}:ec2:${region}:${account_id}:security-group/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/ManagedBy": "20-sandbox",
+          "aws:ResourceTag/Repo": "project52"
+        }
+      }
+    },
+    {
+      "Sid": "B20SandboxInVpc",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionConfiguration"
+      ],
+      "Resource": "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-sandbox",
+      "Condition": {
+        "Null": {
+          "lambda:VpcIds": "false"
+        }
+      }
+    },
+    {
+      "Sid": "B20AnalystConfig",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionConfiguration"
+      ],
+      "Resource": "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-analyst"
+    },
+    {
+      "Sid": "B20FunctionsWrite",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:DeleteFunction",
+        "lambda:TagResource",
+        "lambda:UntagResource",
+        "lambda:UpdateFunctionCode"
+      ],
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-sandbox",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-analyst"
+      ]
+    },
+    {
+      "Sid": "B20LogGroups",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:TagResource",
+        "logs:UntagResource"
+      ],
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-sandbox",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-sandbox:*",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-analyst",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-analyst:*"
+      ]
+    },
+    {
+      "Sid": "B20Switch",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:AddTagsToResource",
+        "ssm:DeleteParameter",
+        "ssm:PutParameter",
+        "ssm:RemoveTagsFromResource"
+      ],
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/agent/enabled"
+    }
+  ]
+}

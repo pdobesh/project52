@@ -1,0 +1,282 @@
+# Truth of the data-generating process. No system under test may read this file.
+{
+  "family": "stream",
+  "taskset_id": "stream-v1",
+  "public_seed": 20270101,
+  "classes": [
+    "cpu_saturation",
+    "memory_leak",
+    "crash_loop",
+    "error_burst",
+    "latency_regression",
+    "queue_lag"
+  ],
+  "priors": [
+    0.3,
+    0.22,
+    0.18,
+    0.14,
+    0.1,
+    0.06
+  ],
+  "services": [
+    "api",
+    "auth",
+    "billing",
+    "catalog",
+    "checkout",
+    "gateway",
+    "search",
+    "worker"
+  ],
+  "prototypes": {
+    "cpu_saturation": [
+      3.0,
+      0.4,
+      0.0,
+      0.3,
+      1.6,
+      0.8,
+      0.0,
+      2.6,
+      0.2,
+      -0.6
+    ],
+    "memory_leak": [
+      0.4,
+      2.8,
+      1.0,
+      0.3,
+      0.8,
+      0.2,
+      2.8,
+      0.0,
+      0.4,
+      -0.3
+    ],
+    "crash_loop": [
+      0.0,
+      0.6,
+      3.2,
+      1.6,
+      0.4,
+      0.6,
+      0.4,
+      0.0,
+      1.8,
+      -1.4
+    ],
+    "error_burst": [
+      0.3,
+      0.1,
+      0.4,
+      3.0,
+      0.8,
+      0.2,
+      0.0,
+      0.0,
+      2.6,
+      -0.6
+    ],
+    "latency_regression": [
+      0.6,
+      0.3,
+      0.0,
+      0.5,
+      3.0,
+      1.2,
+      0.0,
+      0.4,
+      0.3,
+      -0.9
+    ],
+    "queue_lag": [
+      0.3,
+      0.3,
+      0.1,
+      0.3,
+      1.2,
+      3.2,
+      0.0,
+      0.1,
+      0.2,
+      -1.6
+    ],
+    "unseen": [
+      -2.0,
+      0.2,
+      0.0,
+      1.0,
+      2.0,
+      0.2,
+      0.0,
+      0.0,
+      -1.5,
+      -3.5
+    ]
+  },
+  "confuser_probabilities": {
+    "cpu_saturation": [
+      0.0,
+      0.1,
+      0.05,
+      0.05,
+      0.5,
+      0.3
+    ],
+    "memory_leak": [
+      0.25,
+      0.0,
+      0.5,
+      0.05,
+      0.15,
+      0.05
+    ],
+    "crash_loop": [
+      0.05,
+      0.35,
+      0.0,
+      0.5,
+      0.05,
+      0.05
+    ],
+    "error_burst": [
+      0.05,
+      0.05,
+      0.5,
+      0.0,
+      0.35,
+      0.05
+    ],
+    "latency_regression": [
+      0.35,
+      0.05,
+      0.05,
+      0.2,
+      0.0,
+      0.35
+    ],
+    "queue_lag": [
+      0.25,
+      0.05,
+      0.05,
+      0.1,
+      0.55,
+      0.0
+    ]
+  },
+  "difficulty": {
+    "distribution": "beta",
+    "a": 2,
+    "b": 2,
+    "max_confuser_weight": 0.5
+  },
+  "ambiguous": {
+    "probability": 0.05,
+    "confuser_weight": 0.5
+  },
+  "label_noise": {
+    "probability": 0.05,
+    "replacement": "uniform over the five other classes"
+  },
+  "signal_noise": {
+    "sd": 0.8
+  },
+  "feature_sd": [
+    1.237565,
+    1.117064,
+    1.242243,
+    1.136303,
+    1.034887,
+    1.008713,
+    1.180232,
+    1.187145,
+    1.114834,
+    0.852439
+  ],
+  "fingerprint": {
+    "sd": 1.0
+  },
+  "time": {
+    "start": "2027-01-04T00:00:00Z",
+    "reference_days_before": 100,
+    "batch": "one day",
+    "row_step_seconds": 432,
+    "duration_minutes": [
+      3,
+      60
+    ]
+  },
+  "summary": {
+    "threshold": 1.0,
+    "signals_named": 2,
+    "words": [
+      "CPU use",
+      "memory use",
+      "restarts",
+      "error rate",
+      "p95 response time",
+      "backlog age",
+      "memory growth",
+      "CPU throttling",
+      "error log volume",
+      "throughput"
+    ],
+    "template": "<service>: <words above and/or below> baseline for <n> minutes"
+  },
+  "drift_types": {
+    "covariate_shift": {
+      "size": 0.5,
+      "size_unit": "sd"
+    },
+    "gradual_ramp": {
+      "size": 0.05,
+      "size_unit": "sd_per_batch"
+    },
+    "broken_feature": {
+      "size": 0.3,
+      "size_unit": "share_zero"
+    },
+    "class_mix": {
+      "size": 0.5,
+      "size_unit": "share_largest_class"
+    },
+    "concept_swap": {
+      "size": 0.24,
+      "size_unit": "share_swapped"
+    },
+    "unseen_class": {
+      "size": 0.2,
+      "size_unit": "share_unseen"
+    }
+  },
+  "swapped_classes": [
+    "error_burst",
+    "latency_regression"
+  ],
+  "class_mix_priors": [
+    0.5,
+    0.157143,
+    0.128571,
+    0.1,
+    0.071429,
+    0.042857
+  ],
+  "layout": {
+    "batch_size": 200,
+    "reference_batches": 100,
+    "stream_batches": 60,
+    "n_streams": 180,
+    "splits": {
+      "reference": 20000,
+      "control_a": 360000,
+      "control_b": 360000,
+      "drift": 1440000
+    }
+  },
+  "bayes_p": {
+    "definition": "largest posterior probability of label_observed given x and the injection active in the batch",
+    "difficulty_grid": 200,
+    "decimals": 4
+  }
+}

@@ -1,0 +1,6 @@
+# Offline work: tests, simulation, site. No boto3 here: the required check must not have it.
+jsonschema
+numpy
+pytest
+PyYAML
+scipy

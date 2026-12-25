@@ -1,0 +1,106 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeNovaLite",
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:${partition}:bedrock:${region}::foundation-model/amazon.nova-lite-v1:0"
+    },
+    {
+      "Sid": "Lease",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem"
+      ],
+      "Resource": "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-locks",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "dynamodb:LeadingKeys": [
+            "bedrock-queue"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "Budget",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem"
+      ],
+      "Resource": "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-budget",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "dynamodb:LeadingKeys": [
+            "brief-16",
+            "brief-17",
+            "brief-18",
+            "brief-20"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadRpmCap",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/bedrock/rpm_cap"
+    },
+    {
+      "Sid": "RunFiles",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:${partition}:s3:::${runs_bucket}/runs/brief-16/*",
+        "arn:${partition}:s3:::${runs_bucket}/runs/brief-17/*",
+        "arn:${partition}:s3:::${runs_bucket}/runs/brief-18/*",
+        "arn:${partition}:s3:::${runs_bucket}/runs/brief-20/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ListRuns",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "runs/brief-16/*",
+            "runs/brief-17/*",
+            "runs/brief-18/*",
+            "runs/brief-20/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "DenyOtherModels",
+      "Effect": "Deny",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "NotResource": "arn:${partition}:bedrock:${region}::foundation-model/amazon.nova-lite-v1:0"
+    },
+    {
+      "Sid": "DenyIam",
+      "Effect": "Deny",
+      "Action": "iam:*",
+      "Resource": "arn:${partition}:iam::${account_id}:*"
+    }
+  ]
+}

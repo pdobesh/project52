@@ -1,0 +1,14 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_denominator",
+  "wrong_group_key",
+  "skip_unit_conversion"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "shipments.shift",
+  "a": "day",
+  "b": "night"
+ }
+}

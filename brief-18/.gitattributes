@@ -1,0 +1,5 @@
+# These files are hashed or compared byte by byte, so they keep LF on every system.
+fixtures/** text eol=lf
+tests/golden/** text eol=lf
+bootstrap/** text eol=lf
+ci/*.sh text eol=lf

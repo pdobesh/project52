@@ -1,0 +1,13 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_group_key",
+  "skip_unit_conversion"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "sites.region_id",
+  "a": 1,
+  "b": 2
+ }
+}

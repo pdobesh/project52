@@ -1,0 +1,8 @@
+# Tests and tools of Brief 20: the runtime libraries, pytest, PyYAML and jsonschema.
+numpy
+pandas
+scipy
+statsmodels
+pytest
+pyyaml
+jsonschema

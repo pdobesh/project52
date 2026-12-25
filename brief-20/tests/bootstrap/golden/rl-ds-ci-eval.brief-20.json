@@ -1,0 +1,11 @@
+{
+  "Statement": [
+    {
+      "Action": "lambda:InvokeFunction",
+      "Effect": "Allow",
+      "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-analyst",
+      "Sid": "B20InvokeAnalyst"
+    }
+  ],
+  "Version": "2012-10-17"
+}

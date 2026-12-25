@@ -1,0 +1,24 @@
+{
+  "inferenceConfig": {"maxTokens": 300, "temperature": 0},
+  "system": [{"text": "Use the tool to give the final answer."}],
+  "messages": [{"role": "user", "content": [{"text": "The table has 12 rows and 3 are dropped. How many rows are used?"}]}],
+  "toolConfig": {
+    "toolChoice": {"auto": {}},
+    "tools": [
+      {
+        "toolSpec": {
+          "name": "submit_answer",
+          "description": "Submit the final answer.",
+          "inputSchema": {
+            "json": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["answer"],
+              "properties": {"answer": {"type": "number"}}
+            }
+          }
+        }
+      }
+    ]
+  }
+}

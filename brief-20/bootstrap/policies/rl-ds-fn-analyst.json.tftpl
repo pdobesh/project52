@@ -1,0 +1,40 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OwnLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-analyst:log-stream:*"
+    },
+    {
+      "Sid": "InvokeSandbox",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-sandbox"
+    },
+    {
+      "Sid": "WriteExec",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}/exec/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "Null": {
+          "s3:if-none-match": "false"
+        }
+      }
+    },
+    {
+      "Sid": "ReadSwitch",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/agent/enabled"
+    }
+  ]
+}

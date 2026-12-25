@@ -1,0 +1,76 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-holdout"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-holdout": {
+      "Statement": [
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:GetObjectVersion"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/labsim/triage-v1/labels.holdout.ndjson",
+          "Sid": "ReadSealedLabels"
+        },
+        {
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:PutItem"
+          ],
+          "Effect": "Allow",
+          "Resource": "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-holdout-reads",
+          "Sid": "CountTheRead"
+        },
+        {
+          "Action": "dynamodb:GetItem",
+          "Effect": "Allow",
+          "Resource": "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-registry",
+          "Sid": "ReadReleasedModel"
+        },
+        {
+          "Action": "s3:PutObject",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/holdout-scores/*",
+          "Sid": "WriteCounts"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/holdout-score.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:ref": "refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:environment:ds-holdout"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubEnvironment"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

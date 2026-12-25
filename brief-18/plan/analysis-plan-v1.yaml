@@ -1,0 +1,220 @@
+# Analysis plan of Brief 18, version 1. Its status and the steps before the tag are in plan/README.md.
+# plan_sha256: python -m plan.planfile sha256. Changes after the tag: plan/deviations.md.
+# Comments are not hashed, so no decision may stand in a comment.
+schema: analysis-plan/v1
+plan_id: plan-b18-v1
+brief: 18
+synthetic: true
+deviations_file: plan/deviations.md
+
+question: Which is the loosest of six fixed cut-offs for which the error rate among automated decisions is at most X with confidence 1 - delta, certified under the stated assumptions on this data?
+estimand: Share of errors among the decisions that the chosen policy automates, on tasks from the same distribution as the calibration set. An average over calibration sets, not a promise per task or per fault class.
+unit: task
+assumptions:
+  - The tasks are independent draws from one distribution, and the tasks the policy is used on come from the same one.
+  - The model, the rules, the score and the cut-offs do not depend on the 800 protected calibration labels.
+  - One look at the calibration labels.
+  - The same model and the same rules answer. The bound ends with any change of model, prompt, rules or fault mix.
+
+tasksets:
+  main:
+    taskset_id: triage-v1
+    path: ../brief-16/fixtures/labsim/v1/triage-v1
+    taskset_sha256: TO_FILL after the freeze of triage-v1
+    holdout_labels_sha256: TO_FILL after the freeze of triage-v1
+  llm:
+    taskset_id: triage-llm-v1
+    path: ../brief-16/fixtures/labsim/v1/triage-llm-v1
+    taskset_sha256: TO_FILL after the freeze of triage-llm-v1
+  golden_ids:
+    path: ../brief-17/handover/golden-ids-v1.txt
+    sha256: TO_FILL when Brief 17 has drawn the golden list
+    n: 200
+    use: Their scores set the cut-offs. Brief 18 never uses their labels, and they are left out of the certificate.
+
+protected_labels:
+  - The 800 calibration labels of triage-v1 that are not golden. No code or person of Brief 17 or 18 uses them before the tag.
+  - The labels of the splits calibration and test of triage-llm-v1, before their use in Brief 18. Other briefs measure on the split test under their own plans.
+
+artefact:
+  rule: The model to which the registry item alias#live points when Brief 17 has reported the end of its release drill. Every line of the arm model in the hand-over must carry the same artefact_sha256.
+  recorded_in: policy/policy-v1.json
+
+error:
+  rule: A decision is wrong when the class differs from label_observed or the task is ambiguous.
+  trials: With several trials a task is wrong when any trial is wrong.
+  abstain: An answer abstain is wrong, if it is counted at all.
+
+certificate:
+  split: calibration without the golden tasks
+  n_tasks: 800
+  score:
+    rule: p_max + 1 when the rules name the same class as the model, else p_max
+    rules_abstain: no agreement
+    no_score: A task whose model answer is abstain or has no valid p_max is escalated at every cut-off. It stays in n and is never in m.
+    decimals: 6
+    rounding: half to even
+    passes: score >= cutoff
+  cutoffs:
+    source: the scores of the 200 golden tasks, without their labels
+    target_shares: [0.20, 0.35, 0.50, 0.65, 0.80, 0.95]
+    ranks_of_200: [40, 70, 100, 130, 160, 190]
+    rule: The cut-off is the score at rank ceil(share * 200) from the top. It is an observed value, never interpolated.
+    ties: Every task whose score equals the cut-off passes. Equal neighbouring cut-offs stay in the list and count as one test.
+    fixed_when: committed before the first use of a protected label of triage-v1
+  x: 0.10
+  delta: 0.05
+  test: exact binomial, p = P(Bin(m, x) <= k)
+  sides: one-sided
+  null_hypothesis: The error rate of the cut-off is at least x.
+  accept: p <= delta, on the unrounded p. A cut-off with m = 0 fails.
+  order: strict to loose
+  stopping_rule: Stop at the first failure. The last accepted cut-off is the policy. No later cut-off is accepted.
+  multiplicity: No correction, because the order is fixed before the labels are used.
+  looks: 1
+  nothing_certified: If the first cut-off fails, the result is "nothing certified, escalate everything". That is a valid result.
+  reported_bound: exact one-sided 95% upper limit (cp_bound) of k of m
+  bound_note: The statement that is certified is "at most x". The printed limit of the chosen cut-off describes that cut-off and is not adjusted for the choice.
+  incomplete_input: A missing or repeated prediction stops the run before the labels are used. Nothing is imputed.
+
+detectable_difference:
+  power: 0.80
+  certificate_x_0_10:
+    note: For one cut-off. A looser cut-off also needs every stricter one to be accepted, so its power is at most this.
+    m: [160, 200, 500, 800]
+    max_errors: [9, 12, 38, 65]
+    true_error_rate: [0.046, 0.050, 0.068, 0.074]
+  holdout_contradiction:
+    m: [200, 400, 500, 770]
+    min_errors: [28, 51, 62, 92]
+    true_error_rate: [0.159, 0.141, 0.136, 0.129]
+  drill_20_streams:
+    alarms: [20, 19]
+    lower_bound: [0.861, 0.784]
+    false_alarms: [0, 1]
+    upper_bound: [0.139, 0.216]
+  rule: A difference smaller than the detectable one is not interpreted.
+
+baselines:
+  tasks: the same 800 tasks
+  majority: automates everything
+  rules: automates everything except abstain, which goes to a person and is counted
+  random_deferral: Automates as many tasks as the policy, chosen at random. Reported are the exact hypergeometric mean and 95% range and one seeded draw.
+  reading: Description beside the policy. No test between arms.
+
+controls:
+  must_fail: Naive tuning takes the loosest of the same six cut-offs whose observed error share is at most x, without a stop. In the simulation it breaks the target. On the data its choice is only printed.
+  positive_certificate: The simulated scenario with accuracy 0.85, AUROC 0.85 and 800 tasks must certify.
+  positive_leak_test: A planted label must fail the leak test.
+
+calibration_report:
+  role: description, not a gate
+  probability: p_max, never the score
+  bins: 10
+  bin_type: equal width from 0 to 1
+  bin_interval: cp_interval 0.95
+  brier_bootstrap_resamples: 2000
+  brier_interval: percentile 0.95 over tasks
+  ece_reference_from_brief: {n_1000: 0.022, n_200: 0.050, n_100: 0.070}
+
+llm:
+  role: description. It certifies nothing for use and never enters the policy.
+  model_id: amazon.nova-lite-v1:0
+  region: eu-north-1
+  suite: b18-llm-samples
+  splits: {calibration: 200, test: 200}
+  samples_per_task: 4
+  temperature: 0.7
+  max_tokens: 200
+  not_sent: [topP, topK]
+  owner_approval: TO_FILL when the owner has approved the prompt and the temperature
+  prompt_sha256: "9579f693b79ab13df5577a17e6db8408131c80c233c48b61a269de16768daf8e"
+  config_hash: "7b247eac0d3ddd6106ab32331a9d2eb22adea39eb8f07f7c66c7c85760f1ee3c"
+  answer: the class of sample 1
+  score: how many of the samples 2 to 4 name the same class as sample 1. An unreadable sample agrees with nothing.
+  cutoffs: [3, 2, 1, 0]
+  procedure: The same test, x, delta, order and stopping rule as the certificate, on the split calibration only.
+  test_split: The counts of the same four cut-offs, as description, without a decision. The splits are never pooled.
+  missing_sample: An unreadable sample, or one still missing when the budget is used up, counts as abstain. The number of tasks stays 200 and 200, and the count is reported.
+  retries: At most 2 calls per sample and start, the second only after an API error or a timeout. If the second fails too, the run stops, and a resume repeats this sample. An unreadable answer is never repeated. The error ModelErrorException means that Bedrock could not read the tool call of the model. It counts as an unreadable answer and is not repeated.
+  stopping_rule: Fixed size of 1600 samples. Results neither shorten nor extend the run. Exit code 75 means the same run_id goes on.
+
+smoke:
+  suite: b18-smoke
+  split: development
+  max_calls: 150
+  use: Technical check, outside every table. The accuracy is not evaluated and does not change the prompt.
+  owner_approval: TO_FILL when the owner has approved the limit for readable answers
+  samples: 40
+  min_readable: 36
+  go: At least 36 of 40 answers are readable.
+
+call_cap:
+  brief_total: 2000
+  planned: 1600
+  smoke: 150
+  per_minute: 8
+  cost_usd: 2
+
+holdout:
+  reads_per_artefact: 1
+  counted: The item in rl-ds-holdout-reads is written before the labels are read. A failure after it uses the read up.
+  policy_score: errors k of m automated, with both exact one-sided 95% limits
+  contradiction_rule: The certificate is contradicted when the exact one-sided 95% lower limit is above x.
+  not_contradicted: It does not confirm the certificate.
+  nothing_certified: m is 0, there are no limits and nothing can be contradicted. Only the plain score is reported.
+  plain_score: Correct k of 1000 for the released model, class equal to label_observed, ambiguous tasks not treated apart, with cp_interval 0.95.
+  published: These two scores as counts. No split by class, service, cut-off or arm.
+  denied_reads: Before scoring, a read as rl-ds-operator and one as rl-ds-ci-apply must be denied. The test discards the body and reports only allowed or denied. Allowed means stop, do not score, and a row in the deviations table.
+
+audit:
+  share: 0.5
+  draw: One number per stream position, drawn before the stream runs. An automated decision is audited when its number is below the share.
+  chart: Bernoulli CUSUM, S = max(0, S + ln LR), natural logarithm, S starts at 0
+  p_in_control: 0.10
+  p_tuned: 0.25
+  limit: 6.0
+  step_wrong: 0.916291
+  step_right: -0.182322
+  alarm: S >= limit. The chart stops at its first alarm.
+
+drill:
+  suite: b18-drill
+  streams: {drill: 20, control: 20}
+  tasks: the 1000 tasks of the split test of triage-v1, in a seeded order per stream
+  swap_after: 500
+  swap: label_observed error_burst becomes latency_regression and the reverse. Inputs, predictions and the flag ambiguous stay.
+  reset: At the start of a stream the mode is certified and S is 0.
+  replay:
+    owner_approval: TO_FILL when the owner has approved the pace, the batch size and the opening batch
+    order: One stream after another.
+    batch_size: 10
+    seconds_per_batch: 1.0
+    tasks_per_second: 10
+    wait_after_reset_s: 12
+    opening_batch: One request before the tasks of a stream, with batch_no and seq_no 9999 and the first golden task in the order of the IDs. It makes the audit reset the mode. It is no part of the stream and enters no count.
+    opening_seq_no: 9999
+    pace_effect: The pace and the batch size decide how many tasks are automated between the alarm and the change of the mode. That number holds for this pace only.
+  detected: The first alarm of a drill stream comes after position 500. An alarm up to position 500 is a false alarm. The stream stays in the denominator as not detected.
+  delay: Audited decisions after position 500 up to and including the alarm. Median and range over the detected streams, with their number.
+  bounds: cp_bound 0.95, lower for drill streams with a detection, upper for control streams with an alarm. No test between the groups.
+  dependence: All 40 streams use the same 1000 tasks and one model. The limits describe the order and the audit draw, not new tasks.
+  offline_first: The offline alarm positions are committed before the live replay.
+  live_match: The live alarm position equals the offline one in 40 of 40 streams. A mismatch is a finding, never a reason to repeat.
+  invalid_stream: A technical failure before the alarm (missing batch, wrong task, mode not certified) makes a stream invalid. It stays in the table and is repeated at most twice.
+  nothing_certified: The drill runs with the strictest cut-off, marked as an uncertified policy in every record and table.
+
+randomness:
+  rule: seed_for of ds-interfaces-v1.md, section 4
+  root_seed: 20270101
+  family: triage
+  taskset_id: triage-v1
+  purposes: [b18-stream-order, b18-audit, b18-stream-kind, b18-random-deferral]
+  calibration_report: The same seed rule with the family report and the taskset_id b18-calibration.
+
+reporting:
+  counts: k of m with an exact interval, never a bare percentage
+  sources: sim and measured are never pooled. Every table names its source and its function.
+  plan_sha256: in every result line and summary file
+  judge_model: none
+  deviations: A change after the tag is analysis-plan-v2.yaml with its own tag and a row in the deviations file. After the use of a protected label a changed analysis is exploratory and certifies nothing.

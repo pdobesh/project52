@@ -1,0 +1,65 @@
+{
+  "Statement": [
+    {
+      "Action": "s3:ListBucket",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "decisions/*",
+            "audit/*"
+          ]
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1",
+      "Sid": "ListDecisionsAndAudit"
+    },
+    {
+      "Action": "s3:GetObject",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/decisions/*",
+      "Sid": "ReadDecisions"
+    },
+    {
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/audit/*",
+      "Sid": "KeepAudit"
+    },
+    {
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:PutParameter"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/cascade/mode",
+      "Sid": "Mode"
+    },
+    {
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-audit:*",
+      "Sid": "WriteLog"
+    }
+  ],
+  "Version": "2012-10-17"
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "b19-alarm-v1",
+  "title": "One alarm of a monitor or a baseline on one batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "batch", "data_batch", "labelled_batch", "monitor", "channel", "detector", "statistic", "p_value", "limit", "strength", "direction", "channels_over", "detail_feature", "n_rows", "thresholds_sha256"],
+  "properties": {
+    "schema": {"const": "b19-alarm/v1"},
+    "batch": {"type": "integer", "minimum": 0},
+    "data_batch": {"type": "integer", "minimum": 0},
+    "labelled_batch": {"type": ["integer", "null"], "minimum": 0},
+    "monitor": {"enum": ["data-drift", "prediction-drift", "accuracy", "static-limit", "psi"]},
+    "channel": {"$ref": "#/$defs/channel"},
+    "detector": {"enum": ["ks", "cusum", "chi2", "bernoulli-cusum", "static-limit", "psi"]},
+    "statistic": {"type": "number"},
+    "p_value": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "limit": {"type": "number"},
+    "strength": {"type": "number", "minimum": 0},
+    "direction": {"enum": ["up", "down", null]},
+    "channels_over": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/channel"}},
+    "detail_feature": {"type": ["string", "null"], "pattern": "^x_(0[1-9]|10)$"},
+    "n_rows": {"type": "integer", "minimum": 0},
+    "thresholds_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "channel": {"enum": ["x_01", "x_02", "x_03", "x_04", "x_05", "x_06", "x_07", "x_08", "x_09", "x_10", "service", "zero_or_missing", "pred_mix", "p_max", "error_rate"]}
+  }
+}

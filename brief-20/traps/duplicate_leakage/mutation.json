@@ -1,0 +1,13 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_denominator",
+  "wrong_group_key"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "readings.bench",
+  "a": "b1",
+  "b": "b2"
+ }
+}

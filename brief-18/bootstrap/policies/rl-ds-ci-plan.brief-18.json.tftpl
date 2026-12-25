@@ -1,0 +1,119 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "B18ReadHoldoutBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketAcl",
+        "s3:GetBucketCORS",
+        "s3:GetBucketWebsite",
+        "s3:GetAccelerateConfiguration",
+        "s3:GetBucketRequestPayment",
+        "s3:GetBucketLogging",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetReplicationConfiguration",
+        "s3:GetBucketObjectLockConfiguration",
+        "s3:GetBucketTagging",
+        "s3:GetBucketVersioning",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicy",
+        "s3:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:s3:::${holdout_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "B18ReadTables",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:DescribeContinuousBackups",
+        "dynamodb:DescribeTimeToLive",
+        "dynamodb:ListTagsOfResource"
+      ],
+      "Resource": [
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-holdout-reads",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-escalations"
+      ]
+    },
+    {
+      "Sid": "B18ReadMode",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/cascade/mode"
+    },
+    {
+      "Sid": "B18ReadFunctions",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:ListVersionsByFunction",
+        "lambda:GetPolicy",
+        "lambda:GetFunctionEventInvokeConfig",
+        "lambda:ListTags"
+      ],
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-decide",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-audit"
+      ]
+    },
+    {
+      "Sid": "B18ReadRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:DescribeRule",
+        "events:ListTargetsByRule",
+        "events:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:events:${region}:${account_id}:rule/rl-ds-audit"
+    },
+    {
+      "Sid": "B18ReadAlarm",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-decide-audit"
+    },
+    {
+      "Sid": "B18ReadLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:ListTagsForResource",
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-decide",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-decide:*",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-audit",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-audit:*"
+      ]
+    },
+    {
+      "Sid": "B18FindParametersAndLogGroups",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups",
+        "ssm:DescribeParameters"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    }
+  ]
+}

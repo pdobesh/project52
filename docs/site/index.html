@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results of Briefs 16 to 20</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;color:#1b1b1b;background:#fff}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #bbb;padding:.3rem .6rem;text-align:left}th{background:#f0f0f0}caption{text-align:left;font-weight:600;padding:.3rem 0}.wide{overflow-x:auto}.note{color:#444}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<h1>Results of Briefs 16 to 20</h1>
+<p>Three kinds of results, each in its own section and never pooled: real, measured and sim.</p>
+<p>A unit is a task, question, stream or drill run. A unit passes when more than half of its trials are correct. Intervals are over units, never over trials.</p>
+<p>No results yet from: Brief 16, Brief 17, Brief 18, Brief 19, Brief 20.</p>
+<section id="real">
+<h2>Source: real</h2>
+<p class="note">Results of an earlier brief on its own task set, taken over.</p>
+<h3>b16-real-b05</h3>
+<p>Brief 5: pdobesh/project45, commit 52795ded204d1c1bb8aeec3abb54106c61156360, results/agent/2026-12-15.json, triage-agent/pricing.json.</p>
+<p>Task data: synthetic. Analysis plan: <code>none</code>.</p>
+<div class="wide"><table>
+<caption>b16-real-b05. Source: real. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>rules</td><td>15 of 15</td><td>0.78 to 1.00</td><td>15</td><td>correct 15</td><td>0</td><td>0.000000</td></tr>
+<tr><td>single-shot</td><td>7 of 15</td><td>0.21 to 0.73</td><td>45</td><td>correct 24, wrong 10, no_answer 5, escalated 6</td><td>11</td><td>0.017632</td></tr>
+<tr><td>tool</td><td>6 of 15</td><td>0.16 to 0.68</td><td>45</td><td>correct 15, wrong 15, no_answer 9, escalated 6</td><td>15</td><td>0.022754</td></tr>
+</table></div>
+<div class="wide"><table>
+<caption>Re-analysis of b16-real-b05. Source: real. Intervals: named in the columns.</caption>
+<tr><th scope="col">Configuration</th><th scope="col">Passed k of n tasks</th><th scope="col">95% interval (cp_interval)</th><th scope="col">Design effect</th><th scope="col">Detectable difference, points</th><th scope="col">WRONG METHOD: pooled trials (wilson_interval)</th></tr>
+<tr><td>Brief 5, rules</td><td>15 of 15</td><td>0.78 to 1.00</td><td>one trial per task</td><td>baseline</td><td>one trial per task</td></tr>
+<tr><td>Brief 5, single-shot</td><td>7 of 15</td><td>0.21 to 0.73</td><td>2.15</td><td>50.5 (tasks that differ from the baseline: 8 of 15)</td><td>24 of 45, 0.39 to 0.67</td></tr>
+<tr><td>Brief 5, tool</td><td>6 of 15</td><td>0.16 to 0.68</td><td>2.43</td><td>54.0 (tasks that differ from the baseline: 9 of 15)</td><td>15 of 45, 0.21 to 0.48</td></tr>
+</table></div>
+</section>
+<section id="measured">
+<h2>Source: measured</h2>
+<p class="note">The system under test really ran on the task; the task may be synthetic.</p>
+<p>No results yet.</p>
+</section>
+<section id="sim">
+<h2>Source: sim</h2>
+<p class="note">The simulator drew the outcome. It says something about the methods, not about a model or agent.</p>
+<p>No results yet.</p>
+</section>
+<section>
+<h2>Input files</h2>
+<div class="wide"><table>
+<caption>Files this page was built from</caption>
+<tr><th scope="col">File</th><th scope="col">Lines</th><th scope="col">SHA-256</th></tr>
+<tr><td>brief-16/fixtures/real/b16-real-b05.ndjson</td><td>105</td><td>e301a99010f27855252208c20b667966207eb2e3f05f93047bf9d3723f2975fe</td></tr>
+</table></div>
+</section>
+<footer><p>The simulation tests the methods, not the agent. Rates hold for labsim v1 or the named set. The unit is the task. A difference below the detectable difference is not interpreted.</p></footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# The new roles of Brief 18 under /rl/ds/. The format is in brief-16/bootstrap/policies/README.md; the bootstrap of
+# Brief 16 creates them. Every session lasts at most one hour.
+roles:
+  rl-ds-ci-holdout:
+    description: "Brief 18: holdout-score.yml reads the sealed labels once and writes total counts."
+    trust:
+      - github: {environment: ds-holdout, workflow_file: holdout-score.yml}
+  rl-ds-fn-decide:
+    description: "Brief 18: rl-ds-decide writes decisions and the queue for a person. Reads no label and no audit."
+    trust:
+      - service: lambda.amazonaws.com
+  rl-ds-fn-audit:
+    description: "Brief 18: rl-ds-audit reads decisions, writes audit/ and sets the mode of the cascade."
+    trust:
+      - service: lambda.amazonaws.com

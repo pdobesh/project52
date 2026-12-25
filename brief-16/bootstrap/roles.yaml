@@ -1,0 +1,26 @@
+# The roles of Brief 16 under /rl/ds/. The format is in policies/README.md.
+#
+# UNCONFIRMED: the values below follow docs/lab-settings.md and ds-interfaces-v1.md, section 3. Nobody has seen a real
+# token of this repository yet. terraform.yml prints its claims on its first runs (from main, from a pull request,
+# with the environment ds). Compare them with tests/golden/, correct what differs, and only then set the flag to true.
+# The owner's apply tool refuses this module while it is false.
+trust_confirmed: false
+
+roles:
+  rl-ds-ci-plan:
+    description: "Brief 16: terraform.yml plans the stacks of Briefs 16 to 20. Reads, and writes only the saved plan. No state lock."
+    trust:
+      - github: {event: pull_request, workflow: terraform}
+      - github: {ref: refs/heads/main, workflow_file: terraform.yml}
+  rl-ds-ci-apply:
+    description: "Brief 16: terraform.yml applies the saved plans of the stacks after the owner's approval. No IAM writes, no reading of results or labels."
+    trust:
+      - github: {environment: ds, workflow_file: terraform.yml}
+  rl-ds-ci-eval:
+    description: "Brief 16: evals-live.yml calls Nova Lite, keeps the lease and the budget, writes runs/."
+    trust:
+      - github: {ref: refs/heads/main, workflow_file: evals-live.yml}
+  rl-ds-operator:
+    description: "Brief 16: the owner's probes and manual steps. Reads, until a part of a brief adds a right."
+    trust:
+      - identities: owner_operator

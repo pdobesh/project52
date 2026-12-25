@@ -1,0 +1,113 @@
+# PROPOSAL. Goes to .github/workflows/holdout-score.yml after the owner's approval. Before that:
+#   1. the environment ds-holdout exists (owner as reviewer, main only, no admin bypass);
+#   2. an accepted ADR names the job `score` of this file for `id-token: write`;
+#   3. tools/oidc_env.sh knows `--claims-only` (Brief 16). Until then the mode `claims` fails and touches nothing.
+name: holdout-score
+
+# Scores the sealed holdout, once per artefact (brief-18/holdout/score.py). Only the owner starts it.
+# The one workflow that may assume rl-ds-ci-holdout.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "claims: print the claims of the token, no role. score: the one read"
+        required: true
+        default: claims
+        type: choice
+        options: [claims, score]
+      artefact_sha256:
+        description: Digest of the released model; only for score
+        required: false
+        default: ""
+        type: string
+      policy_sha256:
+        description: Digest of brief-18/policy/policy-v1.json; only for score
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: holdout-score
+  cancel-in-progress: false
+
+jobs:
+  # No AWS and no token: the owner approves the next job after these checks have passed.
+  precheck:
+    name: precheck
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: check policy, predictions and hashes
+        if: inputs.mode == 'score'
+        working-directory: brief-18
+        env:
+          ARTEFACT_SHA256: ${{ inputs.artefact_sha256 }}
+          POLICY_SHA256: ${{ inputs.policy_sha256 }}
+        run: python -m holdout.score precheck
+
+  score:
+    name: score
+    needs: precheck
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: ds-holdout
+    permissions:
+      contents: read
+      id-token: write # needs an accepted ADR that names this job
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GitHub issues the token, so its claims can be read without a role in AWS.
+      - name: print the claims
+        if: inputs.mode == 'claims'
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh --claims-only
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: inputs.mode == 'score'
+        with:
+          python-version-file: .python-version
+
+      - name: install (pinned, hashed)
+        if: inputs.mode == 'score'
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-16/requirements-live.txt
+
+      - name: AWS credentials through OIDC
+        if: inputs.mode == 'score'
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-holdout
+
+      # Once this step has written the item, a second start for the same artefact is refused, also by "Re-run".
+      - name: score the holdout once
+        if: inputs.mode == 'score'
+        working-directory: brief-18
+        env:
+          ARTEFACT_SHA256: ${{ inputs.artefact_sha256 }}
+          POLICY_SHA256: ${{ inputs.policy_sha256 }}
+          HOLDOUT_BUCKET: rl-ds-holdout-${{ secrets.ACCOUNT_ID }}-eu-north-1
+          RUNS_BUCKET: rl-ds-runs-${{ secrets.ACCOUNT_ID }}-eu-north-1
+        run: python -m holdout.score score 2>&1 | python ../tools/mask.py

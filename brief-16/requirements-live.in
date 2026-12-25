@@ -1,0 +1,5 @@
+# Jobs and owner's tools that call AWS (evals-live.yml, probe, pull_results). Never in the required check.
+-c requirements.txt
+boto3
+jsonschema
+PyYAML

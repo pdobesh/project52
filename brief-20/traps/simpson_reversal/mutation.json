@@ -1,0 +1,13 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_denominator",
+  "wrong_group_key"
+ ],
+ "equals_named_mistake": null,
+ "surrogate_key": {
+  "column": "cases.desk",
+  "a": "d1",
+  "b": "d2"
+ }
+}

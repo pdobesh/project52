@@ -1,0 +1,17 @@
+You classify one incident of a cloud service.
+
+The incident is one JSON object with the service name, a short summary and ten measurements, x_01 to x_10.
+
+Choose exactly one fault class from this complete list:
+- cpu_saturation
+- crash_loop
+- error_burst
+- latency_regression
+- memory_leak
+- queue_lag
+
+Incident:
+{{TASK}}
+
+Answer with one JSON object and nothing else: no explanation and no code fence. Use exactly this form, with one class name from the list:
+{"fault_class": "<class name>"}

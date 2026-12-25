@@ -1,0 +1,153 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-plan"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-plan": {
+      "Statement": [
+        {
+          "Action": "s3:ListBucket",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::tfstate-<ACCT>-eu-north-1",
+          "Sid": "StateBucketList"
+        },
+        {
+          "Action": "s3:GetObject",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-16/16-base/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-17/17-serve/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-18/18-decide/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-19/19-monitor/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-20/20-sandbox/terraform.tfstate"
+          ],
+          "Sid": "StateRead"
+        },
+        {
+          "Action": "s3:PutObject",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/plans/*",
+          "Sid": "PlanFilesUpload"
+        },
+        {
+          "Action": "iam:GetRole",
+          "Effect": "Allow",
+          "Resource": "arn:aws:iam::<ACCT>:role/rl/ds/rl-ds-fn-*",
+          "Sid": "FindFunctionRoles"
+        },
+        {
+          "Effect": "Deny",
+          "NotAction": [
+            "iam:GetRole",
+            "iam:GetRolePolicy",
+            "iam:ListRolePolicies",
+            "iam:ListAttachedRolePolicies",
+            "iam:ListRoleTags"
+          ],
+          "Resource": "arn:aws:iam::<ACCT>:*",
+          "Sid": "DenyIam"
+        },
+        {
+          "Action": "s3:*",
+          "Effect": "Deny",
+          "Resource": "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-16/bootstrap/*",
+          "Sid": "DenyBootstrapState"
+        },
+        {
+          "Action": [
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:DeleteObjectVersion"
+          ],
+          "Effect": "Deny",
+          "Resource": "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/*/terraform.tfstate",
+          "Sid": "DenyStateWrites"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:GetObjectVersion",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:DeleteObjectVersion"
+          ],
+          "Effect": "Deny",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/*",
+            "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/*"
+          ],
+          "Sid": "DenyData"
+        },
+        {
+          "Action": [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"
+          ],
+          "Effect": "Deny",
+          "Resource": "*",
+          "Sid": "DenyModelCalls"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [
+    "rl-ds-ci-plan-brief-16",
+    "rl-ds-ci-plan-brief-18",
+    "rl-ds-ci-plan-brief-19",
+    "rl-ds-ci-plan-brief-20"
+  ],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:pull_request",
+            "token.actions.githubusercontent.com:workflow": "terraform"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubPullRequest"
+      },
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/terraform.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:ref:refs/heads/main"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubMain"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

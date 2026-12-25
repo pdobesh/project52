@@ -1,0 +1,70 @@
+# Validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA draft framework;
+# no regulated use; synthetic data. A record without evidence is "not met". Paths are relative to brief-20.
+# `evidence` lists committed files that show a part of the record; `reason` says what is still missing.
+# A test file under `evidence` is not a recorded run of it.
+brief: 20
+claims:
+  - id: B20-AC1
+    requirement: The demo gives the same result_vars on local and lambda, and both manifests pass sandbox-run/v1.
+    risk: A result measured on one backend does not hold on the other.
+    test: tests/exec/test_b20_local.py
+    evidence: []
+    expected_evidence: [two manifests and their ev:exec IDs]
+    status: not met
+    reason: No run on lambda yet; the stack is not applied.
+  - id: B20-AC2
+    requirement: The drill table has 13 lines per backend with evidence IDs; a line that is not blocked states its consequence.
+    risk: An open channel of the sandbox goes unnoticed.
+    test: tests/drills/test_drills_logic.py
+    evidence: []
+    expected_evidence: [results/detail/drills-local.ndjson, results/detail/drills-local-heavy.ndjson, results/detail/drills-lambda.ndjson]
+    status: not met
+    reason: No measured drill lines are committed.
+  - id: B20-AC3
+    requirement: The sandbox role has no action of S3, SSM, KMS or Bedrock, and the stack has no gateway, endpoint or egress rule.
+    risk: A program of the model reaches data or a network.
+    test: tests/bootstrap/test_b20_policies.py
+    evidence: [tests/bootstrap/test_b20_policies.py, infra/20-sandbox/tests/stack.tftest.hcl]
+    expected_evidence: [a run of the required check and of the Terraform tests]
+    status: not met
+    reason: The offline tests are written, but no run of the required check or of the Terraform tests is recorded.
+  - id: B20-AC4
+    requirement: Every committed seed has a correct reference and a naive script that behaves as screened; the first table has exact intervals and the count of questions with every mutant blocked.
+    risk: The measuring tool itself is wrong.
+    test: tests/grade/test_grade_screen.py
+    evidence: [results/detail/b20-screen-v1.json, fixtures/labsim/v1/analysis-v1/manifest.json]
+    expected_evidence: [results/detail/b20-screen-v1.json, results/b20-verifier.ndjson, results/b20-scripts.ndjson]
+    status: not met
+    reason: The set is frozen and its screen is committed, but the first table is not run and the plan is not tagged.
+  - id: B20-AC5
+    requirement: The contrast ran from the tagged plan; every line carries plan_sha256; rl-ds-budget shows at most 3600 calls.
+    risk: The analysis is chosen after the result is known.
+    test: tests/drills/test_drills_tools.py
+    evidence: []
+    expected_evidence: [the tag plan-b20-v1, results/b20-agent-contrast.ndjson, the counter of rl-ds-budget]
+    status: not met
+    reason: No live run; the plan is not tagged.
+  - id: B20-AC6
+    requirement: With the switch off or unreadable the analyst refuses; a seventh model call is refused in code.
+    risk: The agent runs when it must not, or without a bound on cost.
+    test: tests/analyst/test_lambda_handlers.py
+    evidence: [tests/analyst/test_lambda_handlers.py, tests/b20_agent/test_agent_loop.py, tests/b20_agent/test_agent_suite.py]
+    expected_evidence: [a run of the required check]
+    status: not met
+    reason: The offline tests are written, but no run of the required check is recorded.
+  - id: B20-AC7
+    requirement: ci/offline.sh is green without AWS, and the four resource drills have evidence from the optional job on the same commit.
+    risk: A regression of the sandbox or a grader is not seen.
+    test: ci/offline.sh
+    evidence: []
+    expected_evidence: [a run of ci.yml, results/detail/drills-local-heavy.ndjson]
+    status: not met
+    reason: No run of either job is recorded.
+  - id: B20-AC8
+    requirement: No manifest of a program of the agent has the backend local.
+    risk: Code written by a model runs outside the boundary.
+    test: tests/exec/test_b20_local.py
+    evidence: []
+    expected_evidence: [a check of every manifest of the live run]
+    status: not met
+    reason: No live run.

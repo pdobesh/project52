@@ -1,0 +1,2 @@
+{"channel":"x_03","classes":[],"expected_channels":["x_03"],"onset_batch":5,"size":0.500000,"size_unit":"sd","stream_id":"fe37404e2b20fc5b","stream_index":0,"type":"covariate_shift"}
+{"channel":null,"classes":["error_burst","latency_regression"],"expected_channels":[],"onset_batch":5,"size":0.240000,"size_unit":"share_swapped","stream_id":"5cf63e51bf6fda83","stream_index":1,"type":"concept_swap"}

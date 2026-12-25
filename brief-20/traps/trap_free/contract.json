@@ -1,0 +1,59 @@
+{
+ "tables": [
+  "shipments"
+ ],
+ "population": {
+  "table": "shipments",
+  "include": [
+   {
+    "column": "shipments.status",
+    "op": "eq",
+    "value": "completed"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "shipments.shipment_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "shipments.duration_s"
+ ],
+ "groups": {
+  "column": "shipments.method",
+  "compare": "B",
+  "reference": "A"
+ },
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [
+  {
+   "column": "shipments.duration_s",
+   "values": [
+    -1
+   ],
+   "action": "drop_rows"
+  }
+ ],
+ "measure": {
+  "statistic": "mean",
+  "contrast": "difference"
+ },
+ "operation": "compare_levels",
+ "unit": "min",
+ "test": {
+  "name": "welch_t",
+  "alpha": 0.05,
+  "sides": 2
+ },
+ "n_tests": 1,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

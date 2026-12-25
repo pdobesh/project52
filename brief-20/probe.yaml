@@ -1,0 +1,51 @@
+# What Brief 20 asks the shared probe to call. The format is in brief-16/probe.yaml. Only the owner runs the probe.
+# All items only read, in wave 1. The second wave of the plan (Code Interpreter, tenant isolation) is handed in
+# only when the owner decides to run it. Manual test 2 is not part of this file.
+
+version: 1
+brief: brief-20
+
+tests:
+  - id: b20-lambda-account-settings
+    wave: 1
+    writes: false
+    costs: false
+    service: lambda
+    operation: get_account_settings
+    parameters: {}
+    record: {values: [AccountLimit.ConcurrentExecutions, AccountLimit.UnreservedConcurrentExecutions]}
+    go: An answer with a concurrency of at least 2, for the analyst and the sandbox at the same time.
+    decides: Whether the analyst may call the sandbox at all, and whether anything may run beside it.
+
+  - id: b20-vpc-count
+    wave: 1
+    writes: false
+    costs: false
+    service: ec2
+    operation: describe_vpcs
+    parameters: {}
+    record: {count: Vpcs}
+    go: An answer. Only the number is kept, never an ID. It must be below the limit.
+    decides: Whether there is room for one more VPC before the first deployment.
+
+  - id: b20-vpc-limit
+    wave: 1
+    writes: false
+    costs: false
+    service: service-quotas
+    operation: get_service_quota
+    parameters: {ServiceCode: vpc, QuotaCode: L-F678F1CE}
+    record: {values: [Quota.Value]}
+    go: A number. A refused call means unknown, not no-go.
+    decides: The limit of VPCs per Region, against which the number above is compared.
+
+  - id: b20-code-interpreters
+    wave: 1
+    writes: false
+    costs: false
+    service: bedrock-agentcore-control
+    operation: list_code_interpreters
+    parameters: {}
+    record: {count: codeInterpreterSummaries}
+    go: An answer, an empty list included.
+    decides: Only the fallback backend of the sandbox and SHOULD items.

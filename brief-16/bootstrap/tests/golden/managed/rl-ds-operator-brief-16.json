@@ -1,0 +1,27 @@
+{
+  "attached_to": [
+    "rl-ds-operator"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": [
+          "dynamodb:PutItem",
+          "dynamodb:DeleteItem"
+        ],
+        "Condition": {
+          "ForAnyValue:StringEquals": {
+            "dynamodb:LeadingKeys": [
+              "probe"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-locks",
+        "Sid": "B16ProbeConditionalWrite"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

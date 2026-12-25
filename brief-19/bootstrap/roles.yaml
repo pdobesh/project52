@@ -1,0 +1,14 @@
+# The two roles of Brief 19 under /rl/ds/. The format is in brief-16/bootstrap/policies/README.md.
+# Written as JSON (which is YAML), so that the tests of this brief read it with the standard library.
+{
+  "roles": {
+    "rl-ds-fn-monitor": {
+      "description": "Brief 19: the monitor function. Reads named keys under drill/, writes monitor/ and metrics in RL/DS.",
+      "trust": [{"service": "lambda.amazonaws.com"}]
+    },
+    "rl-ds-ci-drill": {
+      "description": "Brief 19: drift-drills.yml writes drill/ and reads monitor/.",
+      "trust": [{"github": {"ref": "refs/heads/main", "workflow_file": "drift-drills.yml"}}]
+    }
+  }
+}

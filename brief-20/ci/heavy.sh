@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# The optional job of Brief 20: the slow grader test and the resource drills 7 to 10. Same limits as
+# offline.sh. Drills 7 to 10 run only on a disposable CI runner (b20_drills.run refuses elsewhere).
+#   HEAVY_DIR   folder of the drill lines; they are committed to results/detail/drills-local-heavy.ndjson
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONPATH="$PWD:$PWD/tools:$PWD/../brief-16${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+
+python="${PYTHON:-python}"
+folder="${HEAVY_DIR:-${RUNNER_TEMP:-/tmp}/b20-heavy}"
+if [ "${SKIP_INSTALL:-}" != 1 ]; then
+  "$python" -m pip install --require-hashes --no-deps -r requirements-dev.txt
+fi
+
+failed=0
+printf '\n== grader test on the committed families\n'
+"$python" -m pytest -q -p no:cacheprovider tests/grade/test_grade_real.py || failed=1
+
+# The lines carry the commit; they are printed also after a failure.
+printf '\n== resource drills\n'
+mkdir -p "$folder"
+out="$folder/drills-local-heavy.ndjson"
+"$python" -m b20_drills.run --backend local --only 7,8,9,10 --out "$out" || failed=1
+if [ -f "$out" ]; then
+  cat "$out"
+fi
+exit "$failed"

@@ -1,0 +1,288 @@
+# What Brief 16 asks the shared probe to call, and the format of every brief-NN/probe.yaml.
+# Only the owner runs brief-16/tools/probe_ds.py with --run. Runbook: brief-16/docs/runbook-probe.md.
+#
+# A test has:
+#   id           unique over all briefs
+#   test         name of a test that several briefs may ask for: a3-1 to a3-14 for the table in section A3 of
+#                reference-ds-stack.md. It runs once. The brief that leads it writes the calls (table in
+#                brief-16/PLAN.md); every other brief writes only id, test and runs_in: brief-NN
+#   wave         1 = only reads, before the bootstrap; 2 = creates and deletes, after 16-base
+#   manual       instead of a wave: where the test runs, because this tool does not run it
+#   writes       true when a call creates, changes or deletes something
+#   costs        true when AWS bills a call
+#   should       true for a test that gates only a SHOULD item; it runs only when named with --test
+#   go           what a good answer is; decides: what the answer changes
+#   service, operation, parameters, record      one call, with the names of boto3; or
+#   steps        several calls, each with service, operation, parameters and, if needed:
+#     name         keeps the answer for {from: <name>, path: a.b} in a later parameter
+#     expect       ok (default) or a list of error codes that are the good result
+#     repeat       number of calls; retry: {codes: [...], until: <path>, times: n, seconds: s}
+#     fallback     operation for the same parameters when the first one says NoSuchResourceException
+#   cleanup      calls of the same form that always run, also after an error, in the order written
+#   record       what is saved: {values: [paths]}, {count: <list>}, {tally: <path>} or
+#                {list: <list>, keep: [fields], positive: <field>, contains: <text>}. Without it nothing of the
+#                answer is saved. Everything saved is masked
+#
+# Placeholders: ${account_id} and ${region}. A parameter {zip_of: [paths]} becomes a zip of these files, and
+# {file: path} the bytes of one built file, for example the Body of s3 put_object for a zip above 50 MB. Paths
+# start at the root of the repository. When a file is missing, the test is listed as "not run".
+# Names: exactly rl-ds-probe-<name>, a bucket rl-ds-probe-<name>-${account_id}-eu-north-1, keys below probe/ in
+# rl-ds-registry, the item probe in rl-ds-locks. Anything else is refused before the first call. A test function
+# gets the role rl-ds-fn-probe. Model calls are never here: they run in the suite b16-probe.
+#
+# A test changes and deletes only what it created. Before the first call the tool asks whether a resource of the
+# same name exists, and then does not start the test. The operator part of the brief needs the right to ask:
+# lambda:GetFunctionConfiguration, events:DescribeRule, cloudwatch:DescribeAlarms, s3:ListBucketVersions for the
+# key, s3:ListBucket for a bucket. The operation delete_all_versions of s3 (in cleanup) removes one key with all
+# versions and also needs s3:DeleteObject and s3:DeleteObjectVersion. For lambda invoke the tool saves run time and
+# largest memory use of every call from the log tail, and a FunctionError is "no-go".
+
+version: 1
+brief: brief-16
+
+tests:
+  # Wave 1: the 19 Day-0 commands of reference-ds-stack.md, section A3, in the same order. "Go" is an answer; an
+  # empty list is fine. A list call shows the policy of the account, not the right to create.
+  - id: day0-01-lambda-account
+    wave: 1
+    service: lambda
+    operation: get_account_settings
+    parameters: {}
+    record:
+      values: [AccountLimit.ConcurrentExecutions, AccountLimit.UnreservedConcurrentExecutions,
+               AccountLimit.CodeSizeUnzipped, AccountLimit.CodeSizeZipped, AccountLimit.TotalCodeSize]
+    go: An answer. Record the concurrency.
+    decides: How many functions may run at the same time, for Briefs 17, 19 and 20.
+
+  - id: day0-02-lambda-quotas
+    wave: 1
+    service: service-quotas
+    operation: list_service_quotas
+    parameters: {ServiceCode: lambda}
+    record: {list: Quotas, keep: [QuotaName, Value]}
+    go: An answer.
+    decides: Memory and concurrency limits of the functions.
+
+  - id: day0-03-vpcs
+    wave: 1
+    service: ec2
+    operation: describe_vpcs
+    parameters: {}
+    record: {count: Vpcs}
+    go: An answer.
+    decides: Whether the sandbox of Brief 20 may count on a VPC.
+
+  - id: day0-04-models
+    wave: 1
+    service: bedrock
+    operation: list_foundation_models
+    parameters: {byInferenceType: ON_DEMAND}
+    record: {list: modelSummaries, keep: [modelId]}
+    go: The list holds amazon.nova-lite-v1:0.
+    decides: The one model of all MUST items.
+
+  - id: day0-05-anomaly-detectors
+    wave: 1
+    service: cloudwatch
+    operation: describe_anomaly_detectors
+    parameters: {}
+    record: {count: AnomalyDetectors}
+    go: An answer.
+    decides: Whether Brief 19 may use an anomaly band.
+
+  - id: day0-06-sagemaker-quotas
+    wave: 1
+    service: service-quotas
+    operation: list_service_quotas
+    parameters: {ServiceCode: sagemaker}
+    record: {list: Quotas, keep: [QuotaName, Value, QuotaCode], positive: Value}
+    go: An answer. The saved list holds only quotas above 0.
+    decides: Which SHOULD items of Brief 17 are possible at all.
+
+  - id: day0-07-sagemaker-processing
+    wave: 1
+    service: service-quotas
+    operation: get_service_quota
+    fallback: get_aws_default_service_quota
+    parameters: {ServiceCode: sagemaker, QuotaCode: L-0CE343FE}
+    record: {values: [Quota.QuotaName, Quota.Value]}
+    go: An answer. Processing on ml.t3.medium; the reports disagree between 4 and 0.
+    decides: Nothing in MUST items; closes an open fact of the reference.
+
+  - id: day0-08-sagemaker-m5
+    wave: 1
+    service: service-quotas
+    operation: get_service_quota
+    fallback: get_aws_default_service_quota
+    parameters: {ServiceCode: sagemaker, QuotaCode: L-611FA074}
+    record: {values: [Quota.QuotaName, Quota.Value]}
+    go: An answer. The quota for ml.m5.large jobs is expected to be 0.
+    decides: Confirms that models are trained in GitHub Actions.
+
+  - id: day0-09-model-package-groups
+    wave: 1
+    service: sagemaker
+    operation: list_model_package_groups
+    parameters: {MaxResults: 1}
+    record: {count: ModelPackageGroupSummaryList}
+    go: An answer.
+    decides: Whether Brief 17 may mirror its registry (SHOULD).
+
+  - id: day0-10-mlflow-apps
+    wave: 1
+    service: sagemaker
+    operation: list_mlflow_apps
+    parameters: {}
+    record: {count: Summaries}
+    go: An answer.
+    decides: Whether the MLflow App (OPTIONAL) is worth a test.
+
+  - id: day0-11-monitoring-schedules
+    wave: 1
+    service: sagemaker
+    operation: list_monitoring_schedules
+    parameters: {}
+    record: {count: MonitoringScheduleSummaries}
+    go: An answer.
+    decides: Nothing in MUST items; Model Monitor is closed to new customers.
+
+  - id: day0-12-ecr
+    wave: 1
+    service: ecr
+    operation: describe_repositories
+    parameters: {}
+    record: {count: repositories}
+    go: An answer.
+    decides: Nothing in MUST items; no brief needs ECR.
+
+  - id: day0-13-codedeploy
+    wave: 1
+    service: codedeploy
+    operation: list_applications
+    parameters: {}
+    record: {count: applications}
+    go: An answer.
+    decides: Whether test a3-9 (SHOULD, Brief 17) is worth running.
+
+  - id: day0-14-signer
+    wave: 1
+    service: signer
+    operation: list_signing_platforms
+    parameters: {}
+    record: {list: platforms, keep: [platformId]}
+    go: The list holds a platform for Lambda.
+    decides: Whether test a3-8 (SHOULD, Brief 17) is worth running.
+
+  - id: day0-15-code-signing
+    wave: 1
+    service: lambda
+    operation: list_code_signing_configs
+    parameters: {}
+    record: {count: CodeSigningConfigs}
+    go: An answer.
+    decides: Whether test a3-8 (SHOULD, Brief 17) is worth running.
+
+  - id: day0-16-appconfig
+    wave: 1
+    service: appconfig
+    operation: list_applications
+    parameters: {}
+    record: {count: Items}
+    go: An answer.
+    decides: Nothing; no brief needs AppConfig.
+
+  - id: day0-17-code-interpreters
+    wave: 1
+    service: bedrock-agentcore-control
+    operation: list_code_interpreters
+    parameters: {}
+    record: {count: codeInterpreterSummaries}
+    go: An answer.
+    decides: Whether Brief 20 has a second backend.
+
+  - id: day0-18-evaluators
+    wave: 1
+    service: bedrock-agentcore-control
+    operation: list_evaluators
+    parameters: {}
+    record: {count: evaluators}
+    go: An answer.
+    decides: Whether test a3-13 (SHOULD, Brief 16) is worth running.
+
+  - id: day0-19-agentcore-quotas
+    wave: 1
+    service: service-quotas
+    operation: list_service_quotas
+    parameters: {ServiceCode: bedrock-agentcore}
+    record: {list: Quotas, keep: [QuotaName, Value]}
+    go: An answer.
+    decides: Limits of the second backend of Brief 20.
+
+  # Not among the 19: the plan of Brief 16 adds the Bedrock quotas to wave 1.
+  - id: bedrock-quotas
+    wave: 1
+    service: service-quotas
+    operation: list_service_quotas
+    parameters: {ServiceCode: bedrock}
+    record: {list: Quotas, keep: [QuotaName, Value], contains: Nova Lite}
+    go: On-demand requests per minute for Nova Lite are at least 10.
+    decides: The rate of the queue, 8 calls per minute.
+
+  # Wave 2, under rl-ds-operator
+  - id: dynamodb-conditional-write
+    test: a3-4
+    title: The second conditional write on one key is refused
+    wave: 2
+    writes: true
+    costs: true
+    steps:
+      - service: dynamodb
+        operation: put_item
+        parameters: &first
+          TableName: rl-ds-locks
+          Item: {lock_id: {S: probe}}
+          ConditionExpression: attribute_not_exists(lock_id)
+      - service: dynamodb
+        operation: put_item
+        parameters: *first
+        expect: [ConditionalCheckFailedException]
+    cleanup:
+      - service: dynamodb
+        operation: delete_item
+        parameters: {TableName: rl-ds-locks, Key: {lock_id: {S: probe}}}
+    go: The first write succeeds, the second one is refused with ConditionalCheckFailedException.
+    decides: The lease of the queue, the registry of Brief 17 and the read counter of Brief 18.
+
+  # Tests that run elsewhere
+  - id: nova-lite-calls
+    test: a3-6
+    title: Converse, a request for log-probabilities, and two calls with a tool
+    manual: suite b16-probe of evals-live.yml, 4 calls, after 16-base and before the tag of the plan
+    costs: true
+    go: An answer and no log-probabilities. The fixtures are saved in brief-16/handover/b16-probe/.
+    decides: The request shapes of Briefs 17, 18 and 20.
+
+  - id: oidc-claims
+    test: a3-7
+    title: Claims of the first token of each workflow
+    manual: first run of terraform.yml and evals-live.yml; the brief that owns another workflow does the same
+    go: sub and job_workflow_ref match the trust policy that the bootstrap is going to have.
+    decides: The trust policies of the roles.
+
+  - id: agentcore-code-evaluator
+    test: a3-13
+    title: One code-based evaluator of AgentCore Evaluations on one span fixture
+    should: true
+    costs: true
+    manual: not written yet; only when the SHOULD item starts
+    go: A label and a value come back.
+    decides: SHOULD item 3 of Brief 16.
+
+  - id: mlflow-app
+    test: a3-10-mlflow
+    title: One MLflow App by Terraform, one run through OIDC, destroy
+    should: true
+    costs: true
+    manual: not written yet; only when the OPTIONAL item starts
+    go: Each call succeeds.
+    decides: OPTIONAL item of Brief 16.

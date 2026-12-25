@@ -1,0 +1,81 @@
+arms:
+- A
+- B
+family: evalruns
+models:
+  latent_normal: pass if z(p_c) + sqrt(rho_t) u_i + sqrt(rho_i) w_ci + sqrt(1 - rho_t - rho_i) e_cit >
+    0; u, w, e standard normal
+  logistic_normal: P(pass) = expit(a_c + sigma_t u_i + sigma_i w_ci); a_c is solved so that the marginal
+    pass rate is p_c
+  mixture: a task passes always with probability always_pass and fails always with probability always_fail,
+    for both arms; the other tasks follow latent_normal at the rate (p_c - always_pass) / (1 - always_pass
+    - always_fail)
+notes:
+- pass_rates are the marginal rates over the task population, in the order of arms; the drawn tasks give
+  other shares
+- every scenario has its own tasks; scenarios are never pooled
+- the order of the tasks in tasks.ndjson is the order in which a sequential analysis reads them
+- no scenario is fitted to an earlier brief
+- in the result rows taskset_sha256 is null, because that hash covers the rows themselves
+scenarios:
+  s01:
+    model: latent_normal
+    parameters:
+      rho_i: 0.0
+      rho_t: 0.5
+    pass_rates:
+    - 0.6
+    - 0.6
+    purpose: equal configurations
+  s02:
+    model: latent_normal
+    parameters:
+      rho_i: 0.0
+      rho_t: 0.5
+    pass_rates:
+    - 0.6
+    - 0.75
+    purpose: design point, gain of 15 points
+  s03:
+    model: latent_normal
+    parameters:
+      rho_i: 0.0
+      rho_t: 0.5
+    pass_rates:
+    - 0.6
+    - 0.7
+    purpose: gain of 10 points
+  s04:
+    model: latent_normal
+    parameters:
+      rho_i: 0.0
+      rho_t: 0.5
+    pass_rates:
+    - 0.95
+    - 0.95
+    purpose: equal configurations, high pass rate
+  s05:
+    model: logistic_normal
+    parameters:
+      sigma_i: 0.0
+      sigma_t: 1.8
+    pass_rates:
+    - 0.6
+    - 0.75
+    purpose: gain of 15 points, logistic-normal model
+  s06:
+    model: mixture
+    parameters:
+      always_fail: 0.05
+      always_pass: 0.2
+      rho_i: 0.0
+      rho_t: 0.5
+    pass_rates:
+    - 0.6
+    - 0.75
+    purpose: gain of 15 points, mix with tasks that always pass or always fail
+seed: 20270101
+synthetic: true
+tasks_per_scenario: 200
+taskset_id: evalruns-v1
+trials_per_task: 3

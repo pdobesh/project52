@@ -1,0 +1,39 @@
+{
+  "model_id": "amazon.nova-lite-v1:0",
+  "region": "eu-north-1",
+  "temperature": 0.3,
+  "top_p": 0.9,
+  "max_tokens": 3000,
+  "tool_choice": "forced",
+  "max_calls": 6,
+  "max_restarts": 2,
+  "seeds": [20270101],
+  "exec_seconds_estimate": 5,
+  "price_version": "reference-ds-stack-A6",
+  "limits": {
+    "wall_s": 30,
+    "cpu_s": 30,
+    "memory_mb": 1536,
+    "max_processes": 16,
+    "file_mb": 64,
+    "stdout_bytes": 65536,
+    "stdout_kill_bytes": 1048576
+  },
+  "chars": {
+    "system_and_tools": 8000,
+    "task": 8000,
+    "declaration": 3000,
+    "code": 8000,
+    "summary": 300,
+    "result_vars": 2000,
+    "stdout_head": 1000,
+    "stdout_tail": 1000,
+    "program_error": 1000,
+    "findings": 1500,
+    "findings_count": 5
+  },
+  "suites": {
+    "agent-smoke": {"trials": 1, "call_cap": 168, "questions": 28, "taskset": "fixtures/labsim/v1/analysis-dev-v1", "fresh": null},
+    "agent-contrast": {"trials": 3, "call_cap": 1800, "questions": 100, "taskset": "fixtures/labsim/v1/analysis-v1", "fresh": "fixtures/fresh-v1"}
+  }
+}

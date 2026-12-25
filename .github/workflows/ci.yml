@@ -1,0 +1,164 @@
+# The one required check of the repository is the job `ci`. Nothing in this file has AWS access: no id-token,
+# no secrets, no AWS_* variables, no boto3. brief-16/ci/guards.py checks that on every run.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      heavy_brief:
+        description: Brief whose ci/heavy.sh runs in the optional job
+        type: choice
+        options: ["none", "16", "17", "18", "19", "20"]
+        default: "none"
+      shard:
+        description: Shard k/n of the heavy script
+        type: string
+        default: "1/1"
+
+permissions:
+  contents: read
+
+# Only runs of the same pull request replace each other; every run on main has a group of its own.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # install.sh installs brief-NN/requirements.txt, when the brief has one, and nothing else.
+  brief-16:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh 16
+      - run: python brief-16/ci/brief_job.py 16
+
+  brief-17:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh 17
+      - run: python brief-16/ci/brief_job.py 17
+
+  brief-18:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh 18
+      - run: python brief-16/ci/brief_job.py 18
+
+  brief-19:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh 19
+      - run: python brief-16/ci/brief_job.py 19
+
+  brief-20:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh 20
+      - run: python brief-16/ci/brief_job.py 20
+
+  guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh 16
+      - run: python brief-16/ci/guards.py
+
+  terraform-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh 16
+      - run: bash brief-16/ci/install_terraform.sh "$RUNNER_TEMP/terraform-bin"
+      - run: python brief-16/ci/terraform_checks.py --terraform "$RUNNER_TEMP/terraform-bin/terraform"
+        env:
+          CHECKPOINT_DISABLE: "1"
+      # Golden files of the policies against the rules. tools/check_golden.py asks AWS, so it is not here.
+      - run: python -m pytest -q tests/test_bootstrap_rules.py tests/test_infra_bucket_policies.py
+        working-directory: brief-16
+
+  # Not required and not in the needs of `ci`: full grid of Brief 16, full rebuild of stream-v1 (Brief 19),
+  # resource attacks (Brief 20). Started by hand, one brief and one shard at a time.
+  heavy:
+    if: github.event_name == 'workflow_dispatch' && inputs.heavy_brief != 'none'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: bash brief-16/ci/install.sh "$BRIEF"
+        env:
+          BRIEF: ${{ inputs.heavy_brief }}
+      - run: python brief-16/ci/brief_job.py "$BRIEF" --heavy --shard "$SHARD_INPUT"
+        env:
+          BRIEF: ${{ inputs.heavy_brief }}
+          SHARD_INPUT: ${{ inputs.shard }}
+
+  ci:
+    if: always()
+    needs: [brief-16, brief-17, brief-18, brief-19, brief-20, guards, terraform-checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 brief-16/ci/summary.py
+        env:
+          NEEDS: ${{ toJSON(needs) }}

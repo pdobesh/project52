@@ -1,0 +1,105 @@
+# Brief 19: decisions
+
+## What the coding agent wrote
+
+| Path | Commit |
+|---|---|
+| `PLAN.md`, `docs/plan/` (first version) | `200e0a6` |
+| `PLAN.md` (60-batch drift streams, two questions closed) | `534a9f7` |
+| Generator, monitor, scoring, stack, drill tool, offline checks, closing documents | `38fdf17` |
+| Step 13 checks, verify mode, detail schema | `227a67f` |
+| Frozen `stream-v1`, stamped stub set, method tables | `db57714` |
+
+The assignment `BRIEF.md` is kept unchanged.
+
+## What the owner reviewed or changed
+
+Only what the owner actually said is recorded here. Everything else is "not reviewed". The code, the tests,
+the data set, the method tables and the closing documents are **not reviewed yet**; the rows below are about
+the plan and settings.
+
+| Date | What | Result |
+|---|---|---|
+| 2026-12-24 | `PLAN.md`, compared with the originals | approved |
+| 2026-12-24 | Length of a drift stream | 60 batches |
+| 2026-12-24 | `iam:PassRole` for the probe | only for `rl-ds-fn-*` roles and Lambda |
+| 2026-12-24 | `docs/lab-settings.md` | approved |
+| 2026-12-24 | `ds-interfaces-v1.md` 1.2 | approved |
+| 2026-12-24 | Shape of the commands written for the owner | WSL bash, profile for one command |
+| 2026-12-24 | Whether to implement the phases | implement them |
+| 2026-12-25 | Questions A, B and C of `PLAN.md` (below), asked before the tag | keep the defaults |
+| - | Code, tests, `stream-v1`, method tables, `README.md`, `DECISIONS.md`, `TALK.md`, ADR 0001 and 0002, `validation/claims.yaml` | not reviewed yet |
+
+Decided by the owner on 2026-12-25 (defaults of `PLAN.md`, table "Rozhodnutí před tagem"):
+
+- A. `broken_feature`: accept the affected feature or the zero-share channel as correct; print the strict
+  count beside it.
+- B. Accuracy CUSUM limit: calibrate it instead of using the value in the brief.
+- C. Calibration target on `control_a`: 5 alarms in 1,800 batches (not 3).
+
+Still open:
+
+- D. How `19-monitor` is destroyed after the drills: not programmed until the owner approves a way.
+
+The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open too. ADR 0002 stays Proposed.
+
+## Data and results so far
+
+- `stream-v1` is frozen: generator at commit `38fdf17`, 2,180,000 tasks, two builds byte-identical. The
+  hashes are in `fixtures/labsim/v1/stream-v1/manifest.json`; the rows are not in Git.
+- Noise check of the generator at S = 0.80: 4056 errors of 20,000, inside the planned band of 3800 to 4200.
+- Method tables: `results/detail/method-tables-v1.json`, source `sim`. They are simulations of the method,
+  not measurements of a monitor.
+
+## Alternatives rejected
+
+| Alternative | Why not |
+|---|---|
+| EventBridge Scheduler | needs an execution role and a second `iam:PassRole` |
+| S3 event trigger | the plan excludes it |
+| SageMaker Model Monitor | closed to new customers |
+| A calibration target of 3 alarms in 1,800 batches (question C) | the owner kept the target of 5 |
+| One budget rule over pooled batches | the unit is the stream; both rules must hold |
+| The per-test level of the brief beside the CUSUM | the monitor would exceed its calibration target |
+| `river` detectors in the required part | optional baselines only (SHOULD) |
+
+## Errors found in the plan and how they were fixed
+
+- The per-test level of the brief uses the whole calibration target, and the CUSUM adds more: the target
+  is divided between the tests and the CUSUM.
+- A single random zero could trip the zero-share test: the expected share has a floor.
+- Eight live waits do not fit one role session: one job and one session per stream.
+- The monitor role must not read `drill/<drill_run_id>/result/`: under `drill/` it reads only batches,
+  labels and the index.
+- The role also has to read `monitor/`, not only write it.
+- A rebase merge changes commit hashes: the data set is frozen only after the generator is on `main`.
+
+## Calibration (source measured, `control_a` of `stream-v1` only)
+
+- Alarm batches of 1,800 with the chosen limits: data drift 5, prediction drift 4, accuracy 2 (target 5).
+  These counts set the limits, so they are not the budget check.
+- One configuration per monitor was tried. Reference error on the monitoring rows: 3270 of 16159.
+- Expected error after `concept_swap` 5747 of 16159 and after `unseen_class` 0.362, both computed from
+  the reference set; no drift stream was read.
+
+## Not run or not verified
+
+- The `control_b` check and drift scoring: not run. The tag `plan-b19-v1` does not exist.
+- Probe, apply of `19-monitor`, live drills, teardown: not run (owner steps).
+- Cost: not measured.
+- `ci/offline.sh` as a whole: not run by the author of this file.
+
+## Deviations
+
+Changes after the tag go to `plan/deviations.md`. No plan is tagged yet, so that table is empty. Intended
+differences from the brief are listed in `PLAN.md`. Known deviations before the tag:
+
+- **Model hash mismatch fails closed.** `CLAUDE.md` says that the rules answer when a model digest differs
+  from the manifest. The scorer of this brief has no fallback rules: it stops and writes nothing.
+- **Budget for all three monitors.** The chance that all three monitors meet the budget is lower than the
+  plan assumed: about 0.69 with the target of 5 in 1,800 (about 0.91 with 3 in 1,800). A planning
+  calculation, not a measurement.
+
+## Understanding check
+
+The five questions of the brief: not answered yet (date: none).

@@ -1,0 +1,370 @@
+{
+ "cases": [
+  {
+   "name": "one tool call",
+   "pred": "crash_loop",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "text beside the tool call",
+   "pred": "crash_loop",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "text": "stub"
+       },
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "the same class twice",
+   "pred": "crash_loop",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       },
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "no tool call",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "text": "crash_loop"
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "class outside the list",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "disk_full"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "two different classes",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       },
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "queue_lag"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "cut off",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "max_tokens",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "blocked",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "content_filtered",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "other tool",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop"
+         },
+         "name": "other",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "extra field",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": "crash_loop",
+          "note": "stub"
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "class is a list",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "fault_class": [
+           "crash_loop"
+          ]
+         },
+         "name": "report_fault",
+         "toolUseId": "stub"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  },
+  {
+   "name": "empty message",
+   "pred": "abstain",
+   "response": {
+    "metrics": {
+     "latencyMs": 600
+    },
+    "output": {},
+    "stopReason": "tool_use",
+    "usage": {
+     "inputTokens": 400,
+     "outputTokens": 20,
+     "totalTokens": 420
+    }
+   }
+  }
+ ],
+ "synthetic": true
+}

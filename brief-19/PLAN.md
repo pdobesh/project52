@@ -4,6 +4,35 @@ Stav: hotovo (porovnáno s originály a přečíslováno podle zadání, vlastn�
 
 Zadání je [BRIEF.md](BRIEF.md) a nemění se. Kroky 0 až 17 v tomto plánu mají stejná čísla jako v zadání. Kde se plán od zadání odchyluje záměrně, je to v oddíle [Záměrné odchylky](#záměrné-odchylky-od-zadání). Přednost před plánem mají `CLAUDE.md` (dál *pravidla*), `ds-interfaces-v1.md` (dál *interfaces*) a `reference-ds-stack.md` (dál *stack*). U nastavení platí `docs/lab-settings.md`, které vlastník schválil 24. 12. 2026. Co v těchto textech není, je označeno **návrh**. ID B19-xx a X-xx odkazují na `review/konzistence-2026-12-24.md`, „rozhodnutí N“ na `review/rozhodnuti-vlastnika-2026-12-24.md`.
 
+## Podrobné plány kroků
+Kroky jsou rozpracované v `docs/plan/`: [0](docs/plan/step-00.md), [1 a 2](docs/plan/steps-01-02.md), [3](docs/plan/step-03.md), [4 a 8](docs/plan/steps-04-08.md), [5 až 7](docs/plan/steps-05-07.md), [9 a 10](docs/plan/steps-09-10.md), [11 a úklid](docs/plan/step-11-teardown.md), [12 a 15](docs/plan/steps-12-15.md), [13 a 14](docs/plan/steps-13-14.md), [16, 17 a CI](docs/plan/steps-16-17-ci.md). Kde se liší od tohoto souboru, platí tento soubor; kde se liší mezi sebou, platí oddíl [Sjednocení](#sjednocení-podrobných-plánů).
+
+## Sjednocení podrobných plánů
+Vlastník 24. 12. 2026 rozhodl, že se fáze mají programovat. Body níže jsou technické opravy rozporů; to, co mění zadání nebo odsouhlasené rozhodnutí, je navíc v [Rozhodnutích před tagem](#rozhodnutí-před-tagem).
+
+1. **Sonda (interfaces 1.2):** název `rl-ds-monitor-probe` odpadá. Funkce je `rl-ds-probe-lambda` s rolí `rl-ds-fn-probe`, pravidlo a alarm `rl-ds-probe-monitor`; zip nad 50 MB smí přes `probe/`.
+2. **Role monitoru** `monitor/` čte, vypisuje a zapisuje; pod `drill/` čte jen `batches/`, `labels/` a `index.json`, nikdy `result/`.
+3. **Workflow:** jeden proud = jeden job s vlastní relací role (8 čekání po 45 minutách se do 3 600 s nevejde). Kroky `upload-artifact` se nepoužijí.
+4. **Řádky `b19-live`** mají `outcome` `correct`, `wrong` nebo `no_answer`; předběžný `no_answer` se zapíše před daty.
+5. **Podíl nul a chybějících:** chí-kvadrát má očekávaný podíl nejméně 5 dělit počtem hodnot, jinak by ho spustila jediná náhodná nula.
+6. **Accuracy:** vyhodnotitelných dávek je 1 710 (57 × 30) z 1 800, tisknou se obě čísla. Poplach s pořadím 1 až 3 stojí jen na datech před počátkem, je falešný.
+7. **Generátor:** vlastní šum rodiny `stream` S = 0,80, aby chybovost v klidu byla asi 0,20 (před zmrazením se ověří pásmo 0,17 až 0,23). Dvojice tříd pro `concept_swap` se zvolí tak, aby chybovost po změně byla aspoň 0,34. Pořadí: generátor, trénink scoreru, kontrola S, zmrazení sady.
+8. **Git:** sada se zmrazí až po zapsání generátoru do `main` (`generator_commit` se po rebase mění). Tag `plan-b19-v1` je anotovaný.
+9. **`stats-golden-v1`** ověřuje jen meze a testy, ne detektory. Detektory se testují proti `scipy` a vlastním případům.
+10. **Leak test:** injekční manifest smí číst jen `demo.py`, který není v zipu monitoru.
+11. **Model:** při neshodě hashe scorer skončí chybou a nic nezapíše (`CLAUDE.md` chce pravidla, scorer Briefu 19 je nemá).
+12. **Brief 16** potřebuje vědět, že základní role apply v `project51` zakazuje `lambda:AddPermission` a `rules.py` nepovoluje `cloudwatch:PutMetricData` na `*`.
+
+## Rozhodnutí před tagem
+U A až C se programuje výchozí volba, změnit ji lze do tagu `plan-b19-v1`.
+
+| Č. | Otázka | Výchozí volba |
+|---|---|---|
+| A | `broken_feature`: nejsilnější bývá kanál podílu nul, ne zasažený příznak | uznat oba (náhodná úroveň 2 z 12), vedle tisknout přísný počet |
+| B | limit accuracy 6 ze zadání dává asi 0,4 z 1 000 místo 3 | kalibrovat (asi 3,5); 6 zůstává jen v testech kroku 6 |
+| C | cíl kalibrace 5 z 1 800, nebo 3 z 1 800 (splnění rozpočtu všemi třemi asi 0,69, proti 0,91) | 5 z 1 800 |
+| D | jak po drillech zrušit `19-monitor` (`terraform destroy` nemá postup) | neprogramovat, dokud to vlastník neschválí. Návrh pro Brief 16: ruční vstup v `terraform.yml` jen pro `19-monitor`, v prostředí `ds`, s uloženým destroy plánem a porovnáním jeho hashe |
+
 ## Cíl
 Postavit monitor triážního modelu, který zvlášť sleduje vstupy (data drift), odpovědi (prediction drift) a chybovost na označených datech (accuracy regression), a změřit ho jako přístroj: míra falešných poplachů, pravděpodobnost detekce a zpoždění, každé s přesnou mezí. Rozpočet falešných poplachů (nejvýše 10 z 1 000 kontrolních dávek na monitor) se stanoví dřív, než se injektuje jakýkoli drift. Všechno se měří offline ze seedů; malý stack `19-monitor` pouští tytéž detektory podle rozvrhu a několik živých drillů jen potvrdí, že nasazený monitor hlásí tytéž poplachy.
 
@@ -241,7 +270,7 @@ Pořadí podle pravidel: problem; decision; metric and plan before the score; ba
 - profil jen na jeden příkaz, nikdy `export`: `WSLENV=AWS_PROFILE AWS_PROFILE=<profil> terraform.exe ...`;
 - výstup, který se ukládá nebo předává, nenese číslo účtu, ani uvnitř ARN nebo chybové hlášky.
 
-Jméno profilu a interpret Pythonu zatím určené nejsou (body P5 a P6 téhož souboru, řeší session Briefu 16). Do té doby se píše `<profil>` a `python -m b19_monitor.demo` z kroku 10 je jen znění ze zadání, ne hotový příkaz pro vlastníka.
+Profily a interpret Pythonu určuje `docs/lab-settings.md` (generátory Python ve WSL, nástroje volající AWS `python.exe` z `.venv` ve Windows).
 
 ## Omezení
 - **Čas a cena:** dvě session po asi pěti hodinách. Plán asi 0,5 USD (odhad), strop 2 USD. Živá volání modelu: 0. Nic účtovaného po hodinách. Účet se zavírá 9. 5. 2027.
@@ -309,16 +338,16 @@ Session A žádná neblokuje. Seřazené podle toho, co blokují. Výchozí volb
 
 ### Před Bránou 1 a Session B
 6. **Souhlas s `drift-drills.yml`** jako změnou mimo `brief-19/` a přijetí ADR 0002. `docs/lab-settings.md` povoluje `id-token: write` jen v jobu, který jmenuje přijaté ADR. **Výchozí volba:** obojí ano.
-7. **Tvar `drill_run_id`** (rozhodnutí 25), před krokem 12. **Výchozí volba:** `dr-<YYYYMMDDTHHMMSSZ>-<8 hex>`, bez typu a čísla proudu.
-8. **Názvy mimo interfaces**, které jsou do schválení jen návrh: `rl-ds-monitor-probe`, `b19-standin`, `stream-detail-v1.ndjson`, `deviations.md`, tři suity `b19-*`. Pro zdroje sondy navrhuje Brief 16 jiný vzor, `rl-ds-probe-<test>`. **Výchozí volba:** schválit najednou.
+8. **Názvy mimo interfaces:** `b19-standin` a jména souborů v `results/detail/`. `deviations.md`, `results/detail/`, tvar suite a `rl-ds-probe-<name>` už jsou v interfaces 1.2. **Výchozí volba:** schválit najednou.
 
 ### Může počkat
 9. **Pásmový alarm** (rozhodnutí 22, B19-23). Pevných alarmů je 7, pásmo se počítá za 3, tedy přesně 10 zdarma. Trénink až 2 týdny se bije se zrušením stacku po drillech. **Výchozí volba:** nezavádět.
-10. **Řádek v interfaces §4, že řádky `stream-v1` nejsou v Gitu** (rozhodnutí 23, B19-08). Že v Gitu nejsou, určuje zadání v kroku 2; otevřená je jen úprava interfaces, kterou schvaluje vlastník. **Výchozí volba:** doplnit.
 
 ### Uzavřené
 | Otázka | Odpověď |
 |---|---|
+| 7: tvar `drill_run_id` | `dr-<YYYYMMDDTHHMMSSZ>-<8 hex>`, interfaces 1.2 §6 |
+| 10: řádky `stream-v1` mimo Git | zapsáno v interfaces 1.2 §4; přestavbu dělá `ci/heavy.sh` |
 | 1: platnost `docs/lab-settings.md` | schválil vlastník 24. 12. 2026; u nastavení má přednost před plánem |
 | 2: agent brány | `.claude/agents/public-repo-security.md` je v repozitáři od prvního commitu `200e0a6` |
 | 3, rozhodnutí 24: délka drift proudů | 60 dávek, rozhodl vlastník 24. 12. 2026; celkem 2,18 milionu řádků, nejpozdější počátek 40 s H = 15 skončí v dávce 54 |

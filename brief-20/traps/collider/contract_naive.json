@@ -1,0 +1,45 @@
+{
+ "tables": [
+  "staff"
+ ],
+ "population": {
+  "table": "staff",
+  "include": [
+   {
+    "column": "staff.contract_type",
+    "op": "eq",
+    "value": "permanent"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "staff.staff_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "staff.performance"
+ ],
+ "groups": null,
+ "adjust_for": [
+  "staff.review_rating"
+ ],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "slope",
+  "contrast": "none"
+ },
+ "operation": "estimate_association",
+ "unit": "points per hour",
+ "test": null,
+ "n_tests": 0,
+ "correction": "none",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

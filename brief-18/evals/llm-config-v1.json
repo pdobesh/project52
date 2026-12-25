@@ -1,0 +1,19 @@
+{
+  "schema": "b18-llm-config/v1",
+  "request": {
+    "model_id": "amazon.nova-lite-v1:0",
+    "region": "eu-north-1",
+    "inference": {"maxTokens": 200, "temperature": 0.7}
+  },
+  "awaiting_owner": ["request.inference.temperature"],
+  "max_calls_per_attempt": 2,
+  "samples_per_task": 4,
+  "taskset": {
+    "id": "triage-llm-v1",
+    "path": "../brief-16/fixtures/labsim/v1/triage-llm-v1"
+  },
+  "suites": {
+    "smoke": {"splits": {"development": 10}},
+    "llm-samples": {"splits": {"calibration": 200, "test": 200}}
+  }
+}

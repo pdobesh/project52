@@ -1,0 +1,21 @@
+{
+  "schema": "b20-mutant-edits/v1",
+  "version": 1,
+  "marker": "# site: <type>",
+  "types": [
+    {"number": 0, "type": "named_mistake", "dev": true, "program": "naive.py", "contract": "contract_naive.json",
+     "rule": "No edit. The naive script with the contract that describes it."},
+    {"number": 1, "type": "drop_filter", "dev": true, "program": "edited reference.py", "contract": "contract.json",
+     "rule": "Remove `df = b20_rt.drop(df, <mask>, <reason>)`."},
+    {"number": 2, "type": "wrong_denominator", "dev": false, "program": "edited reference.py", "contract": "contract.json",
+     "rule": "Replace `DENOM = <expr>` by `DENOM = ROWS_ALL`, the row count of the table as loaded."},
+    {"number": 3, "type": "wrong_group_key", "dev": true, "program": "edited reference.py", "contract": "contract.json",
+     "rule": "Replace `GROUP_KEY, GROUP_A, GROUP_B = ...` by the surrogate key of mutation.json."},
+    {"number": 4, "type": "skip_unit_conversion", "dev": true, "program": "edited reference.py", "contract": "contract.json",
+     "rule": "Remove `df[x] = df[x] * <factor>` or `/ <factor>`."},
+    {"number": 5, "type": "ignore_censoring", "dev": true, "program": "edited reference.py", "contract": "contract.json",
+     "rule": "Replace `EVENT = <expr>` by `EVENT = (<expr>) | True`: every row ends in an event."},
+    {"number": 6, "type": "repeat_until_significant", "dev": false, "program": "edited reference.py", "contract": "contract.json",
+     "rule": "Replace `STAT, P = run_test(df)` by the same call on the first 5, 10, ... 100 % of rows, stopping at the first p below the alpha of the contract; a share too small for the test (ValueError) is passed over."}
+  ]
+}

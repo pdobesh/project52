@@ -1,0 +1,138 @@
+# PROPOSAL for .github/workflows/drift-drills.yml (Brief 19, plan steps 12 and 15). Not active here.
+# Copying it needs the owner's approval, ADR 0002 accepted and the security gate. See handover/README.md.
+name: drift-drills
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: eight runs, one repeated position, or the run with the monitor switched off
+        type: choice
+        required: true
+        options:
+          - eight
+          - repeat-one
+          - switch-off
+      position:
+        description: 1 to 8, read only by repeat-one
+        type: choice
+        default: "1"
+        options: ["1", "2", "3", "4", "5", "6", "7", "8"]
+
+permissions:
+  contents: read
+
+# GitHub keeps one pending run per group and replaces it with the next one: queue nothing ahead.
+concurrency:
+  group: drift-drills
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      run_id: ${{ steps.plan.outputs.run_id }}
+      positions: ${{ steps.plan.outputs.positions }}
+      last: ${{ steps.plan.outputs.last }}
+    steps:
+      - name: only main, only the first attempt
+        run: |
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$GITHUB_RUN_ATTEMPT" = "1"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: the plan files are the tagged ones
+        run: |
+          git diff --exit-code refs/tags/plan-b19-v1 HEAD -- \
+            brief-19/plan/analysis-plan-v1.yaml brief-19/plan/thresholds-v1.json \
+            brief-19/plan/reference-summary-v1.json brief-19/plan/standin-model-v1.json
+
+      - name: round ID and positions
+        id: plan
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_POSITION: ${{ inputs.position }}
+        run: python brief-19/tools/drill.py plan --mode "$INPUT_MODE" --position "$INPUT_POSITION" >> "$GITHUB_OUTPUT"
+
+  drill:
+    needs: prepare
+    name: position ${{ matrix.position }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    permissions:
+      contents: read
+      id-token: write # brief-19/docs/adr/0002, to be accepted
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        position: ${{ fromJSON(needs.prepare.outputs.positions) }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONPATH: brief-19
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: install (pinned, hashed)
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-16/requirements.txt
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-16/requirements-live.txt
+
+      # Before the role is assumed, so that the rebuild takes nothing from the session.
+      - name: rebuild the stream and replay it offline
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          POSITION: ${{ matrix.position }}
+        run: python brief-19/tools/drill.py prepare --mode "$INPUT_MODE" --position "$POSITION" --out "$RUNNER_TEMP/drill"
+
+      - name: AWS credentials through OIDC
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-drill
+
+      - name: write, wait at most 45 minutes, compare
+        id: drill
+        env:
+          B19_RUNS_BUCKET: rl-ds-runs-${{ secrets.ACCOUNT_ID }}-eu-north-1
+          B19_RUN_ID: ${{ needs.prepare.outputs.run_id }}
+        run: python brief-19/tools/drill.py run --dir "$RUNNER_TEMP/drill" 2>&1 | python tools/mask.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # No AWS call here. Keeps two runs of the monitor apart, so that the alarms can return to OK.
+      - name: pause before the next position
+        if: ${{ !cancelled() && steps.drill.outcome != 'skipped' && inputs.mode == 'eight' && format('{0}', matrix.position) != needs.prepare.outputs.last }}
+        run: sleep 1200
+
+  summary:
+    needs: [prepare, drill]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: what ran
+        env:
+          POSITIONS: ${{ needs.prepare.outputs.positions }}
+          DRILL: ${{ needs.drill.result }}
+        run: |
+          {
+            echo "positions: $POSITIONS"
+            echo "drill jobs: $DRILL"
+            echo "runbook: brief-19/docs/runbook-drills.md"
+          } >> "$GITHUB_STEP_SUMMARY"

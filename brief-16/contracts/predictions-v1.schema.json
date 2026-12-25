@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "predictions-v1",
+  "title": "One line per task, arm and trial (Brief 17 to Brief 18)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["taskset_sha256", "task_id", "split", "arm", "model_id", "artefact_sha256", "config_hash", "trial_no", "pred", "p", "p_max", "run_id"],
+  "properties": {
+    "taskset_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "task_id": {"type": "string", "minLength": 1},
+    "split": {"type": "string", "minLength": 1},
+    "arm": {"enum": ["majority", "rules", "model", "llm"]},
+    "model_id": {"type": "string", "minLength": 1},
+    "artefact_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "config_hash": {"type": ["string", "null"]},
+    "trial_no": {"type": "integer", "minimum": 1},
+    "pred": {"enum": ["cpu_saturation", "memory_leak", "crash_loop", "error_burst", "latency_regression", "queue_lag", "abstain"]},
+    "p": {
+      "type": ["array", "null"],
+      "description": "Probabilities in the order of classes in dgp.yaml",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"type": "number", "minimum": 0, "maximum": 1}
+    },
+    "p_max": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "run_id": {"type": "string", "minLength": 1}
+  },
+  "if": {"properties": {"arm": {"const": "model"}}, "required": ["arm"]},
+  "then": {"properties": {"artefact_sha256": {"type": "string"}}}
+}

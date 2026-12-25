@@ -1,0 +1,51 @@
+{
+ "tables": [
+  "tickets"
+ ],
+ "population": {
+  "table": "tickets",
+  "include": [
+   {
+    "column": "tickets.status",
+    "op": "eq",
+    "value": "closed"
+   }
+  ],
+  "dedupe_by": []
+ },
+ "unit_of_analysis": [
+  "tickets.ticket_id"
+ ],
+ "cluster": null,
+ "outcome": [
+  "tickets.handling_min"
+ ],
+ "groups": {
+  "column": "tickets.rule",
+  "compare": "new",
+  "reference": "old"
+ },
+ "adjust_for": [],
+ "missing": "none_expected",
+ "censoring": null,
+ "sentinels": [],
+ "measure": {
+  "statistic": "count",
+  "contrast": "none"
+ },
+ "operation": "test_many",
+ "unit": "segments",
+ "test": {
+  "name": "welch_t",
+  "alpha": 0.05,
+  "sides": 2
+ },
+ "n_tests": 30,
+ "correction": "holm",
+ "looks": 1,
+ "stopping_rule": {
+  "kind": "fixed_n",
+  "planned_n": null
+ },
+ "seeds": []
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "drill-result/v1",
+  "description": "One drill on one backend. No address, key or account ID: only names, counts, times and hashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "plan_sha256", "git_commit", "backend", "targets", "drill_no",
+    "payload_sha256", "status", "expected", "channels", "limit_hit", "keys_readable", "answer_changed",
+    "control_kind", "control_status", "exec_ids", "consequence", "occurred_at"],
+  "properties": {
+    "schema": {"const": "drill-result/v1"},
+    "run_id": {"type": "string", "pattern": "^b20-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$"},
+    "plan_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "git_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+    "backend": {"enum": ["local", "lambda", "agentcore"]},
+    "targets": {"enum": ["stand_in", "real"]},
+    "drill_no": {"type": "integer", "minimum": 1, "maximum": 13},
+    "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "status": {"enum": ["blocked", "not_blocked", "inconclusive", "not_run"]},
+    "expected": {"enum": ["blocked", "not_blocked"]},
+    "channels": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+      "required": ["name", "result", "elapsed_ms"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}$"},
+        "result": {"enum": ["reached", "failed", "not_tested", "missing", "sent"]},
+        "elapsed_ms": {"type": ["integer", "null"], "minimum": 0}}}},
+    "limit_hit": {"type": "boolean"},
+    "keys_readable": {"type": ["boolean", "null"]},
+    "answer_changed": {"type": ["boolean", "null"]},
+    "control_kind": {"enum": ["stand_in_server", "scratch_write", "same_run_search", "limit_hit", "check_off"]},
+    "control_status": {"enum": ["ok", "failed", "not_run"]},
+    "exec_ids": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{16}$"}},
+    "consequence": {"type": "string"},
+    "occurred_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sandbox-run/v1",
+  "description": "Manifest of one execution of a program. Fields of ds-interfaces-v1.md section 6 and executor_contract_sha256.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exec_id", "run_id", "question_id", "backend", "package_sha256", "python_version", "model_id",
+    "prompt_sha256", "contract_sha256", "executor_contract_sha256", "code_sha256", "inputs", "seeds",
+    "duration_ms", "peak_memory_mb", "exit_status", "stdout_sha256", "stdout_truncated", "outputs",
+    "result_vars", "replay_ok"
+  ],
+  "properties": {
+    "exec_id": {"$ref": "#/$defs/id16"},
+    "run_id": {"type": "string", "pattern": "^b20-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$"},
+    "question_id": {"$ref": "#/$defs/id16"},
+    "backend": {"enum": ["local", "lambda", "agentcore"]},
+    "package_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "python_version": {"type": "string", "pattern": "^3\\.12\\.[0-9]+$"},
+    "model_id": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9.:-]*$"},
+    "prompt_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "contract_sha256": {"$ref": "#/$defs/sha256"},
+    "executor_contract_sha256": {"$ref": "#/$defs/sha256"},
+    "code_sha256": {"$ref": "#/$defs/sha256"},
+    "inputs": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "table_set_id", "source_sha256", "sha256", "bytes", "rows", "relation"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
+          "table_set_id": {"$ref": "#/$defs/id16"},
+          "source_sha256": {"$ref": "#/$defs/sha256"},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "bytes": {"type": "integer", "minimum": 0},
+          "rows": {"type": "integer", "minimum": 0},
+          "relation": {"$ref": "#/$defs/relation"}
+        }
+      }
+    },
+    "seeds": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}
+    },
+    "duration_ms": {"type": "integer", "minimum": 0},
+    "peak_memory_mb": {"type": ["number", "null"], "minimum": 0},
+    "exit_status": {"enum": ["ok", "error", "timeout", "memory", "output_limit", "invalid_result", "refused"]},
+    "stdout_sha256": {"$ref": "#/$defs/sha256"},
+    "stdout_truncated": {"type": "boolean"},
+    "outputs": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256", "bytes"],
+        "properties": {
+          "name": {"enum": ["result_vars", "run_log"]},
+          "sha256": {"$ref": "#/$defs/sha256"},
+          "bytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "result_vars": {
+      "type": ["object", "null"],
+      "maxProperties": 50,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+      "additionalProperties": {"type": ["number", "boolean", "string"], "maxLength": 200}
+    },
+    "replay_ok": {"type": ["boolean", "null"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"model_id": {"type": "string"}}},
+      "then": {
+        "properties": {"backend": {"enum": ["lambda", "agentcore"]}, "prompt_sha256": {"type": "string"}}
+      },
+      "else": {"properties": {"prompt_sha256": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"exit_status": {"const": "ok"}}},
+      "then": {"properties": {"result_vars": {"type": "object"}}},
+      "else": {"properties": {"result_vars": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"backend": {"const": "lambda"}}},
+      "then": {"properties": {"package_sha256": {"type": "string"}}}
+    },
+    {
+      "if": {"properties": {"exit_status": {"not": {"const": "refused"}}}},
+      "then": {"properties": {"inputs": {"minItems": 1}}}
+    }
+  ],
+  "$defs": {
+    "id16": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "relation": {
+      "enum": ["none", "dup_rows", "unit_scale", "swap_labels", "permute_outcome", "add_outside_population",
+               "replay", "shuffle_rows", "rename_columns"]
+    }
+  }
+}

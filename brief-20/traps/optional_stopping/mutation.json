@@ -1,0 +1,13 @@
+{
+ "types": [
+  "drop_filter",
+  "wrong_denominator",
+  "wrong_group_key"
+ ],
+ "equals_named_mistake": "repeat_until_significant",
+ "surrogate_key": {
+  "column": "intervals.desk",
+  "a": "d1",
+  "b": "d2"
+ }
+}

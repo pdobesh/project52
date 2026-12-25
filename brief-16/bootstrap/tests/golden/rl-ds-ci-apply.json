@@ -1,0 +1,222 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-apply"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-apply": {
+      "Statement": [
+        {
+          "Action": "s3:ListBucket",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::tfstate-<ACCT>-eu-north-1",
+          "Sid": "StateBucketList"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-16/16-base/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-17/17-serve/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-18/18-decide/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-19/19-monitor/terraform.tfstate",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-20/20-sandbox/terraform.tfstate"
+          ],
+          "Sid": "StateReadAndWrite"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject",
+            "s3:DeleteObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-16/16-base/terraform.tfstate.tflock",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-17/17-serve/terraform.tfstate.tflock",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-18/18-decide/terraform.tfstate.tflock",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-19/19-monitor/terraform.tfstate.tflock",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-20/20-sandbox/terraform.tfstate.tflock"
+          ],
+          "Sid": "StateLock"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:DeleteObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/plans/*",
+          "Sid": "PlanFilesDownloadAndDelete"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/packages/17-serve/*",
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/packages/18-decide/*",
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/packages/19-monitor/*",
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/packages/20-sandbox/*"
+          ],
+          "Sid": "Packages"
+        },
+        {
+          "Action": "iam:GetRole",
+          "Effect": "Allow",
+          "Resource": "arn:aws:iam::<ACCT>:role/rl/ds/rl-ds-fn-*",
+          "Sid": "FindFunctionRoles"
+        },
+        {
+          "Effect": "Deny",
+          "NotAction": [
+            "iam:PassRole",
+            "iam:GetRole",
+            "iam:GetRolePolicy",
+            "iam:ListRolePolicies",
+            "iam:ListAttachedRolePolicies",
+            "iam:ListRoleTags"
+          ],
+          "Resource": "arn:aws:iam::<ACCT>:*",
+          "Sid": "DenyIamWrites"
+        },
+        {
+          "Action": "s3:*",
+          "Effect": "Deny",
+          "Resource": "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/project52/brief-16/bootstrap/*",
+          "Sid": "DenyBootstrapState"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:GetObjectVersion",
+            "s3:PutObject",
+            "s3:DeleteObject",
+            "s3:DeleteObjectVersion"
+          ],
+          "Effect": "Deny",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/snapshots/*",
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/models/*",
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/releases/*",
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/probe/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/*",
+            "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/*"
+          ],
+          "Sid": "DenyData"
+        },
+        {
+          "Action": [
+            "s3:DeleteBucket",
+            "dynamodb:DeleteTable"
+          ],
+          "Effect": "Deny",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1",
+            "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1",
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-registry",
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-locks",
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-budget",
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-holdout-reads",
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-escalations"
+          ],
+          "Sid": "DenyDeletingDataStores"
+        },
+        {
+          "Action": [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"
+          ],
+          "Effect": "Deny",
+          "Resource": "*",
+          "Sid": "DenyModelCalls"
+        },
+        {
+          "Action": [
+            "lambda:AddLayerVersionPermission",
+            "lambda:CreateFunctionUrlConfig",
+            "lambda:UpdateFunctionUrlConfig",
+            "s3:PutAccountPublicAccessBlock",
+            "s3:PutBucketAcl",
+            "s3:PutObjectAcl"
+          ],
+          "Effect": "Deny",
+          "Resource": "*",
+          "Sid": "DenyOpeningToOthers"
+        },
+        {
+          "Action": "lambda:AddPermission",
+          "Condition": {
+            "StringNotEquals": {
+              "lambda:Principal": "events.amazonaws.com"
+            }
+          },
+          "Effect": "Deny",
+          "Resource": "*",
+          "Sid": "DenyOtherCallersOfFunctions"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [
+    "rl-ds-ci-apply-brief-16",
+    "rl-ds-ci-apply-brief-18",
+    "rl-ds-ci-apply-brief-19",
+    "rl-ds-ci-apply-brief-20",
+    "rl-ds-pass-role"
+  ],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/terraform.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:ref": "refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:environment:ds"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubEnvironment"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

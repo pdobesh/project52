@@ -1,0 +1,103 @@
+{
+  "attached_to": [
+    "rl-ds-ci-apply"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": "s3:CreateBucket",
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1",
+          "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1"
+        ],
+        "Sid": "B16CreateBuckets"
+      },
+      {
+        "Action": [
+          "s3:TagResource",
+          "s3:PutBucketTagging",
+          "s3:PutBucketVersioning",
+          "s3:PutEncryptionConfiguration",
+          "s3:PutBucketPublicAccessBlock",
+          "s3:PutBucketOwnershipControls",
+          "s3:PutBucketPolicy",
+          "s3:ListBucket",
+          "s3:GetBucketAcl",
+          "s3:GetBucketCORS",
+          "s3:GetBucketWebsite",
+          "s3:GetAccelerateConfiguration",
+          "s3:GetBucketRequestPayment",
+          "s3:GetBucketLogging",
+          "s3:GetLifecycleConfiguration",
+          "s3:GetReplicationConfiguration",
+          "s3:GetBucketObjectLockConfiguration",
+          "s3:GetBucketTagging",
+          "s3:GetBucketVersioning",
+          "s3:GetEncryptionConfiguration",
+          "s3:GetBucketPublicAccessBlock",
+          "s3:GetBucketOwnershipControls",
+          "s3:GetBucketPolicy",
+          "s3:ListTagsForResource"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1",
+          "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1"
+        ],
+        "Sid": "B16Buckets"
+      },
+      {
+        "Action": [
+          "dynamodb:CreateTable",
+          "dynamodb:UpdateTable",
+          "dynamodb:TagResource",
+          "dynamodb:DescribeTable",
+          "dynamodb:DescribeContinuousBackups",
+          "dynamodb:DescribeTimeToLive",
+          "dynamodb:ListTagsOfResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-registry",
+          "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-locks",
+          "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-budget"
+        ],
+        "Sid": "B16Tables"
+      },
+      {
+        "Action": [
+          "ssm:PutParameter",
+          "ssm:AddTagsToResource",
+          "ssm:GetParameter",
+          "ssm:GetParameters",
+          "ssm:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/bedrock/rpm_cap",
+        "Sid": "B16RpmCap"
+      },
+      {
+        "Action": [
+          "logs:DescribeLogGroups",
+          "ssm:DescribeParameters"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B16FindParametersAndLogGroups"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

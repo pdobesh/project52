@@ -1,0 +1,63 @@
+{
+  "exclusive_inline": [
+    "rl-ds-fn-analyst"
+  ],
+  "inline_policies": {
+    "rl-ds-fn-analyst": {
+      "Statement": [
+        {
+          "Action": [
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Effect": "Allow",
+          "Resource": "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-analyst:log-stream:*",
+          "Sid": "OwnLogs"
+        },
+        {
+          "Action": "lambda:InvokeFunction",
+          "Effect": "Allow",
+          "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-sandbox",
+          "Sid": "InvokeSandbox"
+        },
+        {
+          "Action": "s3:PutObject",
+          "Condition": {
+            "Null": {
+              "s3:if-none-match": "false"
+            },
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/exec/*",
+          "Sid": "WriteExec"
+        },
+        {
+          "Action": "ssm:GetParameter",
+          "Effect": "Allow",
+          "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/agent/enabled",
+          "Sid": "ReadSwitch"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRole",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "lambda.amazonaws.com"
+        },
+        "Sid": "LambdaService"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

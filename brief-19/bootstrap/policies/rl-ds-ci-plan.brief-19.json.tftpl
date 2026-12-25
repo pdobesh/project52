@@ -1,0 +1,87 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "B19ReadFunction",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:GetFunctionEventInvokeConfig",
+        "lambda:GetPolicy",
+        "lambda:ListVersionsByFunction",
+        "lambda:ListTags"
+      ],
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor:*"
+      ]
+    },
+    {
+      "Sid": "B19ReadRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:DescribeRule",
+        "events:ListTargetsByRule",
+        "events:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:events:${region}:${account_id}:rule/rl-ds-monitor"
+    },
+    {
+      "Sid": "B19ReadAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-data-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-prediction-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-accuracy",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-heartbeat"
+      ]
+    },
+    {
+      "Sid": "B19ReadLogGroup",
+      "Effect": "Allow",
+      "Action": "logs:ListTagsForResource",
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor:*"
+      ]
+    },
+    {
+      "Sid": "B19FindLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    },
+    {
+      "Sid": "B19ReadSwitch",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/monitor/enabled"
+    },
+    {
+      "Sid": "B19FindParameters",
+      "Effect": "Allow",
+      "Action": "ssm:DescribeParameters",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    }
+  ]
+}

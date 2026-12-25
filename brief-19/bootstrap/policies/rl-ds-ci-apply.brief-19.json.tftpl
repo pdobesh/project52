@@ -1,0 +1,210 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "B19ReadFunction",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunction",
+        "lambda:GetFunctionConfiguration",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:GetFunctionEventInvokeConfig",
+        "lambda:GetPolicy",
+        "lambda:ListVersionsByFunction",
+        "lambda:ListTags"
+      ],
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor:*"
+      ]
+    },
+    {
+      "Sid": "B19ReadRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:DescribeRule",
+        "events:ListTargetsByRule",
+        "events:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:events:${region}:${account_id}:rule/rl-ds-monitor"
+    },
+    {
+      "Sid": "B19ReadAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-data-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-prediction-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-accuracy",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-heartbeat"
+      ]
+    },
+    {
+      "Sid": "B19ReadLogGroup",
+      "Effect": "Allow",
+      "Action": "logs:ListTagsForResource",
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor:*"
+      ]
+    },
+    {
+      "Sid": "B19FindLogGroups",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    },
+    {
+      "Sid": "B19ReadSwitch",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:ListTagsForResource"
+      ],
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/monitor/enabled"
+    },
+    {
+      "Sid": "B19FindParameters",
+      "Effect": "Allow",
+      "Action": "ssm:DescribeParameters",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "${region}"
+        }
+      }
+    },
+    {
+      "Sid": "B19WriteFunction",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:DeleteFunction",
+        "lambda:PublishVersion",
+        "lambda:PutFunctionEventInvokeConfig",
+        "lambda:UpdateFunctionEventInvokeConfig",
+        "lambda:DeleteFunctionEventInvokeConfig",
+        "lambda:RemovePermission",
+        "lambda:TagResource",
+        "lambda:UntagResource"
+      ],
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor:*"
+      ]
+    },
+    {
+      "Sid": "B19LetTheRuleCall",
+      "Effect": "Allow",
+      "Action": "lambda:AddPermission",
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-monitor:*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "lambda:Principal": "events.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "B19WriteRule",
+      "Effect": "Allow",
+      "Action": [
+        "events:PutRule",
+        "events:EnableRule",
+        "events:DisableRule",
+        "events:DeleteRule",
+        "events:PutTargets",
+        "events:RemoveTargets",
+        "events:TagResource",
+        "events:UntagResource"
+      ],
+      "Resource": "arn:${partition}:events:${region}:${account_id}:rule/rl-ds-monitor"
+    },
+    {
+      "Sid": "B19WriteAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:TagResource",
+        "cloudwatch:UntagResource"
+      ],
+      "Resource": [
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-data-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-prediction-drift",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-accuracy",
+        "arn:${partition}:cloudwatch:${region}:${account_id}:alarm:rl-ds-monitor-heartbeat"
+      ]
+    },
+    {
+      "Sid": "B19WriteLogGroup",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy",
+        "logs:DeleteLogGroup",
+        "logs:TagResource",
+        "logs:UntagResource"
+      ],
+      "Resource": [
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor",
+        "arn:${partition}:logs:${region}:${account_id}:log-group:/aws/lambda/rl-ds-monitor:*"
+      ]
+    },
+    {
+      "Sid": "B19WriteSwitch",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:PutParameter",
+        "ssm:DeleteParameter",
+        "ssm:AddTagsToResource",
+        "ssm:RemoveTagsFromResource"
+      ],
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/monitor/enabled"
+    },
+    {
+      "Sid": "B19Package",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:${partition}:s3:::${registry_bucket}/packages/19-monitor/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "B19ListPackages",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:${partition}:s3:::${registry_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "packages/19-monitor/*"
+          ]
+        }
+      }
+    }
+  ]
+}
