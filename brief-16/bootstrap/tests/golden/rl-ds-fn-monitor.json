@@ -1,0 +1,101 @@
+{
+  "exclusive_inline": [
+    "rl-ds-fn-monitor"
+  ],
+  "inline_policies": {
+    "rl-ds-fn-monitor": {
+      "Statement": [
+        {
+          "Action": "s3:GetObject",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/drill/dr-????????T??????Z-????????/batches/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/drill/dr-????????T??????Z-????????/labels/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/drill/dr-????????T??????Z-????????/index.json"
+          ],
+          "Sid": "ReadDrillInputs"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/monitor/*",
+          "Sid": "MonitorObjects"
+        },
+        {
+          "Action": "s3:ListBucket",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            },
+            "StringLike": {
+              "s3:prefix": [
+                "drill/*",
+                "monitor/*"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1",
+          "Sid": "ListRuns"
+        },
+        {
+          "Action": "ssm:GetParameter",
+          "Effect": "Allow",
+          "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/monitor/enabled",
+          "Sid": "ReadSwitch"
+        },
+        {
+          "Action": "cloudwatch:PutMetricData",
+          "Condition": {
+            "StringEquals": {
+              "aws:RequestedRegion": "eu-north-1",
+              "cloudwatch:namespace": "RL/DS"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "*",
+          "Sid": "PutMetrics"
+        },
+        {
+          "Action": [
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Effect": "Allow",
+          "Resource": "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-monitor:*",
+          "Sid": "WriteLogs"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRole",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "lambda.amazonaws.com"
+        },
+        "Sid": "LambdaService"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

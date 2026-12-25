@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "B16ProbeConditionalWrite",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:DeleteItem"
+      ],
+      "Resource": "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-locks",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "dynamodb:LeadingKeys": [
+            "probe"
+          ]
+        }
+      }
+    }
+  ]
+}

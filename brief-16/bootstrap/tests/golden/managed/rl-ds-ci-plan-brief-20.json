@@ -1,0 +1,90 @@
+{
+  "attached_to": [
+    "rl-ds-ci-plan"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": [
+          "ec2:DescribeNetworkAcls",
+          "ec2:DescribeNetworkInterfaces",
+          "ec2:DescribeRouteTables",
+          "ec2:DescribeSecurityGroupRules",
+          "ec2:DescribeSecurityGroups",
+          "ec2:DescribeSubnets",
+          "ec2:DescribeVpcs"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B20Ec2Describe"
+      },
+      {
+        "Action": "ec2:DescribeVpcAttribute",
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceTag/ManagedBy": "20-sandbox",
+            "aws:ResourceTag/Repo": "project52"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:ec2:eu-north-1:<ACCT>:vpc/*",
+        "Sid": "B20VpcAttribute"
+      },
+      {
+        "Action": [
+          "lambda:GetFunction",
+          "lambda:GetFunctionCodeSigningConfig",
+          "lambda:GetFunctionConfiguration",
+          "lambda:ListTags",
+          "lambda:ListVersionsByFunction"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-sandbox",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-analyst"
+        ],
+        "Sid": "B20FunctionsRead"
+      },
+      {
+        "Action": [
+          "logs:DescribeLogGroups",
+          "ssm:DescribeParameters"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B20ListOnly"
+      },
+      {
+        "Action": "logs:ListTagsForResource",
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-sandbox",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-analyst"
+        ],
+        "Sid": "B20LogGroupTags"
+      },
+      {
+        "Action": [
+          "ssm:GetParameter",
+          "ssm:GetParameters",
+          "ssm:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/agent/enabled",
+        "Sid": "B20SwitchRead"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

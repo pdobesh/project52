@@ -1,0 +1,492 @@
+name: terraform
+
+# Plan and apply of the stacks of Briefs 16 to 20, in the order of brief-16/ops/stack.sh. A stack that does not exist
+# yet is skipped. The offline checks of the stacks are in ci.yml. The bootstrap is never applied here.
+#
+#   build           no AWS, no ID token: every brief-NN/tools/build_package.sh twice, size and SHA-256
+#   plan-<stack>    rl-ds-ci-plan, on a pull request of this repository (no forks) and on main
+#   comment         the masked plans as a comment; it has the write token for the comment, but no role
+#   apply-<stack>   rl-ds-ci-apply, main only, environment ds: the owner approves. It uploads the packages and applies
+#                   the saved plan. The next stack is planned only then, because it reads what this one created.
+#   claims-ds       started by hand with claims_only: prints the claims of a token of the environment ds
+#   destroy-plan-20-sandbox, destroy-20-sandbox
+#                   started by hand from main with destroy_stack = 20-sandbox: shows the masked destroy plan, and after
+#                   the approval in ds removes what that plan names. No other stack can be destroyed here, and no
+#                   ordinary plan or apply runs beside it. The input is only compared, it never reaches a script.
+#
+# The saved plan: the repository is public, so anybody could download an artifact, and a plan holds every value in clear
+# text. The plan job keeps it in the state bucket below project52/plans/ (this role may only write there), and passes the
+# key and the SHA-256 as job outputs. The apply job reads the file, compares the SHA-256, applies exactly that file and
+# deletes it. Planning again after the approval would apply something that the owner has not seen.
+#
+# The packages do not travel between the jobs either: every job builds them again, before it has a role, and stops if a
+# hash differs from the build job.
+#
+# Never add workflow_call: the roles trust this file by name, and a reusable version would lend them to every caller.
+# Jobs that may ask for an ID token: brief-16/docs/adr/0002-oidc-jobs.md.
+#
+# Until the roles exist, the plan jobs print the claims of their token and fail. That is expected. On a pull request a
+# stack that reads a stack not deployed yet fails too. No job here is a required check.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      claims_only:
+        description: Only print the claims of a token of the environment ds
+        type: boolean
+        default: false
+      destroy_stack:
+        description: Remove this stack for good, after an approval in the environment ds
+        type: choice
+        options: [none, 20-sandbox]
+        default: none
+
+permissions:
+  contents: read
+
+# On main one run at a time, never cancelled: it may be applying. Of several waiting runs GitHub keeps the newest, and
+# that one has all the changes.
+concurrency:
+  group: terraform-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build
+    if: ${{ !inputs.claims_only }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      deployed: ${{ steps.list.outputs.deployed }}
+      packages: ${{ steps.build.outputs.packages }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - id: list
+        name: which stacks exist
+        run: |
+          deployed="$(bash brief-16/ops/stack.sh deployed)"
+          echo "deployed=$deployed" | tee -a "$GITHUB_OUTPUT"
+      - id: build
+        name: build every package twice
+        run: python brief-16/ops/packages.py build-all
+
+  plan-16-base:
+    name: plan-16-base
+    needs: build
+    # A pull request from a fork gets no role: it is skipped.
+    # When a stack is to be destroyed, nothing else is planned: every other plan needs this one.
+    if: >-
+      !cancelled() && (inputs.destroy_stack || 'none') == 'none' &&
+      needs.build.result == 'success' && contains(fromJSON(needs.build.outputs.deployed), '16-base') &&
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository ||
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 16-base
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs: &plan-outputs
+      changes: ${{ steps.plan.outputs.changes }}
+      comment: ${{ steps.output.outputs.comment }}
+      plan_key: ${{ steps.store.outputs.plan_key }}
+      plan_sha256: ${{ steps.store.outputs.plan_sha256 }}
+    steps: &plan-steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.0" # the version in .terraform-version
+          terraform_wrapper: false
+      # Before the role, so that no credentials are there while packages are downloaded.
+      - name: build the packages and compare the hashes
+        run: python brief-16/ops/packages.py build --stack "$STACK"
+      - name: print the claims and assume rl-ds-ci-plan
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-plan
+      - name: init
+        run: bash brief-16/ops/stack.sh init "$STACK"
+      - id: plan
+        name: plan
+        run: bash brief-16/ops/stack.sh plan "$STACK"
+      - id: output
+        name: masked output
+        if: ${{ !cancelled() }}
+        run: python brief-16/ops/plan_comment.py section
+      - id: store
+        name: keep the plan for the apply job
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.plan.outputs.changes == 'true'
+        run: python brief-16/ops/plan_store.py put --stack "$STACK" --plan "$RUNNER_TEMP/tfplan"
+
+  apply-16-base:
+    name: apply-16-base
+    needs: [build, plan-16-base]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.plan-16-base.result == 'success' && needs.plan-16-base.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 16-base
+      PACKAGES: ${{ needs.build.outputs.packages }}
+      PLAN_KEY: ${{ needs.plan-16-base.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.plan-16-base.outputs.plan_sha256 }}
+    steps: &apply-steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.0" # the version in .terraform-version
+          terraform_wrapper: false
+      - name: build the packages and compare the hashes
+        run: python brief-16/ops/packages.py build --stack "$STACK"
+      - name: print the claims and assume rl-ds-ci-apply
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-apply
+      - name: fetch the plan and compare its SHA-256
+        run: >-
+          python brief-16/ops/plan_store.py get --stack "$STACK" --key "$PLAN_KEY" --sha256 "$PLAN_SHA256"
+          --out "$RUNNER_TEMP/tfplan"
+      - name: upload the packages
+        run: python brief-16/ops/packages.py upload --stack "$STACK"
+      - name: init
+        run: bash brief-16/ops/stack.sh init "$STACK"
+      - name: apply the saved plan
+        run: bash brief-16/ops/stack.sh apply "$STACK"
+      - name: masked output
+        if: ${{ !cancelled() }}
+        run: if [ -f "$RUNNER_TEMP/tf.log" ]; then python tools/mask.py "$RUNNER_TEMP/tf.log"; fi
+      # Also after a failure: a plan that was started is stale.
+      - name: delete the stored plan
+        if: ${{ !cancelled() }}
+        run: >-
+          if [ -n "${MASK_ACCOUNT_ID:-}" ]; then
+          python brief-16/ops/plan_store.py delete --stack "$STACK" --key "$PLAN_KEY"; fi
+
+  plan-17-serve:
+    name: plan-17-serve
+    needs: [build, plan-16-base, apply-16-base]
+    # After 16-base: planned without an error, and applied or without changes. A pull request never applies.
+    if: >-
+      !cancelled() && needs.build.result == 'success' && contains(fromJSON(needs.build.outputs.deployed), '17-serve') &&
+      needs.plan-16-base.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.apply-16-base.result)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 17-serve
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs: *plan-outputs
+    steps: *plan-steps
+
+  apply-17-serve:
+    name: apply-17-serve
+    needs: [build, plan-17-serve]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.plan-17-serve.result == 'success' && needs.plan-17-serve.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 17-serve
+      PACKAGES: ${{ needs.build.outputs.packages }}
+      PLAN_KEY: ${{ needs.plan-17-serve.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.plan-17-serve.outputs.plan_sha256 }}
+    steps: *apply-steps
+
+  # 18, 19 and 20 wait for the stack before them, because a review on GitHub selects an environment and not a job: it
+  # covers every job that waits for ds at that moment. But only 16-base has to be there: a stack that failed or was
+  # rejected does not stop the next one.
+  plan-18-decide:
+    name: plan-18-decide
+    needs: [build, plan-16-base, apply-16-base, apply-17-serve]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && contains(fromJSON(needs.build.outputs.deployed), '18-decide') &&
+      needs.plan-16-base.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.apply-16-base.result)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 18-decide
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs: *plan-outputs
+    steps: *plan-steps
+
+  apply-18-decide:
+    name: apply-18-decide
+    needs: [build, plan-18-decide]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.plan-18-decide.result == 'success' && needs.plan-18-decide.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 18-decide
+      PACKAGES: ${{ needs.build.outputs.packages }}
+      PLAN_KEY: ${{ needs.plan-18-decide.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.plan-18-decide.outputs.plan_sha256 }}
+    steps: *apply-steps
+
+  plan-19-monitor:
+    name: plan-19-monitor
+    needs: [build, plan-16-base, apply-16-base, apply-18-decide]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && contains(fromJSON(needs.build.outputs.deployed), '19-monitor') &&
+      needs.plan-16-base.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.apply-16-base.result)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 19-monitor
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs: *plan-outputs
+    steps: *plan-steps
+
+  apply-19-monitor:
+    name: apply-19-monitor
+    needs: [build, plan-19-monitor]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.plan-19-monitor.result == 'success' && needs.plan-19-monitor.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 19-monitor
+      PACKAGES: ${{ needs.build.outputs.packages }}
+      PLAN_KEY: ${{ needs.plan-19-monitor.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.plan-19-monitor.outputs.plan_sha256 }}
+    steps: *apply-steps
+
+  plan-20-sandbox:
+    name: plan-20-sandbox
+    needs: [build, plan-16-base, apply-16-base, apply-19-monitor]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && contains(fromJSON(needs.build.outputs.deployed), '20-sandbox') &&
+      needs.plan-16-base.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.apply-16-base.result)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 20-sandbox
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs: *plan-outputs
+    steps: *plan-steps
+
+  apply-20-sandbox:
+    name: apply-20-sandbox
+    needs: [build, plan-20-sandbox]
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.plan-20-sandbox.result == 'success' && needs.plan-20-sandbox.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 20-sandbox
+      PACKAGES: ${{ needs.build.outputs.packages }}
+      PLAN_KEY: ${{ needs.plan-20-sandbox.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.plan-20-sandbox.outputs.plan_sha256 }}
+    steps: *apply-steps
+
+  destroy-plan-20-sandbox:
+    name: destroy-plan-20-sandbox
+    needs: build
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.destroy_stack == '20-sandbox' && needs.build.result == 'success' &&
+      contains(fromJSON(needs.build.outputs.deployed), '20-sandbox')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 20-sandbox
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs:
+      changes: ${{ steps.plan.outputs.changes }}
+      plan_key: ${{ steps.store.outputs.plan_key }}
+      plan_sha256: ${{ steps.store.outputs.plan_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.0" # the version in .terraform-version
+          terraform_wrapper: false
+      # A destroy plan needs a value for package_keys too.
+      - name: build the packages and compare the hashes
+        run: python brief-16/ops/packages.py build --stack "$STACK"
+      - name: print the claims and assume rl-ds-ci-plan
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-plan
+      - name: init
+        run: bash brief-16/ops/stack.sh init "$STACK"
+      - id: plan
+        name: plan the destroy
+        run: bash brief-16/ops/stack.sh plan-destroy "$STACK"
+      - name: masked output, to read before the approval
+        if: ${{ !cancelled() }}
+        run: python brief-16/ops/plan_comment.py section
+      - id: store
+        name: keep the plan for the destroy job
+        if: steps.plan.outputs.changes == 'true'
+        run: python brief-16/ops/plan_store.py put --stack "$STACK" --plan "$RUNNER_TEMP/tfplan"
+
+  destroy-20-sandbox:
+    name: destroy-20-sandbox
+    needs: destroy-plan-20-sandbox
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.destroy_stack == '20-sandbox' && needs.destroy-plan-20-sandbox.result == 'success' &&
+      needs.destroy-plan-20-sandbox.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session; Lambda may need 20 minutes for its network interfaces
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 20-sandbox
+      PLAN_KEY: ${{ needs.destroy-plan-20-sandbox.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.destroy-plan-20-sandbox.outputs.plan_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.0" # the version in .terraform-version
+          terraform_wrapper: false
+      - name: print the claims and assume rl-ds-ci-apply
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-apply
+      - name: fetch the approved plan and compare its SHA-256
+        run: >-
+          python brief-16/ops/plan_store.py get --stack "$STACK" --key "$PLAN_KEY" --sha256 "$PLAN_SHA256"
+          --out "$RUNNER_TEMP/tfplan"
+      - name: init
+        run: bash brief-16/ops/stack.sh init "$STACK"
+      # The saved plan is a destroy plan, so applying it removes the stack.
+      - name: apply the saved destroy plan
+        run: bash brief-16/ops/stack.sh apply "$STACK"
+      - name: masked output
+        if: ${{ !cancelled() }}
+        run: if [ -f "$RUNNER_TEMP/tf.log" ]; then python tools/mask.py "$RUNNER_TEMP/tf.log"; fi
+      - name: delete the stored plan
+        if: ${{ !cancelled() }}
+        run: >-
+          if [ -n "${MASK_ACCOUNT_ID:-}" ]; then
+          python brief-16/ops/plan_store.py delete --stack "$STACK" --key "$PLAN_KEY"; fi
+
+  comment:
+    name: comment
+    needs: [plan-16-base, plan-17-serve, plan-18-decide, plan-19-monitor, plan-20-sandbox]
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: write the comment
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python brief-16/ops/plan_comment.py body "$RUNNER_TEMP/comment.md"
+      # The last comment of github-actions on the pull request is replaced: no other workflow comments.
+      - name: send the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: >-
+          gh pr comment "$PULL_REQUEST" --repo "$REPOSITORY" --edit-last --create-if-none
+          --body-file "$RUNNER_TEMP/comment.md"
+
+  claims-ds:
+    name: claims-ds
+    if: github.event_name == 'workflow_dispatch' && inputs.claims_only && github.ref == 'refs/heads/main'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Fails after the claims as long as the role does not exist.
+      - name: print the claims and assume rl-ds-ci-apply
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-apply

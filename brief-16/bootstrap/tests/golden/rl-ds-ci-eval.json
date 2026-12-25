@@ -1,0 +1,138 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-eval"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-eval": {
+      "Statement": [
+        {
+          "Action": "bedrock:InvokeModel",
+          "Effect": "Allow",
+          "Resource": "arn:aws:bedrock:eu-north-1::foundation-model/amazon.nova-lite-v1:0",
+          "Sid": "InvokeNovaLite"
+        },
+        {
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:UpdateItem",
+            "dynamodb:DeleteItem"
+          ],
+          "Condition": {
+            "ForAnyValue:StringEquals": {
+              "dynamodb:LeadingKeys": [
+                "bedrock-queue"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-locks",
+          "Sid": "Lease"
+        },
+        {
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:UpdateItem"
+          ],
+          "Condition": {
+            "ForAnyValue:StringEquals": {
+              "dynamodb:LeadingKeys": [
+                "brief-16",
+                "brief-17",
+                "brief-18",
+                "brief-20"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-budget",
+          "Sid": "Budget"
+        },
+        {
+          "Action": "ssm:GetParameter",
+          "Effect": "Allow",
+          "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/bedrock/rpm_cap",
+          "Sid": "ReadRpmCap"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/runs/brief-16/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/runs/brief-17/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/runs/brief-18/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/runs/brief-20/*"
+          ],
+          "Sid": "RunFiles"
+        },
+        {
+          "Action": "s3:ListBucket",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            },
+            "StringLike": {
+              "s3:prefix": [
+                "runs/brief-16/*",
+                "runs/brief-17/*",
+                "runs/brief-18/*",
+                "runs/brief-20/*"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1",
+          "Sid": "ListRuns"
+        },
+        {
+          "Action": [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"
+          ],
+          "Effect": "Deny",
+          "NotResource": "arn:aws:bedrock:eu-north-1::foundation-model/amazon.nova-lite-v1:0",
+          "Sid": "DenyOtherModels"
+        },
+        {
+          "Action": "iam:*",
+          "Effect": "Deny",
+          "Resource": "arn:aws:iam::<ACCT>:*",
+          "Sid": "DenyIam"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [
+    "rl-ds-ci-eval-brief-20"
+  ],
+  "max_session_duration": 21600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/evals-live.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:ref:refs/heads/main"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubMain"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

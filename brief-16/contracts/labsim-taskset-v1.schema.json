@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "labsim-taskset-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "taskset_id", "family", "labsim_version", "generator_commit", "seed", "dgp_sha256", "n_tasks", "splits", "files", "taskset_sha256", "synthetic", "frozen_at"],
+  "properties": {
+    "schema": {"const": "labsim-taskset/v1"},
+    "taskset_id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{2,40}$"},
+    "family": {"enum": ["evalruns", "triage", "stream", "analysis"]},
+    "labsim_version": {"type": "string"},
+    "generator_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "seed": {"type": "integer"},
+    "dgp_sha256": {"$ref": "#/$defs/h"},
+    "n_tasks": {"type": "integer", "minimum": 1},
+    "splits": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{1,20}$"},
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "bytes", "rows"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"$ref": "#/$defs/h"},
+          "bytes": {"type": "integer"},
+          "rows": {"type": "integer"}
+        }
+      }
+    },
+    "taskset_sha256": {"$ref": "#/$defs/h"},
+    "holdout_labels_sha256": {"$ref": "#/$defs/h"},
+    "synthetic": {"const": true},
+    "frozen_at": {"type": "string", "pattern": "Z$"}
+  },
+  "$defs": {
+    "h": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "baseline_arm": "rules",
+  "commit": "52795ded204d1c1bb8aeec3abb54106c61156360",
+  "extracted_by": "brief-16/fixtures/real/extract_b05.py",
+  "file": "b16-real-b05.ndjson",
+  "file_sha256": "e301a99010f27855252208c20b667966207eb2e3f05f93047bf9d3723f2975fe",
+  "headline_arm": "single-shot",
+  "raw_file_copied": false,
+  "reason": "The source holds model answers (raw_proposal, detail). Only the fields listed in README.md are taken.",
+  "repository": "pdobesh/project45",
+  "sources": [
+    {
+      "bytes": 127484,
+      "path": "results/agent/2026-12-15.json",
+      "sha256": "f678e670163329d264e6ae1f2ddb7fe32b72f2475101fb9e6fdd651865520561"
+    },
+    {
+      "bytes": 926,
+      "path": "triage-agent/pricing.json",
+      "sha256": "937782c4371b7c2638965e0a9d4ee2724654a35129115c953c0c447e84a9f1e5"
+    }
+  ],
+  "suite_id": "b16-real-b05",
+  "title": "Brief 5"
+}

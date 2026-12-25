@@ -1,0 +1,93 @@
+{
+  "attached_to": [
+    "rl-ds-ci-plan"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": [
+          "lambda:GetFunction",
+          "lambda:GetFunctionConfiguration",
+          "lambda:GetFunctionCodeSigningConfig",
+          "lambda:GetFunctionEventInvokeConfig",
+          "lambda:GetPolicy",
+          "lambda:ListVersionsByFunction",
+          "lambda:ListTags"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor:*"
+        ],
+        "Sid": "B19ReadFunction"
+      },
+      {
+        "Action": [
+          "events:DescribeRule",
+          "events:ListTargetsByRule",
+          "events:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:events:eu-north-1:<ACCT>:rule/rl-ds-monitor",
+        "Sid": "B19ReadRule"
+      },
+      {
+        "Action": [
+          "cloudwatch:DescribeAlarms",
+          "cloudwatch:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-data-drift",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-prediction-drift",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-accuracy",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-heartbeat"
+        ],
+        "Sid": "B19ReadAlarms"
+      },
+      {
+        "Action": "logs:ListTagsForResource",
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-monitor",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-monitor:*"
+        ],
+        "Sid": "B19ReadLogGroup"
+      },
+      {
+        "Action": "logs:DescribeLogGroups",
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B19FindLogGroups"
+      },
+      {
+        "Action": [
+          "ssm:GetParameter",
+          "ssm:GetParameters",
+          "ssm:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/monitor/enabled",
+        "Sid": "B19ReadSwitch"
+      },
+      {
+        "Action": "ssm:DescribeParameters",
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B19FindParameters"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

@@ -1,0 +1,924 @@
+{
+ "schema": "live-call-cases/v1",
+ "cases": [
+  {
+   "id": "lease-lost",
+   "rule": "A job that lost the lease sends no further call; it neither counts nor stores the attempt.",
+   "twin": "lease-held",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "lose_lease_after_calls": 1,
+     "expect": {
+      "exit_code": 4,
+      "calls_sent": 1,
+      "calls_counted": 1,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "lease-held",
+   "rule": "The same attempts with the lease held to the end.",
+   "twin": "lease-lost",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 3,
+      "calls_counted": 3,
+      "stored_attempts": 3,
+      "stored_rows": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "cap-exceeded",
+   "rule": "A call above the cap of the brief is neither counted nor sent.",
+   "twin": "cap-just-enough",
+   "suite_id": "b16-contract",
+   "call_cap": 10,
+   "used": 8,
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 3,
+      "calls_sent": 2,
+      "calls_counted": 2,
+      "stored_attempts": 2,
+      "stored_rows": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "cap-just-enough",
+   "rule": "The last call inside the cap is sent.",
+   "twin": "cap-exceeded",
+   "suite_id": "b16-contract",
+   "call_cap": 10,
+   "used": 7,
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 3,
+      "calls_counted": 3,
+      "stored_attempts": 3,
+      "stored_rows": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "attempt-cap-exceeded",
+   "rule": "A call above the announced calls per attempt is refused; the attempt is not stored.",
+   "twin": "attempt-cap-reached",
+   "suite_id": "b16-contract",
+   "max_calls_per_attempt": 2,
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 3
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 2,
+      "calls_sent": 2,
+      "calls_counted": 2,
+      "stored_attempts": 0,
+      "stored_rows": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "attempt-cap-reached",
+   "rule": "An attempt may use all its announced calls.",
+   "twin": "attempt-cap-exceeded",
+   "suite_id": "b16-contract",
+   "max_calls_per_attempt": 2,
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 2
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 2,
+      "calls_counted": 2,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "resume-without-repeats",
+   "rule": "A resumed run skips every stored attempt.",
+   "twin": "unfinished-attempt-repeats",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 3,
+      "calls_counted": 3,
+      "stored_attempts": 3,
+      "stored_rows": 3
+     }
+    },
+    {
+     "resume": true,
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 0,
+      "calls_counted": 0,
+      "stored_attempts": 3,
+      "stored_rows": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "unfinished-attempt-repeats",
+   "rule": "An unfinished attempt stores nothing, runs again from its start, and its first calls stay counted.",
+   "twin": "resume-without-repeats",
+   "suite_id": "b16-contract",
+   "max_calls_per_attempt": 2,
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 2
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 2
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 2
+    }
+   ],
+   "steps": [
+    {
+     "crash_in": "task-2",
+     "expect": {
+      "exit_code": 1,
+      "calls_sent": 4,
+      "calls_counted": 4,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    },
+    {
+     "resume": true,
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 4,
+      "calls_counted": 4,
+      "stored_attempts": 3,
+      "stored_rows": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "two-rows",
+   "rule": "An attempt with two arms stores both rows in one object.",
+   "twin": "one-row-missing",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "agent_first",
+      "agent_verified"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "agent_first",
+      "agent_verified"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 2,
+      "calls_counted": 2,
+      "stored_attempts": 2,
+      "stored_rows": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "one-row-missing",
+   "rule": "If a row is missing, no row of the attempt is stored.",
+   "twin": "two-rows",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "agent_first",
+      "agent_verified"
+     ],
+     "calls": 1,
+     "rows_for": [
+      "agent_first"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "expect": {
+      "exit_code": 2,
+      "calls_sent": 1,
+      "calls_counted": 1,
+      "stored_attempts": 0,
+      "stored_rows": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "other-plan",
+   "rule": "A resume with another plan_sha256 ends before any call.",
+   "twin": "same-plan",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "crash_in": "task-2",
+     "expect": {
+      "exit_code": 1,
+      "calls_sent": 2,
+      "calls_counted": 2,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    },
+    {
+     "resume": true,
+     "plan_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "expect": {
+      "exit_code": 2,
+      "calls_sent": 0,
+      "calls_counted": 0,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "same-plan",
+   "rule": "A resume with the same plan goes on.",
+   "twin": "other-plan",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "crash_in": "task-2",
+     "expect": {
+      "exit_code": 1,
+      "calls_sent": 2,
+      "calls_counted": 2,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    },
+    {
+     "resume": true,
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 1,
+      "calls_counted": 1,
+      "stored_attempts": 2,
+      "stored_rows": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "other-config",
+   "rule": "A resume with another config_hash ends before any call.",
+   "twin": "same-plan",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "crash_in": "task-2",
+     "expect": {
+      "exit_code": 1,
+      "calls_sent": 2,
+      "calls_counted": 2,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    },
+    {
+     "resume": true,
+     "config_hash": "deadbeef",
+     "expect": {
+      "exit_code": 2,
+      "calls_sent": 0,
+      "calls_counted": 0,
+      "stored_attempts": 1,
+      "stored_rows": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "time-used-up",
+   "rule": "No attempt starts that might not finish in time: exit code 75, and a resume completes the run.",
+   "twin": "time-enough",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-4",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-5",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-6",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-7",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-8",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-9",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-10",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-11",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-12",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-13",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-14",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-15",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-16",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-17",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-18",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-19",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-20",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "minutes": 2,
+     "expect": {
+      "exit_code": 75,
+      "calls_sent": 6,
+      "calls_counted": 6,
+      "stored_attempts": 6,
+      "stored_rows": 6
+     }
+    },
+    {
+     "resume": true,
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 14,
+      "calls_counted": 14,
+      "stored_attempts": 20,
+      "stored_rows": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "time-enough",
+   "rule": "The same attempts in one job with enough time.",
+   "twin": "time-used-up",
+   "suite_id": "b16-contract",
+   "attempts": [
+    {
+     "task_id": "task-1",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-2",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-3",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-4",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-5",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-6",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-7",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-8",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-9",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-10",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-11",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-12",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-13",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-14",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-15",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-16",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-17",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-18",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-19",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    },
+    {
+     "task_id": "task-20",
+     "trial_no": 1,
+     "arms": [
+      "A"
+     ],
+     "calls": 1
+    }
+   ],
+   "steps": [
+    {
+     "minutes": 10,
+     "expect": {
+      "exit_code": 0,
+      "calls_sent": 20,
+      "calls_counted": 20,
+      "stored_attempts": 20,
+      "stored_rows": 20
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListBuckets",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": [
+        "arn:${partition}:s3:::${registry_bucket}",
+        "arn:${partition}:s3:::${runs_bucket}"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ReadObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": [
+        "arn:${partition}:s3:::${registry_bucket}/*",
+        "arn:${partition}:s3:::${runs_bucket}/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ReadTables",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-registry",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-locks",
+        "arn:${partition}:dynamodb:${region}:${account_id}:table/rl-ds-budget"
+      ]
+    },
+    {
+      "Sid": "ReadRpmCap",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:${partition}:ssm:${region}:${account_id}:parameter/rl/ds/bedrock/rpm_cap"
+    },
+    {
+      "Sid": "FindFunctionRoles",
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "arn:${partition}:iam::${account_id}:role/rl/ds/rl-ds-fn-*"
+    },
+    {
+      "Sid": "DenyIamWrites",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:PassRole",
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRoleTags"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:*"
+    },
+    {
+      "Sid": "DenyTerraformState",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:${partition}:s3:::${state_bucket}",
+        "arn:${partition}:s3:::${state_bucket}/*"
+      ]
+    },
+    {
+      "Sid": "DenyReadingHoldout",
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": "arn:${partition}:s3:::${holdout_bucket}/*"
+    },
+    {
+      "Sid": "DenyModelCalls",
+      "Effect": "Deny",
+      "Action": [
+        "bedrock:InvokeModel",
+        "bedrock:InvokeModelWithResponseStream"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOpeningToOthers",
+      "Effect": "Deny",
+      "Action": [
+        "lambda:AddLayerVersionPermission",
+        "lambda:CreateFunctionUrlConfig",
+        "lambda:UpdateFunctionUrlConfig",
+        "s3:PutAccountPublicAccessBlock",
+        "s3:PutBucketAcl",
+        "s3:PutObjectAcl"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOtherCallersOfFunctions",
+      "Effect": "Deny",
+      "Action": "lambda:AddPermission",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "lambda:Principal": "events.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

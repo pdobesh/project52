@@ -1,0 +1,38 @@
+{
+  "dgp_sha256": "2f6d75117f4fe57dbc85cab203e3226c4a00e1f41660a8da17339160c8fb797d",
+  "family": "triage",
+  "files": [
+    {
+      "bytes": 2074,
+      "path": "dgp.yaml",
+      "rows": 0,
+      "sha256": "2f6d75117f4fe57dbc85cab203e3226c4a00e1f41660a8da17339160c8fb797d"
+    },
+    {
+      "bytes": 84741,
+      "path": "labels.ndjson",
+      "rows": 460,
+      "sha256": "83a5b02302da1c1b27c83fa6990a8eb3c644fa3201376a7a4baf727ad33996a1"
+    },
+    {
+      "bytes": 223311,
+      "path": "tasks.ndjson",
+      "rows": 460,
+      "sha256": "969b2fc69839bf27df311c1c305e28dd323eefb028b5bffbeac4b7ba2ec6852a"
+    }
+  ],
+  "frozen_at": "2026-12-24T16:43:16Z",
+  "generator_commit": "a608145845739037b2f875045e1bb9234e361316",
+  "labsim_version": "1.0.0",
+  "n_tasks": 460,
+  "schema": "labsim-taskset/v1",
+  "seed": 20270101,
+  "splits": {
+    "calibration": 200,
+    "development": 60,
+    "test": 200
+  },
+  "synthetic": true,
+  "taskset_id": "triage-llm-v1",
+  "taskset_sha256": "2229f9a450a467759080eec6c6508d811bfc94f86ce99a2fae99aae0085047c3"
+}

@@ -1,0 +1,71 @@
+{
+  "dgp_sha256": "7ffd13f27d4f74799645f03bf94a97f58df08871481b1f10cdf330edd958b438",
+  "family": "evalruns",
+  "files": [
+    {
+      "bytes": 460345,
+      "path": "data/s01.ndjson",
+      "rows": 1200,
+      "sha256": "8fe777b2b796e23bf2ccf34464ed8698133d2539c4e12fd6ce72790596c1222a"
+    },
+    {
+      "bytes": 460410,
+      "path": "data/s02.ndjson",
+      "rows": 1200,
+      "sha256": "78c84b74b33757b9490a784f21adbb1ee1c4d0ecf2244157da32be2a5eab916c"
+    },
+    {
+      "bytes": 460354,
+      "path": "data/s03.ndjson",
+      "rows": 1200,
+      "sha256": "94153ce46975845f7dba738b08f7793a980d91ceb3558f1a1fd597b952b74aae"
+    },
+    {
+      "bytes": 460756,
+      "path": "data/s04.ndjson",
+      "rows": 1200,
+      "sha256": "121575c7c4df981a1685419c95415d8250a11d7b6663b4465a308833f3b31b8e"
+    },
+    {
+      "bytes": 460400,
+      "path": "data/s05.ndjson",
+      "rows": 1200,
+      "sha256": "69be184d3fa3715bf17e03bf5a73063f8996a85a12900e6361536e653d5adb4c"
+    },
+    {
+      "bytes": 460420,
+      "path": "data/s06.ndjson",
+      "rows": 1200,
+      "sha256": "2364436f59f1fb15bb97cdd9aa63b48dd74edd747616fb2d445a9091e8f3150b"
+    },
+    {
+      "bytes": 2115,
+      "path": "dgp.yaml",
+      "rows": 0,
+      "sha256": "7ffd13f27d4f74799645f03bf94a97f58df08871481b1f10cdf330edd958b438"
+    },
+    {
+      "bytes": 54000,
+      "path": "tasks.ndjson",
+      "rows": 1200,
+      "sha256": "34e9af9b1253e1111ac37127b79ca9324b97511d7d73e74ad0fed3cc0fb6bb86"
+    }
+  ],
+  "frozen_at": "2026-12-24T16:33:20Z",
+  "generator_commit": "534a9f797a9f552981e240fa13e07208dec248cd",
+  "labsim_version": "1.0.0",
+  "n_tasks": 1200,
+  "schema": "labsim-taskset/v1",
+  "seed": 20270101,
+  "splits": {
+    "s01": 200,
+    "s02": 200,
+    "s03": 200,
+    "s04": 200,
+    "s05": 200,
+    "s06": 200
+  },
+  "synthetic": true,
+  "taskset_id": "evalruns-v1",
+  "taskset_sha256": "979fb6dd63a88abca872ec9a53b929105d073f824a31e8f2325a5e9a7e9f74c2"
+}

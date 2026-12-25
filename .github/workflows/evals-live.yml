@@ -1,0 +1,89 @@
+name: evals-live
+
+# The queue for live model calls of Briefs 16, 17, 18 and 20 (ds-interfaces-v1.md section 9,
+# brief-16/contracts/live-call-contract-v1.md). Only the owner starts it, never beside the queue of project51.
+# The one workflow that may assume rl-ds-ci-eval.
+
+on:
+  workflow_dispatch:
+    inputs:
+      brief:
+        description: Brief number
+        required: true
+        type: choice
+        options: ["16", "17", "18", "20"]
+      suite:
+        description: Suite without the prefix, for example ab
+        required: true
+        type: string
+      resume_run_id:
+        description: Run ID to go on with after exit code 75; empty for a new run
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+# The lease, not GitHub, keeps two runs apart. With a shared group the second run would wait in the queue of
+# GitHub and the lease would never refuse it.
+concurrency:
+  group: evals-live-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  evals-live:
+    name: evals-live
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # 300 minutes for the queue, the rest for setup and release; below the session of 21,600 seconds.
+    timeout-minutes: 330
+    permissions:
+      contents: read
+      id-token: write # brief-16/docs/adr/0002-oidc-jobs.md
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONPATH: brief-16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: check the inputs
+        env:
+          INPUT_BRIEF: ${{ inputs.brief }}
+          INPUT_SUITE: ${{ inputs.suite }}
+          INPUT_RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+        run: python -m evalqueue.job check
+
+      - name: install (pinned, hashed)
+        run: |
+          # The first file brings numpy and scipy for stop rules, the second boto3. Same pins where both name a package.
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-16/requirements.txt
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-16/requirements-live.txt
+
+      # As long as the role allows: the job must not outlive its credentials.
+      - name: AWS credentials through OIDC
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-eval 21600
+
+      # Takes the lease, renews it every minute in the background and releases it, also after a failure.
+      - name: run the suite under the lease
+        env:
+          INPUT_BRIEF: ${{ inputs.brief }}
+          INPUT_SUITE: ${{ inputs.suite }}
+          INPUT_RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          EVALQ_RUNS_BUCKET: rl-ds-runs-${{ secrets.ACCOUNT_ID }}-eu-north-1
+        run: python -m evalqueue.job run 2>&1 | python tools/mask.py
+
+      # Only for a job that was cancelled before the step above could do it.
+      - name: release the lease
+        if: always() && env.AWS_SHARED_CREDENTIALS_FILE != ''
+        run: python -m evalqueue.job release

@@ -1,0 +1,143 @@
+# Analysis plan of Brief 16, version 1. Its status and the steps before the tag are in plan/README.md.
+# plan_sha256: python -m plan.planfile sha256. Changes after the tag: plan/deviations.md.
+schema: analysis-plan/v1
+plan_id: plan-b16-v1
+brief: 16
+
+question: Does an explanation of the fields and classes in the prompt raise the pass rate of Nova Lite on the synthetic triage tasks?
+estimand: Difference in pass rate over tasks, prompt B minus prompt A, one answer per task and arm, on the split test of triage-llm-v1.
+unit: task
+scope: The tasks of this set, this model and these inference parameters. No statement about users, traffic or production.
+
+taskset:
+  taskset_id: triage-llm-v1
+  path: fixtures/labsim/v1/triage-llm-v1
+  taskset_sha256: TO_FILL after the freeze of triage-llm-v1
+  label_field: label_observed
+
+model:
+  model_id: amazon.nova-lite-v1:0
+  region: eu-north-1
+  api: Converse
+  inference:
+    maxTokens: 50
+    temperature: 0.00001
+  inference_note: Fixed for every suite and arm. The temperature is the lowest value that the model documentation allows, because a classifier needs no variety. topP and topK are not sent.
+
+arms:
+  A:
+    prompt: evals/prompts/prompt-a.txt
+    prompt_sha256: ff15704cda7029f04b43ce8f2e78518e8543a9e0ae5c569fa3451d8dafc2fe71
+    content: task line, complete list of classes, answer format
+  B:
+    prompt: evals/prompts/prompt-b.txt
+    prompt_sha256: c17d12831b901d281d9e4e6e63c2bf58fb5cd5effcf47730840c64016c9fd339
+    content: prompt A and one block that explains x_01 to x_10 and how each class usually shows
+prompt_rules:
+  task_fields: [service, summary, x_01, x_02, x_03, x_04, x_05, x_06, x_07, x_08, x_09, x_10]
+  left_out: task_id, group_id, split and variant_no are bookkeeping; ts only orders streams; f_01 to f_06 are a group fingerprint without class signal.
+  written_without: labels, dgp.yaml, solved examples and tuning on tasks
+
+grading:
+  pass: The answer is one JSON object with the single key fault_class, and its value equals label_observed.
+  unparsable: Any other text, also a correct class in a code fence or with an explanation, is wrong, is counted and has violation true. It is never repeated.
+  missing: A call that ends without a response gives no answer. The queue repeats the whole attempt and counts the call. A task without both answers inside the used part of the order stops the analysis; nothing is imputed.
+
+task_order:
+  seed: b16-order-v1
+  rule: Ascending SHA-256 of the text "<seed>/<task_id>". The same order for every suite.
+  calls: Tasks at an even position (0, 2, ...) ask A first, tasks at an odd position ask B first.
+
+primary_comparison:
+  suite: b16-ab
+  split: test
+  arms: [A, B]
+  trials_per_task: 1
+  hypothesis: Among tasks on which the arms disagree, B is the correct one in more than half.
+  sides: one-sided, for B
+  b: tasks where only B is correct
+  c: tasks where only A is correct
+  test: E = 2^(b+c+1) * integral of t^b * (1-t)^c for t from 0.5 to 1
+
+stopping_rule:
+  look_every_tasks: 10
+  max_tasks: 200
+  stop_for_b: E >= 20
+  e_threshold: 20
+  stop_for_no_difference: (0.714/0.5)^b * (0.286/0.5)^c <= 0.105
+  ratio_b: 0.714
+  ratio_c: 0.286
+  futility_threshold: 0.105
+  at_max_tasks: no_decision, when neither limit is reached
+  checked_first: stop_for_b
+  not_changed_by: the pilot, the A/A run, the guard metrics
+
+design_point:
+  pass_rate_a: 0.60
+  pass_rate_b: 0.75
+  disagreement: 0.35
+  source: assumption of the brief, not a measurement
+  false_positive_rate: 0.018
+  power: 0.82
+  mean_tasks_b_better: 104
+  mean_tasks_no_difference: 74
+  gain_10_points:
+    power: 0.47
+    disagreement: 0.32
+    power_at_disagreement_0_35: 0.42
+    note: The brief gives 0.47 without its disagreement. It comes out at 0.32; at 0.35 the power is 0.42.
+  check: plan/stopping-oc.json
+
+detectable_difference:
+  points: 15
+  power: 0.82
+  disagreement: 0.35
+  rule: A difference below 15 points is not interpreted. "no_difference" and "no_decision" do not show that the arms are equal.
+
+call_cap:
+  brief_total: 2000
+  probe: 4
+  pilot: 360
+  ab: 400
+  aa: 400
+
+guard_metrics:
+  unparsable_answers: count per arm of the tasks used
+  cost_per_task_usd: mean per arm over the tasks used
+  price_usd_per_million_input_tokens: "0.065"
+  price_usd_per_million_output_tokens: "0.26"
+  price_source: third-party estimate, reference-ds-stack.md, A6
+  use: Reported next to the decision. They never change it.
+
+descriptive:
+  interval: t interval on per-task differences over the tasks used. It is labelled descriptive, because an interval after an early stop is biased.
+  pass_rates: count per arm with a Clopper-Pearson interval, labelled descriptive
+
+baseline:
+  arm: rules
+  definition: labsim.triage_rules.predict, a fixed rule set without a model that reads x_01 to x_10
+  rules_sha256: TO_FILL after the freeze of labsim v1
+  calls: 0
+  reported: on the tasks used and on all 200 test tasks, outside the primary comparison
+
+pilot:
+  suite: b16-pilot
+  split: development
+  arms: [A, B]
+  trials_per_task: 3
+  purpose: Estimates the share of tasks on which A and B disagree and the correlation between trials of one task. It never changes the prompts, the stopping rule or the decision.
+
+aa:
+  suite: b16-aa
+  split: test
+  arms: [A]
+  trials_per_task: 2
+  order: All tasks once, then all tasks a second time.
+  stopping: none, all 200 tasks
+  purpose: Shows on how many tasks one configuration disagrees with itself. The stopping rule is replayed on it as a negative control, second run against first. Not a comparison of prompts.
+
+probe:
+  suite: b16-probe
+  purpose: Four calls on a made-up incident before the tag. No result rows, not a measurement.
+
+deviations: plan/deviations.md

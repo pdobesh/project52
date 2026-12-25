@@ -1,0 +1,5 @@
+roles:
+  rl-ds-fn-model:
+    description: "Planted for a test."
+    trust:
+      - service: ec2.amazonaws.com

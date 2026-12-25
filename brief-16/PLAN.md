@@ -3,10 +3,10 @@
 Stav: hotovo
 
 Znění porovnané s originály v repozitáři schválil vlastník 2026-12-24 a týž den rozhodl i otázky 1 až
-4 a 6 až 14; jsou zapracované. V oddílu [Rozhodne vlastník](#rozhodne-vlastník) zbývá otázka 5, která
-čeká na konec omezení na plány.
+4 a 6 až 14; jsou zapracované. Omezení na plány vlastník zrušil 2026-12-24, tím padá i otázka 5. Co je
+od té doby postavené a co zbývá, je v oddílu [Stav stavby](#stav-stavby-2026-12-25).
 
-Zadání je [BRIEF.md](BRIEF.md) a nemění se. Tento dokument je plán, nic z něj není postavené. Kroky 0
+Zadání je [BRIEF.md](BRIEF.md) a nemění se. Tento dokument je plán. Kroky 0
 až 19 mají stejná čísla jako v zadání; co přibylo navíc, má jméno místo čísla. Dřívější ID (A1 až
 A12, B1 až B12) převádí [tabulka čísel](#čísla-kroků).
 
@@ -19,6 +19,24 @@ interfaces čekají na schválení vlastníka.
 
 Plán je česky, soubory repozitáře budou anglicky. „Brief 5“ je `project45`, „Brief 10“ je `project50`
 (rozhodnutí 3).
+
+## Stav stavby (2026-12-25)
+
+Offline části kroků 0 až 19 jsou napsané a necommitnuté. Nic není nasazené, žádné živé volání neproběhlo.
+
+**Ověřeno ve WSL na čisté kopii:** `ci/offline.sh` celé, 1 128 testů, všechny stráže bez nálezu. `terraform test`
+ve verzi 1.17.0 prošel dřív (bootstrap 16 z 16, `16-base` 3 z 3); po posledních úpravách pravidel už neběžel.
+Bezpečnostní brána: WARN bez BLOCK, na nepushnuté commity i na soubory Briefu 16; dvě výtky k pravidlům práv a
+jedna ke stahování výsledků jsou zapracované a po nich brána znovu neběžela.
+
+**Neprošlo nebo neověřeno:**
+- Zkušební plná mřížka (ne výsledek): `t_interval` nesplnil 0,93 v 19 buňkách (30 úloh, úspěšnost 0,85).
+  Plánované živé porovnání na něm nestojí.
+- Workflow na GitHubu nikdy neběžela, bootstrap ani `16-base` nebyly nasazené, `terraform plan` pod `claude-ro`
+  na tomto stroji nedoběhl.
+- Testy Briefu 19 po změnách v `ops/` neběžely.
+
+**Postup nasazení a otevřená rozhodnutí:** `docs/runbook-first-push.md` a `DECISIONS.md`.
 
 ## Cíl
 Lab dostane jeden způsob, jak měřit agenty a modely, a ten způsob je sám změřený: simulátor `labsim`
@@ -723,7 +741,7 @@ Ostatní čtyři sessions začínají offline ze stubů podle interfaces a na ž
 Session může připravit návrhy souborů; schvaluje, commituje a pushuje jen na pokyn vlastníka. Nezávisle
 na tom může vlastník hned spustit ruční test 2 a vlnu 1 sondy (příkazy Day-0 jsou ve stacku A3).
 
-**Omezení od 2026-12-24:** podle rozhodnutí vlastníka se pracuje jen na plánech, dokud neřekne jinak.
+**Omezení z 2026-12-24** (jen plány) vlastník týž den zrušil; viz [Stav stavby](#stav-stavby-2026-12-25).
 Mimo plán zůstalo toto:
 
 - Commit 0 (`200e0a6`) je na GitHubu; brána nad ním skončila WARN bez BLOCK. Zůstává, jak je.

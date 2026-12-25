@@ -1,0 +1,88 @@
+{
+  "brief": {
+    "design_gain": {
+      "mean_tasks": 104,
+      "p_B": 0.82
+    },
+    "gain_10_points": {
+      "p_B": 0.47
+    },
+    "gain_10_points_lower_disagreement": {
+      "p_B": 0.47
+    },
+    "no_difference": {
+      "mean_tasks": 74,
+      "p_B": 0.018
+    }
+  },
+  "cases": {
+    "design_gain": {
+      "exact": {
+        "mean_tasks": 103.79,
+        "p_B": 0.82606,
+        "p_no_decision": 0.11496,
+        "p_no_difference": 0.05898
+      },
+      "p_only_a": 0.1,
+      "p_only_b": 0.25,
+      "simulated": {
+        "mean_tasks": 104.01,
+        "stopped_B": 82525,
+        "stopped_no_decision": 11624,
+        "stopped_no_difference": 5851
+      }
+    },
+    "gain_10_points": {
+      "exact": {
+        "mean_tasks": 127.92,
+        "p_B": 0.41655,
+        "p_no_decision": 0.30085,
+        "p_no_difference": 0.28261
+      },
+      "p_only_a": 0.125,
+      "p_only_b": 0.225,
+      "simulated": {
+        "mean_tasks": 127.76,
+        "stopped_B": 41789,
+        "stopped_no_decision": 29918,
+        "stopped_no_difference": 28293
+      }
+    },
+    "gain_10_points_lower_disagreement": {
+      "exact": {
+        "mean_tasks": 131.25,
+        "p_B": 0.46518,
+        "p_no_decision": 0.31806,
+        "p_no_difference": 0.21677
+      },
+      "p_only_a": 0.11,
+      "p_only_b": 0.21,
+      "simulated": {
+        "mean_tasks": 131.39,
+        "stopped_B": 46405,
+        "stopped_no_decision": 32061,
+        "stopped_no_difference": 21534
+      }
+    },
+    "no_difference": {
+      "exact": {
+        "mean_tasks": 74.27,
+        "p_B": 0.01764,
+        "p_no_decision": 0.04616,
+        "p_no_difference": 0.9362
+      },
+      "p_only_a": 0.175,
+      "p_only_b": 0.175,
+      "simulated": {
+        "mean_tasks": 74.18,
+        "stopped_B": 1776,
+        "stopped_no_decision": 4563,
+        "stopped_no_difference": 93661
+      }
+    }
+  },
+  "runs": 100000,
+  "schema": "stopping-oc/v1",
+  "seed": 20270116,
+  "source": "sim"
+}

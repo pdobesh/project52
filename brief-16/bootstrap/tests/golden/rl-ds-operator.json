@@ -1,0 +1,157 @@
+{
+  "exclusive_inline": [
+    "rl-ds-operator"
+  ],
+  "inline_policies": {
+    "rl-ds-operator": {
+      "Statement": [
+        {
+          "Action": "s3:ListBucket",
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1"
+          ],
+          "Sid": "ListBuckets"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:GetObjectVersion"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/*"
+          ],
+          "Sid": "ReadObjects"
+        },
+        {
+          "Action": [
+            "dynamodb:DescribeTable",
+            "dynamodb:GetItem",
+            "dynamodb:Query"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-registry",
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-locks",
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-budget"
+          ],
+          "Sid": "ReadTables"
+        },
+        {
+          "Action": "ssm:GetParameter",
+          "Effect": "Allow",
+          "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/bedrock/rpm_cap",
+          "Sid": "ReadRpmCap"
+        },
+        {
+          "Action": "iam:GetRole",
+          "Effect": "Allow",
+          "Resource": "arn:aws:iam::<ACCT>:role/rl/ds/rl-ds-fn-*",
+          "Sid": "FindFunctionRoles"
+        },
+        {
+          "Effect": "Deny",
+          "NotAction": [
+            "iam:PassRole",
+            "iam:GetRole",
+            "iam:GetRolePolicy",
+            "iam:ListRolePolicies",
+            "iam:ListAttachedRolePolicies",
+            "iam:ListRoleTags"
+          ],
+          "Resource": "arn:aws:iam::<ACCT>:*",
+          "Sid": "DenyIamWrites"
+        },
+        {
+          "Action": "s3:*",
+          "Effect": "Deny",
+          "Resource": [
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1",
+            "arn:aws:s3:::tfstate-<ACCT>-eu-north-1/*"
+          ],
+          "Sid": "DenyTerraformState"
+        },
+        {
+          "Action": [
+            "s3:GetObject",
+            "s3:GetObjectVersion"
+          ],
+          "Effect": "Deny",
+          "Resource": "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/*",
+          "Sid": "DenyReadingHoldout"
+        },
+        {
+          "Action": [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"
+          ],
+          "Effect": "Deny",
+          "Resource": "*",
+          "Sid": "DenyModelCalls"
+        },
+        {
+          "Action": [
+            "lambda:AddLayerVersionPermission",
+            "lambda:CreateFunctionUrlConfig",
+            "lambda:UpdateFunctionUrlConfig",
+            "s3:PutAccountPublicAccessBlock",
+            "s3:PutBucketAcl",
+            "s3:PutObjectAcl"
+          ],
+          "Effect": "Deny",
+          "Resource": "*",
+          "Sid": "DenyOpeningToOthers"
+        },
+        {
+          "Action": "lambda:AddPermission",
+          "Condition": {
+            "StringNotEquals": {
+              "lambda:Principal": "events.amazonaws.com"
+            }
+          },
+          "Effect": "Deny",
+          "Resource": "*",
+          "Sid": "DenyOtherCallersOfFunctions"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [
+    "rl-ds-operator-brief-16",
+    "rl-ds-operator-brief-18",
+    "rl-ds-operator-brief-19",
+    "rl-ds-operator-brief-20",
+    "rl-ds-pass-role"
+  ],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRole",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": [
+            "arn:aws:iam::<ACCT>:user/owner"
+          ]
+        },
+        "Sid": "OwnerOperatorIdentities"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

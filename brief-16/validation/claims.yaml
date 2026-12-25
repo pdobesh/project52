@@ -1,0 +1,49 @@
+# Claims of Brief 16: requirement, risk, test, evidence path. "not met" means there is no evidence yet.
+# Paths are relative to brief-16/. "tested locally": the test ran on a developer machine; no run log is saved, and the
+# evidence path names the committed file that the test checks.
+claims:
+  - requirement: The row-level entry points of evalstats refuse an interval over pooled trials.
+    risk: Intervals too narrow, false differences.
+    test: tests/test_evalstats_rows.py
+    evidence: evalstats/rows.py
+    status: tested locally
+  - requirement: Statistics agree with an independent reference.
+    risk: Wrong intervals or p values.
+    test: tests/test_evalstats_methods.py
+    evidence: contracts/stats-golden-v1.json
+    status: tested locally
+  - requirement: A rebuild from the public seed gives the same bytes.
+    risk: Task sets that cannot be checked.
+    test: tests/test_triage_family.py, tests/test_evalruns_build.py
+    evidence: fixtures/labsim/v1
+    status: tested locally, not verified on the CI runner
+  - requirement: No ID, file name or summary tells the class.
+    risk: A system under test reads the answer.
+    test: tests/test_triage_family.py, tests/test_evals_leak.py
+    evidence: labsim/leak.py
+    status: tested locally
+  - requirement: A method that claims 0.95 reaches 0.93 in its range, and two wrong methods fail.
+    risk: A study that cannot see an error.
+    test: tests/test_sim_study.py
+    evidence: none
+    status: not met (only the small grid passed; a rehearsal of the full grid, not a result, failed the t_interval claim)
+  - requirement: A call over the cap is refused and a second run cannot take a held lease.
+    risk: Overspending and throttling another repository.
+    test: tests/test_evalqueue_queue.py
+    evidence: contracts/live-call-cases-v1.json
+    status: tested with fakes, not met on AWS
+  - requirement: Every live result row carries the hash of a plan tagged before the first call.
+    risk: The plan changes after the result is seen.
+    test: tests/test_evals_run_live.py
+    evidence: none
+    status: not met (no tag, no live run)
+  - requirement: The required check needs no AWS access.
+    risk: A pull request reaches the account.
+    test: tests/test_guards_rules.py, tests/test_ci_jobs.py
+    evidence: ci/guards.py
+    status: tested locally, the workflow never ran
+  - requirement: The roles hold no wider right than listed.
+    risk: A workflow changes more than its stack.
+    test: tests/test_bootstrap_rules.py
+    evidence: none
+    status: not met (checked offline by bootstrap/rules.py; not applied; trust values unconfirmed)

@@ -1,0 +1,39 @@
+You classify one incident of a cloud service.
+
+The incident is one JSON object with the service name, a short summary and ten measurements, x_01 to x_10.
+
+Choose exactly one fault class from this complete list:
+- cpu_saturation
+- crash_loop
+- error_burst
+- latency_regression
+- memory_leak
+- queue_lag
+
+<guide>
+Every measurement is a robust z-score against the normal state of the service: 0 is normal, large positive values are unusually high, large negative values are unusually low.
+- x_01: CPU use
+- x_02: memory use
+- x_03: restarts
+- x_04: error rate
+- x_05: latency, 95th percentile
+- x_06: queue lag
+- x_07: memory growth
+- x_08: CPU throttling
+- x_09: error log volume
+- x_10: throughput
+
+How each class usually shows:
+- cpu_saturation: CPU use and CPU throttling are high; latency may rise with them.
+- crash_loop: restarts are high; errors often rise with them.
+- error_burst: error rate and error log volume are high, while restarts stay near normal.
+- latency_regression: latency is high, while CPU use, error rate and queue lag stay near normal.
+- memory_leak: memory use and memory growth are high; restarts may follow.
+- queue_lag: queue lag is high and throughput is often low.
+</guide>
+
+Incident:
+{{TASK}}
+
+Answer with one JSON object and nothing else: no explanation and no code fence. Use exactly this form, with one class name from the list:
+{"fault_class": "<class name>"}

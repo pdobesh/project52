@@ -1,0 +1,216 @@
+{
+  "attached_to": [
+    "rl-ds-ci-apply"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": [
+          "lambda:GetFunction",
+          "lambda:GetFunctionConfiguration",
+          "lambda:GetFunctionCodeSigningConfig",
+          "lambda:GetFunctionEventInvokeConfig",
+          "lambda:GetPolicy",
+          "lambda:ListVersionsByFunction",
+          "lambda:ListTags"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor:*"
+        ],
+        "Sid": "B19ReadFunction"
+      },
+      {
+        "Action": [
+          "events:DescribeRule",
+          "events:ListTargetsByRule",
+          "events:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:events:eu-north-1:<ACCT>:rule/rl-ds-monitor",
+        "Sid": "B19ReadRule"
+      },
+      {
+        "Action": [
+          "cloudwatch:DescribeAlarms",
+          "cloudwatch:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-data-drift",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-prediction-drift",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-accuracy",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-heartbeat"
+        ],
+        "Sid": "B19ReadAlarms"
+      },
+      {
+        "Action": "logs:ListTagsForResource",
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-monitor",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-monitor:*"
+        ],
+        "Sid": "B19ReadLogGroup"
+      },
+      {
+        "Action": "logs:DescribeLogGroups",
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B19FindLogGroups"
+      },
+      {
+        "Action": [
+          "ssm:GetParameter",
+          "ssm:GetParameters",
+          "ssm:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/monitor/enabled",
+        "Sid": "B19ReadSwitch"
+      },
+      {
+        "Action": "ssm:DescribeParameters",
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "B19FindParameters"
+      },
+      {
+        "Action": [
+          "lambda:CreateFunction",
+          "lambda:UpdateFunctionCode",
+          "lambda:UpdateFunctionConfiguration",
+          "lambda:DeleteFunction",
+          "lambda:PublishVersion",
+          "lambda:PutFunctionEventInvokeConfig",
+          "lambda:UpdateFunctionEventInvokeConfig",
+          "lambda:DeleteFunctionEventInvokeConfig",
+          "lambda:RemovePermission",
+          "lambda:TagResource",
+          "lambda:UntagResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor:*"
+        ],
+        "Sid": "B19WriteFunction"
+      },
+      {
+        "Action": "lambda:AddPermission",
+        "Condition": {
+          "StringEquals": {
+            "lambda:Principal": "events.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-monitor:*"
+        ],
+        "Sid": "B19LetTheRuleCall"
+      },
+      {
+        "Action": [
+          "events:PutRule",
+          "events:EnableRule",
+          "events:DisableRule",
+          "events:DeleteRule",
+          "events:PutTargets",
+          "events:RemoveTargets",
+          "events:TagResource",
+          "events:UntagResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:events:eu-north-1:<ACCT>:rule/rl-ds-monitor",
+        "Sid": "B19WriteRule"
+      },
+      {
+        "Action": [
+          "cloudwatch:PutMetricAlarm",
+          "cloudwatch:DeleteAlarms",
+          "cloudwatch:TagResource",
+          "cloudwatch:UntagResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-data-drift",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-prediction-drift",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-accuracy",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-monitor-heartbeat"
+        ],
+        "Sid": "B19WriteAlarms"
+      },
+      {
+        "Action": [
+          "logs:CreateLogGroup",
+          "logs:PutRetentionPolicy",
+          "logs:DeleteRetentionPolicy",
+          "logs:DeleteLogGroup",
+          "logs:TagResource",
+          "logs:UntagResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-monitor",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-monitor:*"
+        ],
+        "Sid": "B19WriteLogGroup"
+      },
+      {
+        "Action": [
+          "ssm:PutParameter",
+          "ssm:DeleteParameter",
+          "ssm:AddTagsToResource",
+          "ssm:RemoveTagsFromResource"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/monitor/enabled",
+        "Sid": "B19WriteSwitch"
+      },
+      {
+        "Action": [
+          "s3:GetObject",
+          "s3:PutObject"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/packages/19-monitor/*",
+        "Sid": "B19Package"
+      },
+      {
+        "Action": "s3:ListBucket",
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          },
+          "StringLike": {
+            "s3:prefix": [
+              "packages/19-monitor/*"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1",
+        "Sid": "B19ListPackages"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}
