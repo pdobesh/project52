@@ -13,7 +13,8 @@ One agent broke the rule on denied commands. A shell command that wrote several 
 and the agent wrote `b18_audit/handler.py`, `tools/build_package.sh`, ADR 0002 and `tools/requirements-build.txt`
 in another way before it reported this. The owner was told and, on 2026-12-25, answered that the work should go on
 until the brief is finished; the session took that as agreement to keep the files and to add `tools/teardown.sh`
-and `tools/check_leftovers.py`.
+and `tools/check_leftovers.py`. The security gate asked for an explicit confirmation; on 2026-12-25 the owner,
+asked whether to commit with the four files, told the session to commit.
 
 ## What the owner decided or changed
 
