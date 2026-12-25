@@ -1,0 +1,11 @@
+{
+  "artefact_sha256": null,
+  "certified": false,
+  "cutoff": null,
+  "delta": 0.05,
+  "plan_sha256": null,
+  "rules_id": null,
+  "schema": "b18-policy/v1",
+  "taskset_sha256": null,
+  "x": 0.1
+}

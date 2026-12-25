@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "b18-policy-v1",
+  "title": "Decision policy of Brief 18",
+  "type": "object",
+  "required": ["schema", "certified", "cutoff", "x", "delta", "taskset_sha256", "artefact_sha256", "plan_sha256", "rules_id"],
+  "properties": {
+    "schema": {"const": "b18-policy/v1"},
+    "certified": {"type": "boolean"},
+    "cutoff": {"type": ["number", "null"]},
+    "x": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "delta": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+    "taskset_sha256": {"$ref": "#/$defs/h"},
+    "artefact_sha256": {"$ref": "#/$defs/h"},
+    "plan_sha256": {"$ref": "#/$defs/h"},
+    "rules_id": {"type": ["string", "null"], "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"cutoff": {"type": "number"}}},
+      "then": {
+        "properties": {
+          "taskset_sha256": {"type": "string"},
+          "artefact_sha256": {"type": "string"},
+          "plan_sha256": {"type": "string"},
+          "rules_id": {"type": "string"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"certified": {"const": true}}},
+      "then": {"properties": {"cutoff": {"type": "number"}}}
+    }
+  ],
+  "$defs": {"h": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}}
+}

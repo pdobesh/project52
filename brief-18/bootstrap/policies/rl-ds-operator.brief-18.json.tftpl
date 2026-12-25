@@ -1,0 +1,93 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "B18UploadSealedLabels",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:${partition}:s3:::${holdout_bucket}/labsim/triage-v1/labels.holdout.ndjson",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "B18Replay",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-decide"
+    },
+    {
+      "Sid": "B18ListReplay",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "StringLike": {
+          "s3:prefix": [
+            "decisions/*",
+            "audit/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "B18ReadReplay",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:${partition}:s3:::${runs_bucket}/decisions/*",
+        "arn:${partition}:s3:::${runs_bucket}/audit/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "B18CreateProbeBucket",
+      "Effect": "Allow",
+      "Action": "s3:CreateBucket",
+      "Resource": "arn:${partition}:s3:::rl-ds-probe-b18-${account_id}-${region}"
+    },
+    {
+      "Sid": "B18ProbeBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutBucketPolicy",
+        "s3:GetBucketPolicy",
+        "s3:DeleteBucketPolicy",
+        "s3:ListBucket",
+        "s3:ListBucketVersions",
+        "s3:DeleteBucket"
+      ],
+      "Resource": "arn:${partition}:s3:::rl-ds-probe-b18-${account_id}-${region}",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "B18ProbeObject",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion"
+      ],
+      "Resource": "arn:${partition}:s3:::rl-ds-probe-b18-${account_id}-${region}/probe/object.txt",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    }
+  ]
+}

@@ -4,6 +4,28 @@ Stav: hotovo (revizi srovnanou s originály a se schváleným `docs/lab-settings
 
 Podklady: zadání je `brief-18/BRIEF.md` (originál, nemění se). Pravidla jsou v `CLAUDE.md`, názvy a schémata v `ds-interfaces-v1.md` (dál „interfaces“), verze, limity a testy sondy v `reference-ds-stack.md` (dál „stack“). `docs/lab-settings.md` (dál „lab-settings“) schválil vlastník 24. 12. 2026: u nastavení má přednost před plánem, u jmen platí interfaces. Rozhodnutí vlastníka 1 až 8 a očíslované nerozhodnuté body jsou v `review/rozhodnuti-vlastnika-2026-12-24.md`. Nálezy B18-01 až B18-25 jsou z `review/konzistence-2026-12-24.md`; čísla řádků v ní platí pro starší znění plánu. Tvar příkazů pro vlastníka a porovnání nastavení s `project50` jsou v `review/nastaveni-z-project50-2026-12-24.md`.
 
+## Stav realizace (25. 12. 2026)
+Na slovo vlastníka v této session (25. 12. 2026) je offline část všech kroků napsaná v `brief-18/`. Nic neběželo v AWS ani na GitHubu, žádné živé volání, tag ani push. Výsledky (`results/`) neexistují a všechna tvrzení ve `validation/claims.yaml` jsou „not met“. Věta „Realizace: žádný kód“ v Rozsahu platí jen pro tento dokument jako plán.
+
+**Zjištění z realizace proti plánu**
+- Demo na stubu vypíše „nic certifikováno“: stub má 60 úloh, první cut-off jich pustí jen asi 10 z 36, ne aspoň 29 (krok 1 to chce na zlatých úlohách skutečné sady).
+- Pátý řádek plánovací tabulky (200 úloh) vyšel 0,427 / 0,319, zadání má 0,45 / 0,29; příčina není známá. Naivní ladění se zlatými cut-offy poruší cíl v 0,24 (200 úloh) a 0,095 (800), ne 0,22 a 0,05.
+- Falešný poplach CUSUM vyšel 0,0549 (krok D2 čeká 0,057 ± 0,01).
+- Replay v kroku 16 se odhaduje na 80 až 100 minut proti 60; skript po 50 minutách nezačne další stream a stejným příkazem naváže.
+- Všech 40 streamů sdílí tytéž úlohy, meze drillu proto neplatí pro nové úlohy.
+- Labely splitu `test` sady `triage-llm-v1` čtou Briefy 16 a 17 už před tagem; ochrana tagem pro ně platí jen uvnitř Briefu 18.
+- `terraform destroy` stacku `18-decide` dělá vlastník lokálně: základ `rl-ds-ci-apply` zakazuje `DeleteTable` a mazání holdout bucketu.
+- Test odepřeného čtení pod operátorem sám neprokazuje bucket policy (Deny může hlásit jeho role). Test pod apply rolí tělo objektu zahodí a hlásí jen povoleno nebo odepřeno.
+
+**Čeká na vlastníka**
+- Před tagem `plan-b18-v1`: prompt a teplota 0,7, mez kouřového běhu 36 čitelných ze 40, tempo a dávky replaye.
+- Otevřené otázky 9, 11, 12, 19 a 20.
+- Nově: pád skórování po zápisu počítadla (návrh: neopakovat, „not met“); smí-li operátor mazat verze objektu s labely a zapisovat `/rl/ds/cascade/mode` (zatím ani jedno); zkopírování `handover/holdout-score.yml` do `.github/workflows/`; přijetí ADR 0001 a 0002.
+
+**Čeká na jiné sessions**
+- Brief 16: zmrazené `triage-v1` (se splitem holdout a `holdout_labels_sha256`) a `triage-llm-v1`, `tools/oidc_env.sh --claims-only`, `bootstrap/rules.py` s číslicemi ve jménu sondy, `PROBE_ARN` pro operátora.
+- Brief 17: `golden-ids-v1.txt` a `predictions-v1.ndjson`.
+
 ## Cíl
 Rozplánovat realizaci Briefu 18 do dvou sessions tak, aby bylo předem dané pořadí kroků, kdo který krok dělá (session, nebo vlastník), na čem krok závisí a čím se ověří. Plán má také předem ukázat, kde se od zadání odchyluje a proč, a co zadání ani reference nerozhodují.
 
@@ -41,7 +63,7 @@ Kroky nesou čísla ze zadání: 0 až 9 je Session A, 10 až 18 Session B. Dř�
 
 Časy jsou můj odhad. Session A vychází na 360 a Session B na 355 minut, tedy asi o hodinu víc než „zhruba pět hodin“ ze zadání. Vlastník to 24. 12. 2026 přijal (otázka 14).
 
-**Bezpečnostní brána.** Podle `CLAUDE.md` běží `public-repo-security` před každým pushem a před commitem, který mění `.github/workflows/`, `bootstrap/`, `infra/`, `evals/`, politiky, fixtures, výsledky, `tools/`, `ops/` nebo `probe.yaml`. V tabulkách je to slovo „brána“; počítám asi 5 minut na běh. BLOCK zastaví commit, WARN chce souhlas vlastníka. Důkazy z AWS se před uložením maskují (`<ACCT>`).
+**Bezpečnostní brána.** `public-repo-security` běží před každým pushem a před commitem cest, které vyjmenovává oddíl „Security gate“ v `CLAUDE.md` (platí jeho seznam). V tabulkách je to slovo „brána“; počítám asi 5 minut na běh. BLOCK zastaví commit, WARN chce souhlas vlastníka. Důkazy z AWS se před uložením maskují (`<ACCT>`).
 
 ### Před Session A
 1. Rozhodnutí vlastníka k bodům 13 až 18 (otázky 4 až 8 a 14) a ke jménu pomocného bucketu sondy (otázka 16): hotovo 24. 12. 2026.

@@ -1,0 +1,79 @@
+# What Brief 18 asks the shared probe to call. The format is described in brief-16/probe.yaml. Only the owner runs it,
+# as rl-ds-operator, after 16-base.
+
+version: 1
+brief: brief-18
+
+tests:
+  - id: b18-one-reader-bucket-policy
+    title: A bucket policy that denies reading to everybody but one role
+    wave: 2
+    writes: true
+    costs: true
+    steps:
+      - service: s3
+        operation: create_bucket
+        parameters:
+          Bucket: rl-ds-probe-b18-${account_id}-eu-north-1
+          CreateBucketConfiguration: {LocationConstraint: "${region}"}
+      - service: s3
+        operation: put_object
+        parameters: {Bucket: "rl-ds-probe-b18-${account_id}-eu-north-1", Key: probe/object.txt, Body: probe}
+      # Positive control: the operator may read here, so the refusal below comes from the bucket policy.
+      - service: s3
+        operation: get_object
+        parameters: &object {Bucket: "rl-ds-probe-b18-${account_id}-eu-north-1", Key: probe/object.txt}
+      # The statement OnlyReaderCiHoldout of infra/18-decide/holdout.tf, with another role as the one reader: the probe
+      # tool lets a request name no other role than those of the probe functions.
+      - service: s3
+        operation: put_bucket_policy
+        parameters:
+          Bucket: rl-ds-probe-b18-${account_id}-eu-north-1
+          Policy:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: OnlyOneReader
+                Effect: Deny
+                Principal: "*"
+                Action: [s3:GetObject, s3:GetObjectVersion]
+                Resource: ["arn:aws:s3:::rl-ds-probe-b18-${account_id}-eu-north-1/*"]
+                Condition:
+                  ArnNotEquals: {"aws:PrincipalArn": "arn:aws:iam::${account_id}:role/rl/ds/rl-ds-fn-probe"}
+      # Reading the policy still works, so the Deny locks nobody out of the bucket itself. The path in `until` never
+      # exists: the four calls, 5 seconds apart, give the policy time to take effect.
+      - service: s3
+        operation: get_bucket_policy
+        parameters: {Bucket: "rl-ds-probe-b18-${account_id}-eu-north-1"}
+        retry: {until: Never, times: 4, seconds: 5}
+      - service: s3
+        operation: get_object
+        parameters: *object
+        expect: [AccessDenied]
+    cleanup:
+      - service: s3
+        operation: delete_bucket_policy
+        parameters: {Bucket: "rl-ds-probe-b18-${account_id}-eu-north-1"}
+      - service: s3
+        operation: delete_all_versions
+        parameters: *object
+      - service: s3
+        operation: delete_bucket
+        parameters: {Bucket: "rl-ds-probe-b18-${account_id}-eu-north-1"}
+    go: The object can be read before the policy and not after it (AccessDenied), and the policy can still be read.
+    decides: The bucket policy of the holdout bucket in the stack 18-decide.
+
+  - id: b18-conditional-write
+    test: a3-4
+    runs_in: brief-16
+
+  # Nova Lite and log-probabilities: the suite b16-probe asks; Brief 18 reads the fixture it saves.
+  - id: b18-nova-lite-log-probabilities
+    test: a3-6
+    runs_in: brief-16
+
+  # The first token of holdout-score.yml, printed before the role is assumed and before anything is read.
+  - id: b18-oidc-claims-ds-holdout
+    title: Claims of a token of the environment ds-holdout
+    manual: first run of holdout-score.yml, which only prints the claims
+    go: aud, sub, ref and job_workflow_ref are those in the trust policy of rl-ds-ci-holdout.
+    decides: Whether the holdout may be scored. A difference means a new apply of the bootstrap first.

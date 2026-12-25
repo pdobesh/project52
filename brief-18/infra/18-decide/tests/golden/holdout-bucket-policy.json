@@ -1,0 +1,44 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1",
+        "arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/*"
+      ],
+      "Condition": { "Bool": { "aws:SecureTransport": "false" } }
+    },
+    {
+      "Sid": "OnlyReaderCiHoldout",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectAttributes",
+        "s3:GetObjectTorrent",
+        "s3:GetObjectVersion",
+        "s3:GetObjectVersionAttributes",
+        "s3:GetObjectVersionForReplication",
+        "s3:GetObjectVersionTorrent"
+      ],
+      "Resource": ["arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/*"],
+      "Condition": {
+        "ArnNotEquals": { "aws:PrincipalArn": "arn:aws:iam::<ACCT>:role/rl/ds/rl-ds-ci-holdout" }
+      }
+    },
+    {
+      "Sid": "OnlyWriterOperator",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:PutObject",
+      "Resource": ["arn:aws:s3:::rl-ds-holdout-<ACCT>-eu-north-1/*"],
+      "Condition": {
+        "ArnNotEquals": { "aws:PrincipalArn": "arn:aws:iam::<ACCT>:role/rl/ds/rl-ds-operator" }
+      }
+    }
+  ]
+}

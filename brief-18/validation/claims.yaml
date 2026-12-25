@@ -1,0 +1,63 @@
+# Acceptance checks of brief-18/BRIEF.md, one claim each.
+# Part of a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA draft framework;
+# no regulated use; synthetic data.
+# status is `met` only when every evidence path exists; otherwise `not met`, and `open` says what is missing.
+# The fields id, status and open are a proposal; the brief names requirement, risk, test and evidence path.
+schema: b18-claims/v1
+claims:
+  - id: B18-C1
+    requirement: CI is green without AWS. The certificate matches the golden cases, the simulated procedure breaks the target in at most delta of the runs, and naive tuning fails.
+    risk: The bound does not hold and nobody notices.
+    test: tests/test_stats.py, tests/test_procedure.py and tests/test_sim.py in the required check
+    evidence: [tests/test_stats.py, tests/test_procedure.py, tests/test_sim.py, sim/calibrations-v1.json]
+    status: not met
+    open: No run of the required check on GitHub yet.
+  - id: B18-C2
+    requirement: The plan tag is older than the first use of calibration labels, and plan_sha256 is in every result line.
+    risk: The rule is adjusted to the result.
+    test: tools/pick_cutoffs.py --check, b18_certify.run --check, and tests/test_run.py for the hash in every line
+    evidence: [plan/plan.sha256, policy/cutoffs-v1.json, results/certificate-v1.json, results/b18-certificate.ndjson]
+    status: not met
+    open: The plan is a draft without a tag, and the certificate has not run.
+  - id: B18-C3
+    requirement: The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.
+    risk: A description is read as a guarantee.
+    test: tests/test_readme_tables.py
+    evidence: [results/certificate-v1.json, results/b18-llm-samples.ndjson, README.md]
+    status: not met
+    open: The certificate and the live run do not exist.
+  - id: B18-C4
+    requirement: One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.
+    risk: Test data is used in development.
+    test: tests/test_holdout.py offline; the second start, the two denied reads and holdout/leak_scan.py live
+    evidence: [results/holdout-score-v1.json, results/detail/holdout-custody-v1.json]
+    status: not met
+    open: The stack is not applied and the holdout is not scored.
+  - id: B18-C5
+    requirement: Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.
+    risk: A decision cannot be traced to its rule and model.
+    test: tests/test_decide.py against policy/decision-record-v1.schema.json; the replay for the live records
+    evidence: [policy/decision-record-v1.schema.json, results/detail/b18-drill.json]
+    status: not met
+    open: No live record exists.
+  - id: B18-C6
+    requirement: 20 drill and 20 control streams with exact bounds, and live alarm positions equal to the offline ones in 40 of 40 streams.
+    risk: A shift goes unnoticed, or the live chart is not the tested one.
+    test: ops/replay.py report, tests/test_replay.py
+    evidence: [results/b18-drill.ndjson, results/detail/b18-drill.json]
+    status: not met
+    open: Neither the offline drill on the frozen set nor the live replay has run.
+  - id: B18-C7
+    requirement: With the parameter unreadable or the model digest changed, the function escalates everything, shown by a test and one live record.
+    risk: A failure ends in automation.
+    test: tests/test_decide.py; the digest check of ops/replay.py live
+    evidence: [tests/test_decide.py, results/detail/b18-digest-check.json]
+    status: not met
+    open: The live record is missing. The plan makes it for the changed digest only; the unreadable parameter has a test.
+  - id: B18-C8
+    requirement: rl-ds-budget shows at most 2,000 calls.
+    risk: The shared quota and the credit are used up.
+    test: Read of the counter after the last live run
+    evidence: [results/detail/b18-budget.json]
+    status: not met
+    open: No live run, and the counter has not been read.

@@ -1,0 +1,40 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "<ACCT>"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/decisions/*",
+      "Sid": "Decisions"
+    },
+    {
+      "Action": "dynamodb:PutItem",
+      "Effect": "Allow",
+      "Resource": "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-escalations",
+      "Sid": "QueueForAPerson"
+    },
+    {
+      "Action": "ssm:GetParameter",
+      "Effect": "Allow",
+      "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/cascade/mode",
+      "Sid": "ReadMode"
+    },
+    {
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-decide:*",
+      "Sid": "WriteLog"
+    }
+  ],
+  "Version": "2012-10-17"
+}
