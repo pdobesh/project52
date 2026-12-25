@@ -1,0 +1,238 @@
+{
+  "Statement": [
+    {
+      "Action": [
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroupRules",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeVpcs"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "eu-north-1"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "*",
+      "Sid": "B20Ec2Describe"
+    },
+    {
+      "Action": "ec2:DescribeVpcAttribute",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/ManagedBy": "20-sandbox",
+          "aws:ResourceTag/Repo": "project52"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:<ACCT>:vpc/*",
+      "Sid": "B20VpcAttribute"
+    },
+    {
+      "Action": [
+        "lambda:GetFunction",
+        "lambda:GetFunctionCodeSigningConfig",
+        "lambda:GetFunctionConfiguration",
+        "lambda:ListTags",
+        "lambda:ListVersionsByFunction"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-sandbox",
+        "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-analyst"
+      ],
+      "Sid": "B20FunctionsRead"
+    },
+    {
+      "Action": [
+        "logs:DescribeLogGroups",
+        "ssm:DescribeParameters"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "eu-north-1"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "*",
+      "Sid": "B20ListOnly"
+    },
+    {
+      "Action": "logs:ListTagsForResource",
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-sandbox",
+        "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-analyst"
+      ],
+      "Sid": "B20LogGroupTags"
+    },
+    {
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:ListTagsForResource"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/agent/enabled",
+      "Sid": "B20SwitchRead"
+    },
+    {
+      "Action": "ec2:CreateVpc",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/ManagedBy": "20-sandbox",
+          "aws:RequestTag/Repo": "project52"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:<ACCT>:vpc/*",
+      "Sid": "B20CreateVpc"
+    },
+    {
+      "Action": [
+        "ec2:CreateSecurityGroup",
+        "ec2:CreateSubnet"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/ManagedBy": "20-sandbox",
+          "aws:RequestTag/Repo": "project52"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:ec2:eu-north-1:<ACCT>:security-group/*",
+        "arn:aws:ec2:eu-north-1:<ACCT>:subnet/*"
+      ],
+      "Sid": "B20CreateInVpcNew"
+    },
+    {
+      "Action": [
+        "ec2:CreateSecurityGroup",
+        "ec2:CreateSubnet",
+        "ec2:GetSecurityGroupsForVpc"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/ManagedBy": "20-sandbox",
+          "aws:ResourceTag/Repo": "project52"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:ec2:eu-north-1:<ACCT>:vpc/*",
+      "Sid": "B20CreateInVpcParent"
+    },
+    {
+      "Action": "ec2:CreateTags",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/ManagedBy": "20-sandbox",
+          "aws:RequestTag/Repo": "project52",
+          "ec2:CreateAction": [
+            "CreateSecurityGroup",
+            "CreateSubnet",
+            "CreateVpc"
+          ]
+        }
+      },
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:ec2:eu-north-1:<ACCT>:vpc/*",
+        "arn:aws:ec2:eu-north-1:<ACCT>:subnet/*",
+        "arn:aws:ec2:eu-north-1:<ACCT>:security-group/*"
+      ],
+      "Sid": "B20TagOnCreate"
+    },
+    {
+      "Action": [
+        "ec2:DeleteSecurityGroup",
+        "ec2:DeleteSubnet",
+        "ec2:DeleteVpc",
+        "ec2:ModifyVpcAttribute",
+        "ec2:RevokeSecurityGroupEgress"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/ManagedBy": "20-sandbox",
+          "aws:ResourceTag/Repo": "project52"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:ec2:eu-north-1:<ACCT>:vpc/*",
+        "arn:aws:ec2:eu-north-1:<ACCT>:subnet/*",
+        "arn:aws:ec2:eu-north-1:<ACCT>:security-group/*"
+      ],
+      "Sid": "B20NetworkOwn"
+    },
+    {
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionConfiguration"
+      ],
+      "Condition": {
+        "Null": {
+          "lambda:VpcIds": "false"
+        }
+      },
+      "Effect": "Allow",
+      "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-sandbox",
+      "Sid": "B20SandboxInVpc"
+    },
+    {
+      "Action": [
+        "lambda:CreateFunction",
+        "lambda:UpdateFunctionConfiguration"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-analyst",
+      "Sid": "B20AnalystConfig"
+    },
+    {
+      "Action": [
+        "lambda:DeleteFunction",
+        "lambda:TagResource",
+        "lambda:UntagResource",
+        "lambda:UpdateFunctionCode"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-sandbox",
+        "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-analyst"
+      ],
+      "Sid": "B20FunctionsWrite"
+    },
+    {
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:TagResource",
+        "logs:UntagResource"
+      ],
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-sandbox",
+        "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-sandbox:*",
+        "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-analyst",
+        "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-analyst:*"
+      ],
+      "Sid": "B20LogGroups"
+    },
+    {
+      "Action": [
+        "ssm:AddTagsToResource",
+        "ssm:DeleteParameter",
+        "ssm:PutParameter",
+        "ssm:RemoveTagsFromResource"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/agent/enabled",
+      "Sid": "B20Switch"
+    }
+  ],
+  "Version": "2012-10-17"
+}

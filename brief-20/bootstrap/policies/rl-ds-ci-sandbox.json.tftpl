@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeAnalyst",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-analyst"
+    },
+    {
+      "Sid": "WriteDrills",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:${partition}:s3:::${runs_bucket}/sandbox-drills/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        },
+        "Null": {
+          "s3:if-none-match": "false"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "Statement": [
+    {
+      "Action": "lambda:InvokeFunction",
+      "Effect": "Allow",
+      "Resource": "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-analyst",
+      "Sid": "B20InvokeAnalyst"
+    },
+    {
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:PutParameter"
+      ],
+      "Effect": "Allow",
+      "Resource": "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/agent/enabled",
+      "Sid": "B20Switch"
+    }
+  ],
+  "Version": "2012-10-17"
+}

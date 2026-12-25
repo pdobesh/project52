@@ -1,0 +1,16 @@
+# The new roles of Brief 20 under /rl/ds/. The format is in brief-16/bootstrap/policies/README.md.
+# The parts for roles of Brief 16 are the files policies/<role>.brief-20.json.tftpl.
+
+roles:
+  rl-ds-fn-sandbox:
+    description: "Brief 20: runs untrusted code; may only write its own logs."
+    trust:
+      - service: lambda.amazonaws.com
+  rl-ds-fn-analyst:
+    description: "Brief 20: the only caller of the sandbox."
+    trust:
+      - service: lambda.amazonaws.com
+  rl-ds-ci-sandbox:
+    description: "Brief 20: sandbox-drills.yml runs the sandbox drills."
+    trust:
+      - github: {ref: refs/heads/main, workflow_file: sandbox-drills.yml}
