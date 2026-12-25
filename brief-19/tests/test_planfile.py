@@ -77,6 +77,7 @@ def repo(tmp_path):
     taskset.mkdir(parents=True)
     (root / "plan").mkdir()
     (root / "b19_monitor").mkdir()
+    (root / "b19_score").mkdir()
     plan = planfile.parse_plan(REAL)
     dgp = {"drift_types": {k: {"size": v} for k, v in plan["design"]["sizes"].items()}}
     (taskset / "dgp.yaml").write_text(json.dumps(dgp))

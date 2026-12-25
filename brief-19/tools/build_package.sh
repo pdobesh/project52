@@ -39,7 +39,8 @@ find "$stage" -path '*.dist-info/*' -type f ! -name METADATA ! -iname '*licen[cs
 find "$stage" -depth -type d -empty -delete
 
 # Leak check: nothing that knows labels, the injection or the scoring.
-if find "$stage/b19_monitor" "$stage/plan" -type f | grep -Ei 'label|dgp|inject|manifest|drill|demo|scorer|baselines'; then
+# Relative paths: the name of the temporary folder must not decide.
+if (cd "$stage" && find b19_monitor plan -type f) | grep -Ei 'label|dgp|inject|manifest|drill|demo|scorer|baselines'; then
     echo "forbidden file in the package" >&2
     exit 1
 fi

@@ -53,7 +53,10 @@ class FakeS3:
         self.writes.append(Key)
         return {"ETag": self.objects[Key][1]}
 
-    def list_objects_v2(self, Bucket, Prefix, Delimiter, ContinuationToken="0"):
+    def list_objects_v2(self, Bucket, Prefix, Delimiter=None, ContinuationToken="0", MaxKeys=None):
+        if Delimiter is None:
+            found = sorted(key for key in self.objects if key.startswith(Prefix))[:MaxKeys]
+            return {"Contents": [{"Key": key} for key in found], "IsTruncated": False}
         names = sorted({Prefix + key[len(Prefix):].split(Delimiter)[0] + Delimiter
                         for key in self.objects if key.startswith(Prefix)})
         start = int(ContinuationToken)
@@ -349,3 +352,13 @@ def test_live_equals_offline_with_the_real_monitor(tmp_path):
     live.invoke(plenty)
     lines = s3.objects[f"monitor/{RUN}/alerts.ndjson"][0].splitlines()
     assert [json.loads(line) for line in lines] == json.loads(json.dumps(expected))
+
+
+def test_access_denied_is_a_missing_object_only_when_the_listing_has_none():
+    s3 = FakeS3()
+    s3.fail = {"monitor/x/result.json": "AccessDenied"}
+    reader = handler.Monitor(s3, FakeSSM(), None, bucket="b")
+    assert reader._get("monitor/x/result.json") is None
+    s3.seed("monitor/x/result.json", b"{}")
+    with pytest.raises(ClientError):
+        reader._get("monitor/x/result.json")

@@ -1,11 +1,14 @@
 # Brief 19: Drift drills with a false-alarm budget
 
 <!-- b19:status:begin -->
-Status: skeleton. Nothing has been measured yet: no calibration check, no scoring, no live drill.
-No plan is hashed or tagged yet. Every result below reads "not measured yet".
+Status: the frozen set is committed; the two method tables are simulated (source `sim`).
+Not measured yet: calibration, budget check on `control_b`, drift scoring, live drills. No record of a plan tag is committed.
 <!-- b19:status:end -->
 
 Synthetic data, no regulated use.
+
+The blocks `status`, `set`, `plan`, `calibration`, `method1` and `method2` are generated from committed
+files by `b19_score/readme_blocks.py`; `ci/offline.sh` fails when one differs from a rebuild.
 
 ## 1. Problem
 
@@ -27,6 +30,7 @@ accuracy regression (its labelled error rate, with labels 3 batches late).
 
 - **Budget, fixed first:** each monitor may alarm on at most 10 of 1,000 control batches. Limits are
   set on `control_a` only and checked on `control_b`, by batches and by streams.
+- **Data:** simulated streams from a committed seed (below).
 - **Unit:** the stream. **Bounds:** exact, one-sided 95%.
 - **Detection:** within H batches of the onset, H = 5, and 15 for `gradual_ramp`. A miss is censored
   at H and stays in the table. An alarm before the onset is a false alarm.
@@ -35,10 +39,47 @@ accuracy regression (its labelled error rate, with labels 3 batches late).
 - **Order:** the plan is hashed and tagged before `control_b` and `drift` are scored and before the
   first live drill.
 
+### Frozen set
+
+<!-- b19:set:begin -->
+Frozen set `stream-v1`: 2,180,000 synthetic rows, seed 20270101, batches of 200 rows, 60 batches in a stream. The rows are not in Git; their hashes are in [`SHA256SUMS`](fixtures/labsim/v1/stream-v1/SHA256SUMS).
+Task set hash `a3f47690f1980b6170a9bc654a9738de2e5cd7316a55713211311534e1f4b316`.
+
+| Split | Streams | Rows |
+| --- | --- | --- |
+| `control_a` | 30 | 360,000 |
+| `control_b` | 30 | 360,000 |
+| `drift` | 120 | 1,440,000 |
+| `reference` | - | 20,000 |
+
+| Drift type | Size | Unit of the size |
+| --- | --- | --- |
+| `covariate_shift` | 0.5 | `sd` |
+| `gradual_ramp` | 0.05 | `sd_per_batch` |
+| `broken_feature` | 0.3 | `share_zero` |
+| `class_mix` | 0.5 | `share_largest_class` |
+| `concept_swap` | 0.24 | `share_swapped` |
+| `unseen_class` | 0.2 | `share_unseen` |
+<!-- b19:set:end -->
+
+### Plan and calibration
+
 <!-- b19:plan:begin -->
-Plan hash: not measured yet. Thresholds hash: not measured yet. Tag `plan-b19-v1`: not created.
+Plan hash: not final (draft, unfilled fields: 12).
+Thresholds hash: not measured yet.
+Tag `plan-b19-v1`: no record committed.
 Number of configurations tried: not measured yet.
 <!-- b19:plan:end -->
+
+The limits are set on `control_a` only:
+
+<!-- b19:calibration:begin -->
+| Monitor | Limits | Alarm batches on `control_a` | Streams with an alarm (exact 95%) | Choice of the point |
+| --- | --- | --- | --- | --- |
+| `data-drift` | not measured yet | not measured yet | not measured yet | not measured yet |
+| `prediction-drift` | not measured yet | not measured yet | not measured yet | not measured yet |
+| `accuracy` | not measured yet | not measured yet | not measured yet | not measured yet |
+<!-- b19:calibration:end -->
 
 ## 4. Baseline
 
@@ -96,23 +137,30 @@ decides as well. A broken budget stays in the table.
 Live drills: not run. No claim about the deployed monitor.
 <!-- b19:table2:end -->
 
+The two method tables are simulations (source `sim`). They estimate properties of the chart, not of the
+three monitors, and are not pooled with any measured count.
+
 ### Method table 1: a CUSUM on correlated noise
 
 <!-- b19:method1:begin -->
-| Noise | Simulated runs | Mean batches between false alarms |
-|---|---|---|
-| independent | not measured yet | not measured yet |
-| lag-1 correlation | not measured yet | not measured yet |
+The simulation estimates a one-sided CUSUM (reference value 0.5, limit 5).
+
+| Noise (source `sim`) | Simulated runs | Mean batches between false alarms (95%) | Alarm within 60 batches (exact 95%) | Value in the brief |
+| --- | --- | --- | --- | --- |
+| independent | 20,000 | 927.5 (914.7 to 940.2) | 1,159 of 20,000 (0.055 to 0.061) | 931 |
+| lag-1 correlation 0.5 | 20,000 | 104.9 (103.6 to 106.3) | 8,451 of 20,000 (0.416 to 0.429) | 110 |
 <!-- b19:method1:end -->
 
 ### Method table 2: an estimated baseline
 
 <!-- b19:method2:begin -->
-| Baseline | Control runs with a false alarm |
-|---|---|
-| known | not measured yet |
-| estimated from 2,000 rows | not measured yet |
-| estimated from 20,000 rows | not measured yet |
+The simulation estimates a two-sided CUSUM (reference value 0.5, limit 5) over runs of 30 batches.
+
+| Baseline (source `sim`) | Control runs with a false alarm (exact 95%) | Share in the brief |
+| --- | --- | --- |
+| known | 996 of 20,000 (0.047 to 0.053) | 0.06 |
+| estimated from 2,000 rows | 4,497 of 20,000 (0.219 to 0.231) | 0.23 |
+| estimated from 20,000 rows | 1,327 of 20,000 (0.063 to 0.070) | 0.06 |
 <!-- b19:method2:end -->
 
 <!-- b19:footer:begin -->
@@ -149,6 +197,8 @@ From `brief-19/` in WSL, with Python 3.12 and the pinned requirements (not run y
 ```bash
 bash ci/offline.sh
 ```
+
+After a committed input changes, `python -m b19_score.readme_blocks write` rebuilds the blocks.
 
 ## 10. AI assistance
 

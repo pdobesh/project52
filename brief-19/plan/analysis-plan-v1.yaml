@@ -66,6 +66,9 @@ detector_code:
   - b19_monitor/monitor.py
   - b19_monitor/reference.py
   - b19_monitor/scorer.py
+  - b19_score/delayed_labels.py
+  - b19_score/offline.py
+  - b19_score/score.py
   sha256: TO_FILL
 deviations: plan/deviations.md
 estimands:

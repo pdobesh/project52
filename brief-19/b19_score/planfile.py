@@ -35,6 +35,8 @@ EXPECTATIONS = ("expected", "measured", "not_expected")
 # Every module that decides an alarm. handler.py and demo.py are not detector code.
 DETECTOR_FILES = tuple(f"b19_monitor/{name}.py" for name in (
     "__init__", "baselines", "canonical", "constants", "detectors", "monitor", "reference", "scorer"))
+# The code that turns alarms into counts is fixed by the tag as well.
+DETECTOR_FILES += tuple(f"b19_score/{name}.py" for name in ("delayed_labels", "offline", "score"))
 
 
 class PlanError(RuntimeError):

@@ -6,13 +6,17 @@
 |---|---|
 | `PLAN.md`, `docs/plan/` (first version) | `200e0a6` |
 | `PLAN.md` (60-batch drift streams, two questions closed) | `534a9f7` |
-| Code, tests and closing documents | not committed yet |
+| Generator, monitor, scoring, stack, drill tool, offline checks, closing documents | `38fdf17` |
+| Step 13 checks, verify mode, detail schema | `227a67f` |
+| Frozen `stream-v1`, stamped stub set, method tables | `db57714` |
 
 The assignment `BRIEF.md` is kept unchanged.
 
 ## What the owner reviewed or changed
 
-Only what the owner actually said is recorded here. Everything else is "not reviewed".
+Only what the owner actually said is recorded here. Everything else is "not reviewed". The code, the tests,
+the data set, the method tables and the closing documents are **not reviewed yet**; the rows below are about
+the plan and settings.
 
 | Date | What | Result |
 |---|---|---|
@@ -23,15 +27,26 @@ Only what the owner actually said is recorded here. Everything else is "not revi
 | 2026-12-24 | `ds-interfaces-v1.md` 1.2 | approved |
 | 2026-12-24 | Shape of the commands written for the owner | WSL bash, profile for one command |
 | 2026-12-24 | Whether to implement the phases | implement them |
-| - | Code, tests, `README.md`, `TALK.md`, ADR 0001 and 0002, `validation/claims.yaml` | not reviewed |
+| - | Code, tests, `stream-v1`, method tables, `README.md`, `DECISIONS.md`, `TALK.md`, ADR 0001 and 0002, `validation/claims.yaml` | not reviewed yet |
 
-Still open; the default is implemented and can change until the tag `plan-b19-v1`:
+Still open. The owner has not decided them (`PLAN.md`, table "Rozhodnutí před tagem"). For A to C the
+default is implemented and can change until the tag `plan-b19-v1`:
 
-- `broken_feature`: accept the affected feature or the zero-share channel as correct; print the strict
+- A. `broken_feature`: accept the affected feature or the zero-share channel as correct; print the strict
   count beside it.
-- Accuracy CUSUM limit: calibrate it instead of using the value in the brief.
-- Calibration target on `control_a`: 5 alarms in 1,800 batches.
-- How `19-monitor` is destroyed after the drills.
+- B. Accuracy CUSUM limit: calibrate it instead of using the value in the brief.
+- C. Calibration target on `control_a`: 5 alarms in 1,800 batches (not 3).
+- D. How `19-monitor` is destroyed after the drills: not programmed until the owner approves a way.
+
+The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open too. ADR 0002 stays Proposed.
+
+## Data and results so far
+
+- `stream-v1` is frozen: generator at commit `38fdf17`, 2,180,000 tasks, two builds byte-identical. The
+  hashes are in `fixtures/labsim/v1/stream-v1/manifest.json`; the rows are not in Git.
+- Noise check of the generator at S = 0.80: 4056 errors of 20,000, inside the planned band of 3800 to 4200.
+- Method tables: `results/detail/method-tables-v1.json`, source `sim`. They are simulations of the method,
+  not measurements of a monitor.
 
 ## Alternatives rejected
 
@@ -40,6 +55,7 @@ Still open; the default is implemented and can change until the tag `plan-b19-v1
 | EventBridge Scheduler | needs an execution role and a second `iam:PassRole` |
 | S3 event trigger | the plan excludes it |
 | SageMaker Model Monitor | closed to new customers |
+| A calibration target of 3 alarms in 1,800 batches (question C, still open) | not the default in the plan |
 | One budget rule over pooled batches | the unit is the stream; both rules must hold |
 | The per-test level of the brief beside the CUSUM | the monitor would exceed its calibration target |
 | `river` detectors in the required part | optional baselines only (SHOULD) |
@@ -54,20 +70,25 @@ Still open; the default is implemented and can change until the tag `plan-b19-v1
   labels and the index.
 - The role also has to read `monitor/`, not only write it.
 - A rebase merge changes commit hashes: the data set is frozen only after the generator is on `main`.
-- On a hash mismatch the scorer of this brief stops and writes nothing; it has no fallback rules, unlike
-  what `CLAUDE.md` asks of a model loader.
 
 ## Not run or not verified
 
-- Calibration, the `control_b` check, drift scoring and the two method tables: no results yet.
+- Calibration, the `control_b` check and drift scoring: no results. `plan/analysis-plan-v1.yaml` still has
+  `TO_FILL` fields and the tag `plan-b19-v1` does not exist.
 - Probe, apply of `19-monitor`, live drills, teardown: not run (owner steps).
 - Cost: not measured.
 - `ci/offline.sh` as a whole: not run by the author of this file.
 
 ## Deviations
 
-Changes after the tag go to `plan/deviations.md`. No plan is tagged yet. Intended differences from the
-brief are listed in `PLAN.md`.
+Changes after the tag go to `plan/deviations.md`. No plan is tagged yet, so that table is empty. Intended
+differences from the brief are listed in `PLAN.md`. Known deviations before the tag:
+
+- **Model hash mismatch fails closed.** `CLAUDE.md` says that the rules answer when a model digest differs
+  from the manifest. The scorer of this brief has no fallback rules: it stops and writes nothing.
+- **Budget for all three monitors.** The chance that all three monitors meet the budget is lower than the
+  plan assumed: about 0.69 with the target of 5 in 1,800 (about 0.91 with 3 in 1,800). A planning
+  calculation, not a measurement.
 
 ## Understanding check
 

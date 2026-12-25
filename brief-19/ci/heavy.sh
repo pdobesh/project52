@@ -2,6 +2,7 @@
 # Optional job of Brief 19, not part of the required check: the whole of stream-v1 rebuilt against its
 # manifest (364 files, about 2 GB of temporary disk). Same limits as offline.sh.
 # Writes results/detail/heavy-rebuild-v1.json, also after a failed rebuild.
+# Then, once the result files of step 13 exist, recomputes them and compares (writes nothing).
 #   HEAVY_JOBS  parallel processes of the rebuild, default: all processors
 # In WSL: cd /mnt/c/pokusy/project52/brief-19 && PYTHON=~/.venvs/project52/bin/python bash ci/heavy.sh
 set -euo pipefail
@@ -58,4 +59,13 @@ with open(out, "wb") as f:
     f.write((json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8"))
 print(json.dumps(record, sort_keys=True))
 PY
+
+# The result files equal a recomputation of the 150 scored streams. Before step 13 there is none;
+# only some of the three is an error that --verify reports.
+if [ -e results/b19-control.ndjson ] || [ -e results/b19-drift.ndjson ] ||
+  [ -e results/detail/stream-detail-v1.ndjson ]; then
+  "$python" -m b19_score.score --verify || status=$?
+else
+  echo "heavy.sh: verify NOT RUN (no result files)"
+fi
 exit "$status"

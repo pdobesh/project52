@@ -61,9 +61,17 @@ class FakeS3:
         if Key.endswith("/index.json"):
             self.written = self.clock.now()
 
-    def get_object(self, Bucket, Key):
-        ready = self.answer_after is not None and self.written is not None and (
+    def ready(self):
+        return self.answer_after is not None and self.written is not None and (
             self.clock.now() - self.written).total_seconds() >= self.answer_after
+
+    def list_objects_v2(self, Bucket, Prefix):
+        there = self.ready() and not (Prefix.endswith("alerts.ndjson") and self.result.get("status") == "rejected")
+        return {"Contents": [{"Key": Prefix}]} if there else {}
+
+    def get_object(self, Bucket, Key):
+        # As a role with ListBucket limited to a prefix may see it: a missing object is AccessDenied.
+        ready = bool(self.list_objects_v2(Bucket, Key))
         if ready and Key.endswith("result.json"):
             result = {
                 "status": "done", "reason": None, "n_batches": 60, "package_sha256": "e" * 64,
@@ -74,7 +82,7 @@ class FakeS3:
             return {"Body": io.BytesIO(drill.line(result))}
         if ready and Key.endswith("alerts.ndjson"):
             return {"Body": io.BytesIO(self.alerts)}
-        raise S3Error("NoSuchKey")
+        raise S3Error("AccessDenied")
 
     def row(self):
         return json.loads(self.objects[f"drill/{DRILL_ID}/result/b19-live.ndjson"])
@@ -143,6 +151,70 @@ def test_a_broken_write_leaves_no_index_and_a_no_answer_row():
     assert s3.row()["outcome"] == "no_answer"
     detail = json.loads(s3.objects[f"drill/{DRILL_ID}/result/live-detail-v1.ndjson"])
     assert detail["error_code"] == "AccessDenied"
+
+
+def test_access_denied_on_an_object_that_is_there_is_not_a_missing_object():
+    class Denied(FakeS3):
+        def get_object(self, Bucket, Key):
+            raise S3Error("AccessDenied")
+
+    clock = Clock()
+    s3 = Denied(clock, answer_after=60)
+    with pytest.raises(S3Error):
+        run(s3, clock, mode="switch-off")
+    assert s3.row()["outcome"] == "no_answer"
+
+
+def test_a_rejected_run_without_alerts_is_wrong_not_broken():
+    clock = Clock()
+    row, detail = run(FakeS3(clock, answer_after=60, status="rejected"), clock)
+    assert row["outcome"] == "wrong" and detail["error_code"] is None
+    assert detail["mismatch"] == ["status", "alerts_sha256"]
+
+
+def test_prepare_writes_only_when_the_replay_equals_the_log(tmp_path, monkeypatch):
+    """Stand-ins for data, model and replay: no stream of the task set is scored here."""
+    from b19_monitor import monitor, reference, scorer
+    from b19_score import offline, planfile
+    from b19_stream import layout
+
+    for name in ("stream_id", "split_of", "drift_type_of"):
+        monkeypatch.setattr(layout, name, getattr(Layout, name))
+    monkeypatch.setattr(reference, "load_reference", lambda path: {"sha256": "d" * 64})
+    monkeypatch.setattr(monitor, "load_thresholds", lambda path: {"sha256": "c" * 64, "model_sha256": "e" * 64})
+    monkeypatch.setattr(scorer, "load_model", lambda path, digest: None)
+    monkeypatch.setattr(offline, "run_stream", lambda *args: ([ALERT], None))
+    monkeypatch.setattr(drill, "rebuild", lambda s, model: ([], FILES, FILES))
+    monkeypatch.setattr(drill, "check_manifest", lambda pairs, text: None)
+    monkeypatch.setattr(drill, "ROOT", tmp_path)
+
+    def refuse(split, **kwargs):
+        raise planfile.PlanError("no tag")
+
+    monkeypatch.setattr(planfile, "require_tag", refuse)
+    with pytest.raises(planfile.PlanError):
+        drill.prepare("eight", "3", tmp_path / "out")
+    monkeypatch.setattr(planfile, "require_tag", lambda split, **kwargs: None)
+
+    chosen = drill.select_streams(layout)[2]
+    taskset = tmp_path / "fixtures" / "labsim" / "v1" / "stream-v1"
+    log = tmp_path / "fixtures" / "drill-log" / "offline-alerts-v1.ndjson"
+    for folder in (taskset, log.parent, tmp_path / "plan"):
+        folder.mkdir(parents=True)
+    for path in (taskset / "manifest.json", taskset / "SHA256SUMS", tmp_path / "plan" / "analysis-plan-v1.yaml"):
+        path.write_bytes(b"x\n")
+
+    log.write_bytes(drill.line({**ALERT, "batch": 21, "stream_id": chosen["stream_id"]}))
+    with pytest.raises(drill.DrillError, match="differs"):
+        drill.prepare("eight", "3", tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+    log.write_bytes(drill.line({**ALERT, "stream_id": chosen["stream_id"]}))
+    drill.prepare("eight", "3", tmp_path / "out")
+    meta, batches, labels = drill.read_prepared(tmp_path / "out")
+    assert (meta["position"], meta["stream_id"], batches, labels) == (3, chosen["stream_id"], FILES, FILES)
+    with pytest.raises(drill.DrillError):
+        drill.prepare("eight", "9", tmp_path / "out")
 
 
 LEAKS = ("drift", "control", "covariate", "gradual", "broken", "class_mix", "concept", "unseen", "switch",

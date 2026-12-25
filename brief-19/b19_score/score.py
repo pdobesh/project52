@@ -57,6 +57,7 @@ def score_stream(alarms, arm, injection=None):
     """Result of one arm on one stream; ``injection`` is None for a control stream."""
     if arm not in ARMS:
         raise ValueError(f"unknown arm: {arm}")
+    details = {a["batch"]: a.get("detail_feature") for a in alarms}
     alarms = sorted(({"batch": a["batch"], "channel": a["channel"]} for a in alarms),
                     key=lambda a: a["batch"])
     batches = [a["batch"] for a in alarms]
@@ -84,7 +85,8 @@ def score_stream(alarms, arm, injection=None):
     if detected and truth is not None and arm in NAMING_ARMS:
         if named == truth:
             match = "exact"
-        elif injection["type"] == "broken_feature" and named == "zero_or_missing":
+        elif (injection["type"] == "broken_feature" and named == "zero_or_missing"
+              and details[valid["batch"]] == truth):
             match = "zero-share"
         else:
             match = "other"

@@ -31,11 +31,15 @@ stream are not independent for a CUSUM. A managed monitor for this task is close
 
 - By planning calculation under independent batches, the two rules together pass with probability about
   0.95 at a true rate of 3 per 1,000 and about 0.60 at 5 per 1,000. These are not measurements.
+- With the default calibration target of 5 alarms in 1,800 batches the same kind of calculation gives about
+  0.88 per monitor and about 0.69 for all three together, lower than the plan assumed (about 0.91 with a
+  target of 3). The target is an open question of the owner (C in `PLAN.md`).
 - Limits set from a handful of alarms are imprecise. A failed check on `control_b` is possible and stays
   in the table.
 - Independent batches are an assumption; the method table on correlated noise estimates what it costs.
 - We maintain the detectors and their tests ourselves.
-- The scorer has no fallback rules, so a mismatch gives no answer.
+- The scorer has no fallback rules, so a mismatch gives no answer. This deviates from `CLAUDE.md`, which
+  says that the rules answer when a model digest differs from the manifest.
 
 ## Alternatives
 

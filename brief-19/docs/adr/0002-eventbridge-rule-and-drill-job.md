@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. Date of acceptance by the owner: none.
+Proposed. Date of acceptance by the owner: none. Not reviewed yet; question 6 of `PLAN.md` is open.
 
 ## Context
 

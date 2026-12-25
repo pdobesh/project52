@@ -1,122 +1,155 @@
-# Claims of Brief 19. Paths are relative to brief-19/. The shape is a proposal until Brief 16 fixes it.
-# status: met | not met | not run. No row is "met" without evidence.
+# Claims of Brief 19, checked by b19_score/claims_check.py. Paths are relative to brief-19/.
+# The shape is a proposal until Brief 16 fixes it.
+# acceptance: A1 to A8 are the acceptance checks of BRIEF.md in their order, P is added by PLAN.md.
+# status: met | not met | not run. A check without its evidence is "not met". No CI run, no tag, no scoring
+# of control_b or drift and no AWS run is on record, so no row is "met".
 - id: C19-01
-  requirement: "CI without AWS: detectors against scipy, bounds against golden cases"
+  acceptance: A1
+  requirement: "CI is green without AWS: detectors against scipy, bounds against golden cases"
   risk: "A detector error looks like a property of the data"
-  test: "tests/ and ci/offline.sh"
-  evidence: []
+  test: ["tests/test_detectors.py", "tests/test_stats.py::test_golden", "ci/offline.sh"]
+  evidence: [validation/evidence/ci-run.json]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "No CI run is on record."
 - id: C19-02
+  acceptance: A1
   requirement: "The rebuilt subset equals its committed hashes"
   risk: "The data cannot be reproduced"
-  test: "ci/offline.sh (subset), ci/heavy.sh (all)"
+  test: ["tests/test_stream_set.py::test_stub_rebuilds_to_the_committed_bytes", "ci/offline.sh", "ci/heavy.sh"]
   evidence: [fixtures/labsim/v1/stream-v1/SHA256SUMS, results/detail/heavy-rebuild-v1.json]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "The hashes are committed. No record of a full rebuild and no CI run."
 - id: C19-03
-  requirement: "Leak test"
+  acceptance: A1
+  requirement: "A leak test: nothing the monitor reads names the answer"
   risk: "The monitor knows the answer in advance"
-  test: "tests/, cases L1 to L10"
-  evidence: []
+  test: ["tests/test_leak.py"]
+  evidence: [validation/evidence/ci-run.json]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "The cases L1 to L10 exist. No CI run is on record."
 - id: C19-04
+  acceptance: A1
   requirement: "Replay of the committed alarm log"
   risk: "The table does not match the code"
-  test: "ci/offline.sh"
-  evidence: [results/detail/alarm-log-v1.ndjson]
+  test: ["tests/test_drill.py::test_prepare_writes_only_when_the_replay_equals_the_log"]
+  evidence: [fixtures/drill-log/offline-alerts-v1.ndjson]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "The log is written after the plan tag. ci/offline.sh has no replay step for it yet; the test uses stand-ins."
 - id: C19-05
-  requirement: "The plan tag is older than the first scoring and the first drill"
+  acceptance: A2
+  requirement: "The plan tag is older than the first scoring of control_b and drift"
   risk: "The plan is adjusted to the result"
-  test: "b19_score/claims_check.py"
+  test: ["tests/test_score.py::test_gated_split_without_tag_is_refused", "tests/test_score.py::test_run_refuses_before_touching_anything"]
   evidence: [validation/plan-tag-v1.json]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: owner
+  note: "No tag. The tests cover the refusal to score without a tag; no check compares the tag time with result rows."
 - id: C19-06
-  requirement: "False alarms as x of 1,800 batches and k of 30 streams with bounds; a broken budget stays"
+  acceptance: A3
+  requirement: "Every monitor as x of 1,800 control batches with the exact upper bound, and k of 30 streams; a broken budget stays"
   risk: "The monitor floods its reader"
-  test: "readme_blocks check, block table1"
+  test: ["tests/test_score.py::test_control_summary_and_budget", "tests/test_aggregate.py::test_budget_needs_both_limits"]
   evidence: [results/b19-control.ndjson]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "control_b is not scored."
 - id: C19-07
-  requirement: "Detection as k of 20 with bound, delay with censored misses, failures listed"
+  acceptance: A4
+  requirement: "Every type and monitor as k of 20 with its bound, delay as median and range with misses censored, expected cells below 18 listed as failures"
   risk: "A missed drift or a hidden miss"
-  test: "readme_blocks check, blocks table1 and failures"
+  test: ["tests/test_score.py::test_censored_median", "tests/test_aggregate.py::test_failure_limit_and_misses_stay"]
   evidence: [results/b19-drift.ndjson, results/detail/stream-detail-v1.ndjson]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "drift is not scored."
 - id: C19-08
-  requirement: "concept_swap shows the input monitors beside the accuracy monitor"
+  acceptance: A5
+  requirement: "The concept_swap row shows the input monitors beside the accuracy monitor"
   risk: "False confidence from watching inputs"
-  test: "test that the five rows of the type are in table1"
+  test: ["tests/test_aggregate.py::test_shape_and_every_expected_cell_fails_without_alarms"]
   evidence: [results/b19-drift.ndjson]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "drift is not scored."
 - id: C19-09
-  requirement: "Two method tables are built by CI"
+  acceptance: A6
+  requirement: "The two method tables are built by CI"
   risk: "Limits set wrongly"
-  test: "ci/offline.sh"
-  evidence: [results/detail/method-tables-v1.json]
+  test: ["tests/test_tables.py", "ci/offline.sh"]
+  evidence: [results/detail/method-tables-v1.json, validation/evidence/ci-run.json]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: ci
+  note: "The tables (source sim) are committed. No CI run is on record."
 - id: C19-10
+  acceptance: A7
   requirement: "Live: 8 of 8 runs give the offline alarm batch and channel"
   risk: "The deployed monitor computes differently"
-  test: "comparison in drift-drills.yml"
+  test: ["tests/test_drill.py::test_equal_alarms_are_correct_and_written_in_order", "tests/test_live_table.py", "manual: the owner starts drift-drills.yml"]
   evidence: [results/b19-live.ndjson]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: owner
+  note: "No live drill was run."
 - id: C19-11
-  requirement: "Switch off: no drift alarm, the heartbeat alarm fires"
+  acceptance: A7
+  requirement: "With the switch off no drift alarm is raised and the heartbeat alarm fires"
   risk: "The monitor is off and nobody notices"
-  test: "ninth live run"
-  evidence: [validation/evidence/]
+  test: ["tests/test_drill.py::test_switch_off_wants_no_result", "manual: the ninth live run with the switch off"]
+  evidence: [validation/evidence/alarm-history.json]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: owner
+  note: "No live drill was run."
 - id: C19-12
-  requirement: "At most 4 alarms, nothing billed by the hour"
+  acceptance: A8
+  requirement: "The stack has at most 4 alarms and nothing billed by the hour"
   risk: "Unexpected cost"
-  test: "Terraform tests and the guard of Brief 16"
-  evidence: [validation/evidence/]
+  test: ["infra/19-monitor/tests/stack.tftest.hcl::alarms", "manual: the owner reads the plan summary of the applied stack"]
+  evidence: [validation/evidence/stack-plan-summary.txt]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: owner
+  note: "The stack is not applied."
 - id: C19-13
+  acceptance: A8
   requirement: "rl-ds-budget shows 0 model calls"
   risk: "Hidden dependence on a model"
-  test: "read of rl-ds-budget"
-  evidence: [validation/evidence/]
+  test: ["manual: the owner reads rl-ds-budget after the drills"]
+  evidence: [validation/evidence/budget-read.txt]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: owner
+  note: "Not read."
 - id: C19-14
+  acceptance: P
   requirement: "Terraform tests pass, the stack is destroyed, leftovers are listed"
   risk: "Forgotten resources"
-  test: "tools/teardown.sh"
-  evidence: [validation/evidence/]
+  test: ["infra/19-monitor/tests/stack.tftest.hcl", "tools/teardown.sh"]
+  evidence: [validation/evidence/teardown.txt]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: owner
+  note: "Nothing was applied or destroyed."
 - id: C19-15
+  acceptance: P
   requirement: "The owner can answer the five questions of the brief"
   risk: "Nobody understands the result"
-  test: "the owner answers without help"
-  evidence: [DECISIONS.md]
+  test: ["manual: the owner answers without help"]
+  evidence: [validation/evidence/understanding-check.txt]
   evidence_ids: []
-  status: not run
+  status: not met
   confirmed_by: owner
+  note: "Not done."

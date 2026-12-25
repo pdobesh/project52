@@ -56,7 +56,8 @@ def test_empty_and_gradual_horizon():
     ("covariate_shift", "x_03", "exact"), ("covariate_shift", "x_04", "other"),
     ("broken_feature", "zero_or_missing", "zero-share")])
 def test_channel_match(kind, named, match):
-    out = score.score_stream([alarm(20, named)], "data-drift", {**SHIFT, "type": kind})
+    found = {**alarm(20, named), "detail_feature": SHIFT["channel"]}
+    out = score.score_stream([found], "data-drift", {**SHIFT, "type": kind})
     assert out["channel_match"] == match
 
 
@@ -185,3 +186,10 @@ def test_the_detail_records_match_their_schema():
         record = {**scored(batches, injection=injection), "schema": "stream-detail/v1", "run_id": "r",
                   "suite_id": "b19-drift", "task_id": "0" * 16, "split": "drift", "plan_sha256": "0" * 64}
         jsonschema.validate(record, schema)
+
+
+@pytest.mark.parametrize("feature,match", [("x_03", "zero-share"), ("x_07", "other"), (None, "other")])
+def test_zero_share_counts_only_with_the_injected_feature(feature, match):
+    out = score.score_stream([{**alarm(20, "zero_or_missing"), "detail_feature": feature}], "data-drift",
+                             {**SHIFT, "type": "broken_feature"})
+    assert out["channel_match"] == match

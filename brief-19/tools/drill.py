@@ -138,11 +138,21 @@ def put(s3, bucket, key, body, **condition):
 
 
 def get_or_none(s3, bucket, key):
+    """The object, or None when there is none.
+
+    A role whose ListBucket is limited to a prefix can get AccessDenied, not NoSuchKey, for a GetObject of a
+    missing key. The listing of that key then decides; AccessDenied on an object that is there is raised.
+    """
     try:
         return s3.get_object(Bucket=bucket, Key=key)["Body"].read()
     except Exception as error:
-        if error_code(error) in ("NoSuchKey", "404"):
+        code = error_code(error)
+        if code in ("NoSuchKey", "404"):
             return None
+        if code == "AccessDenied":
+            page = s3.list_objects_v2(Bucket=bucket, Prefix=key)
+            if not any(item["Key"] == key for item in page.get("Contents", [])):
+                return None
         raise
 
 
@@ -327,10 +337,16 @@ def check_manifest(pairs, manifest_text):
 
 def prepare(mode, position, out):
     from b19_monitor import monitor, reference as reference_module, scorer
-    from b19_score import offline
+    from b19_score import offline, planfile
     from b19_stream import layout
 
-    number = positions_for(mode, position)[0] if mode != "eight" else int(position)
+    allowed = positions_for(mode, position)
+    number = allowed[0] if len(allowed) == 1 else int(position)
+    if number not in allowed:
+        raise DrillError("the position does not belong to the mode")
+    # The selection holds control_b and drift streams: none is replayed before the tag.
+    for split in ("control_b", "drift"):
+        planfile.require_tag(split, verify=True)
     plan = ROOT / "plan"
     taskset = ROOT / "fixtures" / "labsim" / "v1" / TASKSET_ID
     reference = reference_module.load_reference(plan / "reference-summary-v1.json")

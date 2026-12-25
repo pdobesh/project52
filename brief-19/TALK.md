@@ -6,7 +6,8 @@
 
 A drift monitor is usually trusted because it is running, not because anyone measured it. This lab treats the monitor as an instrument. A false-alarm budget is fixed first, limits are set on one group of simulated control streams and checked on another, and the plan is hashed and tagged before scoring. Six kinds of seeded drift then estimate how often each monitor alarms in time, how late, and whether it names the right input. A concept swap leaves the inputs unchanged, so only late labels can show it. A few live drills check the wiring, not the rates.
 
-The abstract describes the design. None of it has been run to a result yet.
+The abstract describes the design. No monitor has been calibrated or scored yet. The data set is frozen and
+the method tables (source `sim`, `results/detail/method-tables-v1.json`) exist.
 
 ## Three figures (not drawn yet)
 
@@ -25,4 +26,5 @@ per-test level of the brief beside the CUSUM would have missed the calibration t
 
 ## Venue and deadline
 
-To be decided by the owner.
+- Venue: open (the owner decides).
+- Deadline: open (the owner decides).

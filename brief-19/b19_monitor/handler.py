@@ -123,8 +123,15 @@ class Monitor:
         except Exception as error:
             if _code(error) in ("NoSuchKey", "404"):
                 return None
+            # ListBucket is limited to prefixes, so S3 may answer AccessDenied for a missing object.
+            if _code(error) == "AccessDenied" and not self._listed(key):
+                return None
             raise
         return response["Body"].read(), response["ETag"], response["LastModified"]
+
+    def _listed(self, key):
+        page = self.s3.list_objects_v2(Bucket=self.bucket, Prefix=key, MaxKeys=1)
+        return any(item["Key"] == key for item in page.get("Contents", []))
 
     def _put(self, key, body, **condition):
         try:

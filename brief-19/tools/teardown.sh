@@ -14,7 +14,8 @@ mode=${1:-}
 [ "$mode" = before ] || [ "$mode" = after ] || { echo "usage: $0 before|after" >&2; exit 2; }
 
 # No account ID in any output.
-mask() { sed -E 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1<ACCT>\2/g'; }
+# The loop catches a second ID after one separator, which the first match has consumed.
+mask() { sed -E -e ':a' -e 's/(^|[^0-9])[0-9]{12}([^0-9]|$)/\1<ACCT>\2/' -e 'ta'; }
 
 # Reads with the AWS CLI; sets $reply. 0 found, 1 not found, 2 not verified.
 query() {
@@ -42,7 +43,7 @@ report() {
     esac
 }
 
-account=$("$aws" sts get-caller-identity --query Account --output text | tr -d '\r')
+account=$("$aws" sts get-caller-identity --query Account --output text 2>/dev/null | tr -d '\r')
 [[ $account =~ ^[0-9]{12}$ ]] || { echo "neověřeno: no AWS identity" >&2; exit 1; }
 runs="rl-ds-runs-$account-$region"
 registry="rl-ds-registry-$account-$region"
@@ -53,16 +54,25 @@ if [ "$mode" = before ]; then
 
     rows=$(git -C "$brief" show HEAD:brief-19/results/b19-live.ndjson 2>/dev/null)
     count=$(printf '%s' "$rows" | grep -c .)
-    [ "$count" -eq 9 ] || bad "$count of 9 committed b19-live rows"
+    # Failed runs and repeats stay in the file, so there may be more than 9 rows.
+    eight=$(printf '%s' "$rows" | grep -c '"arm":"live-equals-offline"')
+    ninth=$(printf '%s' "$rows" | grep -c '"arm":"switch-off"')
+    { [ "$count" -ge 9 ] && [ "$eight" -ge 8 ] && [ "$ninth" -ge 1 ]; } \
+        || bad "committed b19-live rows: $eight of at least 8 with the switch on, $ninth of at least 1 with it off"
 
     # Every committed row has its source under drill/<id>/result/.
     sources=
     if query s3api list-objects-v2 --bucket "$runs" --prefix drill/ \
         --query "Contents[?ends_with(Key, '/result/b19-live.ndjson')].Key"; then
         for key in $reply; do
+            # Errors of the CLI can name the bucket, so they are read into a variable and masked.
+            if ! body=$("$aws" s3 cp "s3://$runs/$key" - --region "$region" 2>&1); then
+                bad "a source object is not readable: $body"
+                continue
+            fi
             while IFS= read -r line; do
                 sources+="$(printf '%s' "$line" | sha256sum | cut -d' ' -f1) "
-            done < <("$aws" s3 cp "s3://$runs/$key" - --region "$region" | tr -d '\r')
+            done <<< "${body//$'\r'/}"
         done
     else
         bad "the result objects under drill/ are not readable or missing"
@@ -77,8 +87,13 @@ if [ "$mode" = before ]; then
     done <<< "$rows"
     [ "$missing" -eq 0 ] || bad "$missing committed rows differ from their source"
 
-    git -C "$brief" ls-tree -r --name-only HEAD -- results 2>/dev/null | grep -q 'alarm-history' \
-        || bad "no committed alarm history under brief-19/results/"
+    evidence=$(git -C "$brief" ls-tree -r --name-only HEAD -- validation/evidence 2>/dev/null)
+    for name in alarm-history-live.json alarm-history-switch-off.json; do
+        case $evidence in
+            *"$name"*) ;;
+            *) bad "$name is not committed under brief-19/validation/evidence/" ;;
+        esac
+    done
 
     if query ssm get-parameter --name /rl/ds/monitor/enabled --query Parameter.Value; then
         [ "$reply" = false ] || bad "the switch is not false"
