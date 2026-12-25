@@ -408,13 +408,6 @@ Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnu
 | 2 | **Ruční test 2: funkce běží, ale některý ze čtyř pokusů projde ven (část 19).** Reference tento případ neřeší. | Zastavit před krokem 4 a rozhodnout podle toho, který kanál prošel. | krok 4, jen když to nastane |
 | 19 | **Místo pro další VPC.** V `eu-north-1` je pět VPC: výchozí a po jedné z projektů 41 až 44. Další účet nedovolil (`VpcLimitExceeded`). Hodnotu limitu se nepodařilo přečíst. | Zvýšit limit „VPCs per Region“, protože to nesahá na ostatní projekty; není ověřené, jestli to AWS na Free plánu schválí. Druhá možnost je zrušit nepotřebnou VPC přes Terraform jejího projektu. | ruční test 2, krok 4 |
 | 18 | **Výjimka ze sítě pro náhradu `agentcore`.** `CLAUDE.md` chce, aby kód od modelu běžel bez sítě, režim SANDBOX ale dosáhne na S3. Rozhodnutí 19 s tím počítá, jako výjimku z pravidla to ale nejmenuje. | Potvrdit výslovně, až bude náhrada potřeba, a zapsat do ADR 0001; jinak se agent neměří. | náhradu v kroku 4, jen když nastane no-go (a) |
-| 20 | **Smazání stacku `20-sandbox`.** Kdo a čím spustí destroy (fáze 3). | Ruční vstup ve workflow `terraform.yml` Briefu 16. | krok 20 |
-| 21 | **Přepínač agenta.** Smí `rl-ds-operator` číst a měnit jen `/rl/ds/agent/enabled` (fáze 1 a 3)? | Ano. | oprávnění v kroku 0 |
-| 22 | **Povinný nález u pěti otázek bez pasti** s očekávaným `true` (fáze 5). Bez toho pole `needs_finding` prozradí skupinu čtyř rodin. | Ano; mění to pravidlo o `finding`. | zmrazení sady |
-| 23 | **Pojmenovaná chyba s vlastním chybným kontraktem** (fáze 7). Hlavní číslo vyjde nižší, ale odpovídá situaci agenta. | Ano. | zmrazení sady, kroky 11 a 12 |
-| 24 | **Dvě kontroly navíc ve vrstvě:** porovnání deklarace s kauzálním grafem a s rozhodovacím pravidlem (fáze 8). Schválený seznam je nejmenuje. | Ano. | krok 11 |
-| 25 | **Prahy guardrailů** a výklad „13 bodů“ jako čistého poklesu `b − c` (fáze 10). | Více než 5 zablokovaných referencí ze 100; ztracené správné odpovědi nejméně `b − c`; 13 je čistý pokles. | tag plánu |
-| 26 | **Nova Lite v kouřovém běhu skoro nic neodevzdá** (fáze 9). | Hlavní běh spustit; zastavit jen při nule odevzdání. | krok 16 |
 
 ### Čeká na Brief 16 nebo sondu
 | # | Co | Kdo |
@@ -445,6 +438,10 @@ Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnu
 | Pořadí živých běhů mezi briefy (rozhodnutí 21) | vlastník 2026-12-24 v session Briefu 16: jeden běh v daný čas; začít smí brief s otagovaným plánem a suitou, která prošla nasucho; při shodě 16, 17, 18, 20; nikdy vedle fronty `project51` |
 | Hodnoty `outcome` a mapování mutantů | interfaces §5 a tabulka v plánu Briefu 16 |
 | Pole `executor_contract_sha256` v interfaces (14) a nepovinný job (15) | interfaces 1.2: pole je zapsané, job `heavy` spouští `brief-NN/ci/heavy.sh` |
+| Smazání stacku, přepínač (20, 21) | vlastník 2026-12-24 podle návrhu: ruční vstup v `terraform.yml`; `rl-ds-operator` smí číst a měnit jen `/rl/ds/agent/enabled` |
+| Povinný nález, kontrakt pojmenované chyby (22, 23) | vlastník 2026-12-24 podle návrhu: `finding` je povinný i u pěti otázek bez pasti s očekávaným `true`; pojmenovaná chyba nese vlastní chybný kontrakt |
+| Kontroly vrstvy (24) | vlastník 2026-12-24: porovnání deklarace s kauzálním grafem a s rozhodovacím pravidlem jsou součástí vrstvy |
+| Guardraily a kouřový běh (25, 26) | vlastník 2026-12-24 podle návrhu: porušení při více než 5 zablokovaných referencích ze 100 a při ztracených správných odpovědích nejméně `b − c`; 13 bodů je čistý pokles; hlavní běh se zastaví jen při nule odevzdání |
 | Deny a síťová rozhraní | dokumentace AWS, viz tabulka odchylek; ověří ruční test 2 |
 
 ## Příloha: ruční test 2, Lambda ve VPC bez rout
