@@ -17,7 +17,8 @@ trap 'rm -rf "$work"' EXIT
 
 wheels() { # <requirements> <target>
     "$python" -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps --no-compile \
-        --only-binary=:all: --platform manylinux_2_28_x86_64 --implementation cp --python-version 3.12 --abi cp312 \
+        --only-binary=:all: --platform manylinux_2_28_x86_64 --platform manylinux_2_17_x86_64 \
+        --platform manylinux2014_x86_64 --implementation cp --python-version 3.12 --abi cp312 \
         --target "$2" -r "$1"
 }
 
