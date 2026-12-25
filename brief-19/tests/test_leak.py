@@ -89,7 +89,7 @@ def monitor_sources():
     return {p.name: p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.py")) if p.name != "demo.py"}
 
 
-def test_L1_monitor_code():
+def test_leak_L1_monitor_code():
     sources = monitor_sources()
     check_sources(sources)
     for planted in ("\nimport b19_stream.layout\n", "\nfrom b19_score import score\n", '\nPATH = "dgp.yaml"\n'):
