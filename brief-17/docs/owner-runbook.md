@@ -52,6 +52,10 @@ once"). Tools that write hashed files use `$PY` in WSL.
 
 A session can prepare the files; you review and tag.
 
+Before you start, `triage-v1` must have its `holdout` split: you run the generator with the secret seed
+outside any session and commit `tasks.holdout.ndjson` (`ds-interfaces-v1.md`, "Holdout"). The labels go
+only to the holdout bucket. Without the split the release fails at the hand-over, after the promotion.
+
 1. Merge `main` into `brief-17`, so that `brief-16/fixtures/labsim/v1/` is present.
 2. Add `triage-v1` and `triage-llm-v1` (path `../brief-16/fixtures/labsim/v1/<id>`, `taskset_sha256`
    from the manifest) to `brief-17/config/tasksets.lock.json`, and the same hashes to the plan.
