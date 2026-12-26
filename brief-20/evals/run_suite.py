@@ -148,6 +148,17 @@ def attempts_for(taskset: dict, trials: int, only=None) -> list[Attempt]:
     return out
 
 
+def calls_since_start(queue: Queue) -> int:
+    """The first job of a run stores the counter of the brief; a resumed one counts from that value. Calls of
+    another Brief 20 run between two jobs count too, which only makes the cap stricter."""
+    backend, name = queue.backend, "suite-start.json"
+    stored = backend.get(name)
+    if stored is None:
+        stored = json.dumps({"calls_used": backend.calls_used()}).encode() + b"\n"
+        backend.put_once(name, stored)
+    return backend.calls_used() - json.loads(stored)["calls_used"]
+
+
 class Suite:
     """One run of the queue over the attempts, with the restarts of discarded attempts."""
 
@@ -155,9 +166,8 @@ class Suite:
                  detail_path: Path | None = None):
         self.queue, self.analyst, self.taskset, self.config = queue, analyst, taskset, config
         self.call_cap, self.detail_path = call_cap, detail_path
-        # Calls of this job only: after --resume the suite cap counts from 0 again. The cap over all jobs is the
-        # one of the brief, which the queue counts.
-        self.calls = 0
+        # Calls of the suite over all jobs of this run, discarded attempts included.
+        self.calls = calls_since_start(queue)
         self.details: list[dict] = []
         self.restarts: Counter = Counter()
 
@@ -209,7 +219,7 @@ class Suite:
             self.note({**base, "discarded": "refused", "n_calls": made, **tokens})
             raise
         self.note({**base, **detail})
-        print(f"attempt trial {attempt.trial_no}, job calls {self.calls}: calls {made}, "
+        print(f"attempt trial {attempt.trial_no}, suite calls {self.calls}: calls {made}, "
               f"declared {detail['declared']}, ok runs {detail['ok_runs']}, "
               f"submissions {detail['accepted_submissions']}, "
               f"budget used {self.queue.backend.calls_used()} of {self.queue.settings.call_cap}")

@@ -448,7 +448,7 @@ Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnu
 
 Kontroly zastavil vlastník dřív, než všechny doběhly; akceptační audit, suchá zkouška živého běhu a záznam skriptů pro replay („reproduced N of M“) hotové nejsou.
 
-**Opraveno:** výjimka vrstvy u agenta odpověď zablokuje (`LAYER-ERR`) místo opakování pokusu; hlavní měření odmítne jiné mutanty nebo kontrakty než z plánu, jiný výstup než `results/`, program, který neskončil `ok`, i zmrazenou sadu pod jiným `taskset_id`; otázka bez jediného řádku se v tabulce 2 vykáže jako vynechaná.
+**Opraveno:** strop sady platí i přes `--resume` (`suite-start.json` u běhu); výjimka vrstvy u agenta odpověď zablokuje (`LAYER-ERR`) místo opakování pokusu; hlavní měření odmítne jiné mutanty nebo kontrakty než z plánu, jiný výstup než `results/`, program, který neskončil `ok`, i zmrazenou sadu pod jiným `taskset_id`; otázka bez jediného řádku se v tabulce 2 vykáže jako vynechaná.
 
 **Otevřené, rozhodnout před tagem `plan-b20-v1`:**
 - `evals/run_suite.py` před živým během nekontroluje tag, `TO_FILL` ani vstupy plánu (checkout v CI je bez tagů).

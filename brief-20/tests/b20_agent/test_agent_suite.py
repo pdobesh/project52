@@ -132,6 +132,24 @@ def test_time_up_gives_75_and_resume_repeats_nothing(world):
     assert len(stored_rows(again)) == 8 and budget["calls"] == 12
 
 
+def test_the_suite_cap_holds_over_a_resume(world):
+    taskset, tmp_path = world
+    store, budget = {}, {"calls": 100}  # calls of earlier runs of the brief do not count
+
+    def slow(request):
+        fake.clock.advance(120)
+        return respond(request)
+
+    suite, fake, attempts = start(taskset, tmp_path, responses=slow, store=store, budget=budget, minutes=25,
+                                  cap=12)
+    assert suite.run(attempts) == 75
+    used = budget["calls"] - 100
+    assert 0 < used < 12
+    suite, _, attempts = start(taskset, tmp_path, store=store, budget=budget, resume=True, cap=12)
+    assert suite.calls == used
+    assert suite.run(attempts) != 0 and budget["calls"] - 100 <= 12
+
+
 def test_the_smoke_gate_of_a_resumed_run_counts_the_attempts_of_the_earlier_job(world):
     taskset, tmp_path = world
     store, budget = {}, {"calls": 0}
