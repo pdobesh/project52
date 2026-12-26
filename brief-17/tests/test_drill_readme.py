@@ -64,3 +64,10 @@ def test_an_unfinished_drill_writes_nothing(tmp_path):
     next(folder.glob("dr-*.ndjson")).unlink()
     assert writer.main([str(folder)], results) == 1
     assert not results.exists()
+
+
+def test_a_stopped_drill_stays_in_the_readme(tmp_path):
+    folder, results = fake_drill(tmp_path), tmp_path / "results"
+    next(folder.glob("dr-*.ndjson")).unlink()
+    assert writer.main(["--stopped", str(folder)], results) == 0
+    assert f"Stopped drill `{RUN}`, not in the table: 15 of 16 runs have a result, 0 of them wrong." in build_readme.release_table(results)

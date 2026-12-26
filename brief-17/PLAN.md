@@ -495,3 +495,7 @@ Vlastník zastavil další kola. Tohle zbývá, nic z toho není ověřené běh
 - **Otázka 13:** ano. Obě práva jsou v politikách; `ds-interfaces-v1.md` §3 upravuje Brief 16.
 - **Otázka 9:** ano, přepínač modelu je po prvním apply vypnutý.
 - **Otázka 12:** ano, dva alarmy Briefu 17.
+
+**Dodělané 2026-12-26**
+- Zastavený nácvik se zapisuje přes `write_drill_results.py --stopped` a README ho jmenuje.
+- Párové rozdíly mají 95% t interval po úlohách, počty přesný interval, tabulky jmenují zdroj, baseline kontroluje hash plánu; detekovatelné rozdíly počítá `evalstats` a musí se shodovat s plánem.

@@ -22,13 +22,14 @@ from math import ceil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-for extra in (ROOT, ROOT / "plan"):
+for extra in (ROOT, ROOT / "plan", ROOT.parent / "brief-16"):
     sys.path.append(str(extra))
 
 import planfile  # noqa: E402
 
 from b17_stats import cp_interval, mcnemar_exact_p  # noqa: E402
 from evals import grading  # noqa: E402
+from evalstats import detectable_difference, noninferiority_bound  # noqa: E402
 
 NOT_RUN = "Not run."
 ARMS = ("majority", "rules", "model", "llm", "cascade")
@@ -56,10 +57,45 @@ def _spread(values):
     return f"{statistics.median(values):g} ({min(values):g} to {max(values):g})"
 
 
+def _exact(k, n) -> str:
+    low, high = cp_interval(k, n, 0.95)
+    return f"`cp_interval` {low:.3f} to {high:.3f}"
+
+
+def paired_points(differences) -> str:
+    """95 % t interval of the mean paired difference over tasks, in points."""
+    low = noninferiority_bound(differences, 0.975)
+    high = -noninferiority_bound([-d for d in differences], 0.975)
+    return f"95 % t interval {100 * low:+.1f} to {100 * high:+.1f} points"
+
+
+def detectable_line(plan) -> str:
+    """The README bullet on detectable differences; the numbers must equal those of the plan."""
+    scoreboard_plan = plan["scoreboard"]["detectable_difference_points"]
+    found = {n: [detectable_difference(n, share) for share in (0.2, 0.3, 0.4)] for n in (1000, 200)}
+    if any(found[n] != scoreboard_plan[f"n_{n}"] for n in found):
+        raise ValueError(f"detectable differences differ from the plan: {found}")
+    return ("- Detectable difference (calculated, not measured; power 0.80; share of discordant tasks 0.2 to 0.4):\n"
+            f"  {found[1000][0]} to {found[1000][-1]} points on 1,000 tasks and {found[200][0]} to {found[200][-1]}"
+            " points on 200 tasks. A smaller difference is not\n  interpreted.")
+
+
+def replace_detectable(text, plan) -> str:
+    start = text.index("- Detectable difference")
+    end = text.index("\n- ", start + 1)
+    return text[:start] + detectable_line(plan) + text[end:]
+
+
+def stopped_drills(results) -> str:
+    found = [_json(p) for p in sorted((results / "detail").glob("b17-drill-stopped-*.json"))]
+    return "".join(f"\n\nStopped drill `{d['run_id']}`, not in the table: {d['finished']} of {d['scheduled']}"
+                   f" runs have a result, {d['wrong']} of them wrong." for d in found)
+
+
 def release_table(results) -> str:
     drill = _json(results / "detail" / "b17-drill.json")
     if not drill:
-        return NOT_RUN
+        return NOT_RUN + stopped_drills(results)
     lines, planted = [], 0
     for fault in FAULTS:
         runs = [r for r in drill["runs"] if r["fault"] == fault]
@@ -78,7 +114,7 @@ def release_table(results) -> str:
     head = ["Planted fault", "Runs", "Stopped at the gate", "Rolled back by an alarm", "Not stopped",
             "Seconds to alarm (median, range)", "Seconds from alarm to alias",
             "Replayed requests answered by the bad version"]
-    footer = "Requests are replayed, not real."
+    footer = "Source `measured`. Requests are replayed, not real."
     if planted == 12:
         footer += (" Twelve drills are too few for a rate: 12 of 12 stopped still allows a miss in about"
                    " 1 release of 5.")
@@ -89,7 +125,7 @@ def release_table(results) -> str:
     if job_only:
         footer += (f" In {job_only} of the runs counted under an alarm the release job rolled back and the"
                    " rollback function did not: these count as failed runs.")
-    return _table(head, lines) + "\n\n" + footer
+    return _table(head, lines) + "\n\n" + footer + stopped_drills(results)
 
 
 def measured_rows(results) -> str:
@@ -100,9 +136,11 @@ def measured_rows(results) -> str:
     return "\n".join([
         "- Time from approval to full weight: "
         + (f"{release['approval_to_full_weight_s']:g} s (measured)." if release else NOT_RUN),
-        "- Rebuilds equal: " + (f"{rebuild['equal']} of {rebuild['builds']}." if rebuild else NOT_RUN),
+        "- Rebuilds equal: " + (f"{rebuild['equal']} of {rebuild['builds']}. Measured,"
+                                f" {_exact(rebuild['equal'], rebuild['builds'])}." if rebuild else NOT_RUN),
         "- Good releases wrongly stopped: "
-        + (f"{sum(r['stopped_at'] != 'none' for r in good)} of {len(good)}." if good else NOT_RUN),
+        + (f"{sum(r['stopped_at'] != 'none' for r in good)} of {len(good)}. Measured,"
+           f" {_exact(sum(r['stopped_at'] != 'none' for r in good), len(good))}." if good else NOT_RUN),
         "- Cost per release and per idle day: "
         + (f"{cost['usd_per_release']} USD and {cost['usd_per_idle_day']} USD (estimate from measured use)."
            if cost else NOT_RUN),
@@ -130,7 +168,8 @@ def sensitivity(rows, rules, task_ids, trials) -> str:
     differences = [right[t] - trials * rules[t] for t in task_ids]
     n = len(task_ids)
     line = ["llm", str(n), f"{sum(right.values()) / trials:.2f} of {n}",
-            f"{sum(differences) / trials:+.2f} of {n}", f"{sign_flip_p(differences):.3g}"]
+            f"{sum(differences) / trials:+.2f} of {n}, " + paired_points([d / trials for d in differences]),
+            f"{sign_flip_p(differences):.3g}"]
     head = ["Arm", "Tasks", "Correct, mean per task", "Paired difference to rules, mean per task",
             "Sign-flip p (exact, two-sided)"]
     return ("Sensitivity table (pre-specified): mean per task instead of the majority of the trials.\n\n"
@@ -177,7 +216,9 @@ def scoreboard(results, plan) -> str:
                 correct, interval = f"{k} of {n}", f"{low:.3f} to {high:.3f}"
                 b = sum(outcomes[t] and not rules[t] for t in task_ids)
                 c = sum(rules[t] and not outcomes[t] for t in task_ids)
-                paired = "reference" if arm == "rules" else f"{b - c:+d} of {n} ({b} better, {c} worse)"
+                paired = "reference" if arm == "rules" else (
+                    f"{b - c:+d} of {n} ({b} better, {c} worse), "
+                    + paired_points([int(outcomes[t]) - int(rules[t]) for t in task_ids]))
                 if arm == "model" and names.get(taskset) == plan["scoreboard"]["primary"]["taskset"]:
                     paired += f", exact McNemar p = {mcnemar_exact_p(b, c):.3g}"
                 if arm == "llm":
@@ -191,7 +232,8 @@ def scoreboard(results, plan) -> str:
             lines.append([
                 arm, correct, interval, paired,
                 f"{len(sent)} of {len(task_ids)}" if arm == "cascade" else "none",
-                f"{sum(not outcomes[t] for t in kept)} of {len(kept)}",
+                f"{sum(not outcomes[t] for t in kept)} of {len(kept)}"
+                + (f" ({_exact(sum(not outcomes[t] for t in kept), len(kept))})" if kept else ""),
                 f"{cost:.4f}",
                 f"{times[ceil(0.95 * len(times)) - 1]:g}" if times else "not measured",
             ])
@@ -205,11 +247,16 @@ def scoreboard(results, plan) -> str:
     return "\n\n".join(parts + [footer] + leakage(results, plan))
 
 
-def baseline(results) -> str:
+def baseline(results, plan) -> str:
     """On how many test tasks the rules fail (wrong or abstain), per task set."""
     rows = [r for r in _rows(results / "b17-scoreboard-offline.ndjson") if r["arm"] == "rules"]
     if not rows:
         return NOT_RUN
+    if any(r["plan_sha256"] != planfile.plan_sha256(plan) for r in rows):
+        raise ValueError("a result row carries another plan_sha256")
+    sources = {r["source"] for r in rows}
+    if len(sources) != 1:
+        raise ValueError("sim, measured and real rows are never pooled")
     lines = []
     for taskset in sorted({r["taskset_sha256"] for r in rows}):
         here = [r for r in rows if r["taskset_sha256"] == taskset]
@@ -217,7 +264,7 @@ def baseline(results) -> str:
         k, n = len(outcomes) - sum(outcomes.values()), len(outcomes)
         low, high = cp_interval(k, n, 0.95)
         lines.append(f"- Task set `{taskset[:16]}`: the rules fail on {k} of {n} test tasks"
-                     f" (wrong or abstain; `cp_interval` {low:.3f} to {high:.3f}).")
+                     f" (wrong or abstain; source `{next(iter(sources))}`, `cp_interval` {low:.3f} to {high:.3f}).")
     return "\n".join(lines)
 
 
@@ -255,7 +302,8 @@ def check_drill_plan(results, plan) -> None:
 
 def build(text, results, plan) -> str:
     check_drill_plan(results, plan)
-    text = replace_section(text, "### Measured baseline", baseline(results))
+    text = replace_detectable(text, plan)
+    text = replace_section(text, "### Measured baseline", baseline(results, plan))
     text = replace_section(text, "### Release path", release_table(results))
     text = replace_section(text, "### Measured rows", measured_rows(results))
     return replace_section(text, "### Scoreboard", scoreboard(results, plan))
