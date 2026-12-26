@@ -1,9 +1,9 @@
 # The roles of Brief 17 under /rl/ds/. PROPOSAL: Brief 16 has not fixed the format yet; this follows
 # brief-16/bootstrap/roles.yaml. Trust is built by Brief 16 from these entries (StringEquals only).
 #
-# NOT included, not approved by the owner (plan question 13): rl-ds-ci-train does not read models/, and
-# rl-ds-operator does not invoke the alias rl-ds-model:live. Until then a rerun of the train job after a
-# complete upload and the switch drill cannot work.
+# Plan question 13, approved by the owner on 2026-12-26: rl-ds-ci-train reads models/ (rerun after a complete
+# upload) and rl-ds-operator invokes the alias rl-ds-model:live (switch drill). ds-interfaces-v1.md section 3
+# still has to say so.
 #
 # logs:DescribeLogGroups and ssm:DescribeParameters (no resource name in AWS) are not in the parts for
 # rl-ds-ci-plan and rl-ds-ci-apply: the base of Brief 16 gives them. It does not give them to rl-ds-operator, so

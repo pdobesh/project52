@@ -489,3 +489,9 @@ Vlastník zastavil další kola. Tohle zbývá, nic z toho není ověřené běh
 **Z brány (2026-12-26)**
 - Přerušený nácvik nemá řádky výsledků (writer odmítá neúplnou sadu) a do README se dostane jen ručně, ačkoli `CLAUDE.md` chce neúspěšný běh v tabulce. Před prvním nácvikem doplnit záznam, nebo to vlastník schválí jako odchylku.
 - Workflow dál nabízí `drill_set` a `resume_from`; job je odmítne až po `train` a schválení.
+
+## Rozhodnutí vlastníka 2026-12-26
+
+- **Otázka 13:** ano. Obě práva jsou v politikách; `ds-interfaces-v1.md` §3 upravuje Brief 16.
+- **Otázka 9:** ano, přepínač modelu je po prvním apply vypnutý.
+- **Otázka 12:** ano, dva alarmy Briefu 17.

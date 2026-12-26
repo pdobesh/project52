@@ -65,6 +65,7 @@ READS = [
 EXPECTED = {
     "rl-ds-ci-train": rights(
         ("s3", "PutObject", [arn("s3", "rl-ds-registry/snapshots/*"), arn("s3", "rl-ds-registry/models/triage-clf/*")]),
+        ("s3", "GetObject", [arn("s3", "rl-ds-registry/models/triage-clf/*")]),
         ("dynamodb", "PutItem", TABLE),
     ),
     "rl-ds-ci-release": rights(
@@ -114,6 +115,8 @@ EXPECTED = {
         ("s3", "DeleteObject DeleteObjectVersion PutObject", [arn("s3", "rl-ds-registry/probe/*")]),
         ("s3", "ListBucketVersions", ["arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1"]),
         ("ssm", "PutParameter", SWITCH),
+        # The switch drill (question 13).
+        ("lambda", "InvokeFunction", [MODEL + ":live"]),
         # check_leftovers.py after the destroy of 17-serve.
         ("s3", "ListBucketVersions", ["arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1"]),
         ("cloudwatch", "DescribeAlarms", ALARMS),
@@ -176,7 +179,7 @@ def test_no_account_id_in_template(name):
 
 
 @pytest.mark.parametrize("planted", [
-    {"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": [arn("s3", "rl-ds-registry/models/triage-clf/*")]},
+    {"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": [arn("s3", "rl-ds-registry/snapshots/*")]},
     {"Effect": "Deny", "Action": ["s3:PutObject"], "Resource": [arn("s3", "rl-ds-runs/labels/*")]},
     {"Effect": "Allow", "Action": ["iam:PassRole"], "Resource": [MODEL]},
     {"Effect": "Allow", "Action": ["lambda:GetAlias"], "Resource": [arn("fn", "rl-ds-*")]},
