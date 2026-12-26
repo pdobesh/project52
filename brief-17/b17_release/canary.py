@@ -114,15 +114,18 @@ def _run(deps, prior, run_id, version, artefact_sha256, tasks, labels, source):
 
     if fired(deps, start):
         return _rolled_back(deps, prior, run_id, start, result)
-    if not new or any(row["fallback"] for row in new):
-        point_to(deps, prior, {key: prior[key] for key in ("state", "run_id")})
-        return dict(result, outcome="not_promoted")
-
+    # Alarm history can lag behind the rollback function: its own marks count too, and they are read
+    # before anything below would write the item again.
     alias = deps.lambda_.get_alias(FUNCTION, ALIAS)
-    # Alarm history can lag behind the rollback function: its own marks count too.
     if (version not in alias["weights"]
             or deps.registry.get(ALIAS_KEY)["state"] == "rolled_back"):
         return _rolled_back(deps, prior, run_id, start, result)
+    no_answer = not new or any(row["fallback"] for row in new)
+    if no_answer or sent["errors"]:
+        # An alarm can be late: a run with a failed invocation is never promoted.
+        point_to(deps, prior, {key: prior[key] for key in ("state", "run_id")})
+        return dict(result, outcome="not_promoted",
+                    reason="no_model_answer" if no_answer else "invocation_errors")
     revision_id = alias["revision_id"]
     # The item is written before the alias moves, so a rollback after a dead job is right.
     try:
@@ -136,15 +139,15 @@ def _run(deps, prior, run_id, version, artefact_sha256, tasks, labels, source):
     result["full_weight_at"] = iso(deps.clock.now())
     deps.clock.sleep(RECHECK_S)
     if fired(deps, start) or deps.registry.get(ALIAS_KEY)["state"] == "rolled_back":
-        return _rolled_back(deps, prior, run_id, start, result, wait=False)
+        return _rolled_back(deps, prior, run_id, start, result)
     return dict(result, outcome="promoted")
 
 
-def _rolled_back(deps, prior, run_id, start, result, wait=True):
+def _rolled_back(deps, prior, run_id, start, result):
     """Give the rollback function time, then make sure the state is rolled back."""
     waited = 0
     item = deps.registry.get(ALIAS_KEY)
-    while wait and item["state"] != "rolled_back" and waited < ROLLBACK_WAIT_S:
+    while item["state"] != "rolled_back" and waited < ROLLBACK_WAIT_S:
         deps.clock.sleep(POLL_S)
         waited += POLL_S
         item = deps.registry.get(ALIAS_KEY)

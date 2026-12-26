@@ -58,7 +58,8 @@ def drill_files(folders):
                 raise Refused(f"{path.name} does not match its record")
             if detail["index"] in runs:
                 raise Refused("a run of the schedule has two results")
-            runs[detail["index"]] = {key: detail[key] for key in FIELDS}
+            runs[detail["index"]] = dict({key: detail[key] for key in FIELDS},
+                                         by_function=detail.get("by_function"))
             lines.append(line)
     if len({h["drill_set"] for h in headers}) != 1:
         raise Refused("the folders belong to different drill sets")

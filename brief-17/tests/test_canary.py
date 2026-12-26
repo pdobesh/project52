@@ -305,3 +305,34 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             test()
             print("ok", name)
+
+
+def test_a_failed_invocation_is_never_promoted():
+    deps, tasks, labels = setup()
+    invoke = deps.lambda_.invoke
+    failed = []
+
+    def once(function, qualifier, payload):
+        answer = invoke(function, qualifier, payload)
+        if answer["executed_version"] == "2" and not failed:
+            failed.append(1)
+            raise InvokeError("boom")
+        return answer
+
+    deps.lambda_.invoke = once
+    result = run(deps, tasks, labels)
+    assert (result["outcome"], result["reason"]) == ("not_promoted", "invocation_errors")
+    assert (deps.lambda_.version, deps.lambda_.weights) == ("1", {})
+
+
+def test_a_silent_rollback_stays_recorded_when_no_call_was_answered():
+    deps, tasks, labels = setup()
+    sleep = deps.clock.sleep
+
+    def silent(seconds):
+        sleep(seconds)
+        if seconds == canary.ALARM_WAIT_S:
+            rollback_function(deps)
+
+    deps.clock.sleep = silent
+    check_rolled_back(deps, run(deps, tasks[:5], labels))

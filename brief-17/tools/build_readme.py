@@ -85,6 +85,10 @@ def release_table(results) -> str:
     canary = sum(r["stopped_at"] == "canary" for r in drill["runs"] if r["fault"] in FAULTS)
     if canary:
         footer += f" {canary} planted runs were stopped at the canary without an alarm and are in no column."
+    job_only = sum(r["stopped_at"] == "alarm" and r.get("by_function") is False for r in drill["runs"])
+    if job_only:
+        footer += (f" In {job_only} of the runs counted under an alarm the release job rolled back and the"
+                   " rollback function did not: these count as failed runs.")
     return _table(head, lines) + "\n\n" + footer
 
 
@@ -240,7 +244,17 @@ def replace_section(text, heading, body) -> str:
     return "\n".join(lines[: start + 1] + ["", body, ""] + lines[end:])
 
 
+def check_drill_plan(results, plan) -> None:
+    """The release table is made from the drill, so its rows must carry this plan."""
+    rows = _rows(results / "b17-drill.ndjson")
+    if not rows and not _json(results / "detail" / "b17-drill.json"):
+        return
+    if not rows or any(r["plan_sha256"] != planfile.plan_sha256(plan) for r in rows):
+        raise ValueError("the drill has no result rows of this plan")
+
+
 def build(text, results, plan) -> str:
+    check_drill_plan(results, plan)
     text = replace_section(text, "### Measured baseline", baseline(results))
     text = replace_section(text, "### Release path", release_table(results))
     text = replace_section(text, "### Measured rows", measured_rows(results))

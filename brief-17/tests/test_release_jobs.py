@@ -56,11 +56,13 @@ def write_set(folder, splits):
 
 
 class World:
-    def __init__(self, tmp_path):
+    def __init__(self, tmp_path, holdout=True):
         self.root = tmp_path / "brief"
-        lock, sets = {}, {"triage-v1": {"train": 3, "calibration": 200, "test": 600},
+        lock, sets = {}, {"triage-v1": {"train": 3, "calibration": 200, "test": 600, "holdout": 5},
                           "triage-stub": {"test": 12},
                           "triage-llm-v1": {"calibration": 2, "test": 2}}
+        if not holdout:
+            del sets["triage-v1"]["holdout"]
         for name, splits in sets.items():
             sha, tasks = write_set(self.root / "sets" / name, splits)
             lock[name] = {"path": f"sets/{name}", "taskset_sha256": sha}
@@ -87,7 +89,7 @@ class World:
         manifest = {"artefact_sha256": sha, "attestation_sha256": sha256_hex(b"bundle"),
                     "taskset_sha256": lock["triage-stub" if stub else "triage-v1"]["taskset_sha256"],
                     "metrics": {"oof_correct": 850, "oof_n": 1000},
-                    "files": [{"path": "oof-1.ndjson"}]}
+                    "files": [{"path": "oof-1.ndjson", "sha256": sha256_hex(b"{}\n")}]}
         prefix = f"models/triage-clf/{sha}/"
         for key, value in (("model.onnx", data), ("manifest.json", json.dumps(manifest).encode()),
                            (f"attestation-model-{sha256_hex(b'bundle')}.jsonl", b"bundle"),
@@ -117,7 +119,7 @@ def test_release_and_hand_over(tmp_path):
     record = jobs.normal_release(job, world.plan, "e" * 64)
     assert record["outcome"] == "promoted" and record["approval_to_full_weight_s"] >= 60
     (predicted,) = logged(world, "predictions-v1.jsonl")
-    assert len(predicted.splitlines()) == 3 * (200 + 600 + 4)
+    assert len(predicted.splitlines()) == 3 * (200 + 600 + 5 + 4)
     assert logged(world, "oof.jsonl") == [b"{}\n"]
     assert logged(world, "manifest.json") == [world.deps.store.objects[
         "reg", f"models/triage-clf/{sha}/manifest.json"]]
@@ -145,6 +147,29 @@ def test_unverified_model_stops_before_any_change(tmp_path):
     with pytest.raises(Exception, match="model_attestation"):
         jobs.normal_release(job, world.plan, "e" * 64)
     assert world.deps.lambda_.pending is None and not (job.work / jobs.STATE).exists()
+
+
+def test_release_without_the_holdout_split_changes_nothing(tmp_path):
+    world = World(tmp_path, holdout=False)
+    sha = world.put_model("released")
+    job = world.job(TRAIN_OUTPUT=output(artefacts=[sha]))
+    before = dict(world.deps.store.objects)
+    with pytest.raises(ReleaseError, match="holdout.*tasks.holdout.ndjson"):
+        jobs.normal_release(job, world.plan, "e" * 64)
+    assert world.deps.lambda_.pending is None and not (job.work / jobs.STATE).exists()
+    assert world.deps.store.objects == before
+
+
+def test_changed_out_of_fold_file_stops_before_any_change(tmp_path):
+    world = World(tmp_path)
+    sha = world.put_model("released")
+    world.deps.store.objects["reg", f"models/triage-clf/{sha}/oof-1.ndjson"] = b"[]\n"
+    job = world.job(TRAIN_OUTPUT=output(artefacts=[sha]))
+    before = dict(world.deps.store.objects)
+    with pytest.raises(ReleaseError, match="out-of-fold"):
+        jobs.normal_release(job, world.plan, "e" * 64)
+    assert world.deps.lambda_.pending is None and not (job.work / jobs.STATE).exists()
+    assert world.deps.store.objects == before
 
 
 def test_repeated_release_job_only_hands_over(tmp_path):
@@ -258,7 +283,9 @@ def test_drill_uses_the_committed_release(tmp_path):
 
 
 @pytest.mark.parametrize("change", [{"DRILL_SET": "b17-20270112T101500Z-1a2b3c4d"},
-                                    {"DRILL_SET": "x", "RESUME_FROM": "3"}, {"REBUILDS": "[]"}])
+                                    {"DRILL_SET": "x", "RESUME_FROM": "3"}, {"REBUILDS": "[]"},
+                                    {"DRILL_SET": "b17-20270112T101500Z-1a2b3c4d",
+                                     "RESUME_FROM": "3"}])
 def test_drill_checks_its_inputs(tmp_path, change):
     world, env = drill_world(tmp_path)
     with pytest.raises(ReleaseError):

@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "plan")]
 
@@ -30,6 +32,14 @@ def stub_world(tmp_path):
     for name, entry in mine.items():
         plan["tasksets"][name]["taskset_sha256"] = entry["taskset_sha256"]
     return plan
+
+
+def test_drill_numbers_need_rows_of_the_plan(tmp_path):
+    plan = planfile.load_plan()
+    build_readme.check_drill_plan(tmp_path, plan)
+    (tmp_path / "b17-drill.ndjson").write_text('{"plan_sha256": "other"}\n', encoding="utf-8")
+    with pytest.raises(ValueError):
+        build_readme.check_drill_plan(tmp_path, plan)
 
 
 def test_scoreboard_and_leakage_reach_the_readme(tmp_path):

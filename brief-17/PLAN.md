@@ -466,3 +466,26 @@ Na dotazy odpověděl jeho plán (viz Rozhodnuto). Zbývají dodávky:
 - Oznámení, až proběhne skórování holdoutu. Do té doby Brief 17 nevydá jiný model.
 
 Brief 18 naopak čeká na `golden-ids-v1.txt` co nejdřív po kroku 12, na `predictions-v1.ndjson` z kroku 14a, na stejný `artefact_sha256` v `alias#live` i po nácviku a na test z kroku 13, že se kalibrační labely čtou jen pro golden úlohy.
+
+## Nedokončeno po zastavení dalších kol (2026-12-25)
+
+Vlastník zastavil další kola. Tohle zbývá, nic z toho není ověřené během v AWS ani na GitHubu.
+
+**Z bezpečnostní revize**
+- Obnovení nácviku je vypnuté: job odmítne `drill_set` i `resume_from`, dokud se `resume_from` neověřuje proti uloženým výsledkům. Po přerušení se spouští nový nácvik a přerušený se uvede v README. Vstupy ve workflow zůstávají; odchylka od kroku 15 plánu.
+
+**Z revize měření (před generováním README s čísly)**
+- `tools/build_readme.py`: párové rozdíly bez intervalu; počty „Rebuilds equal“, „Good releases wrongly stopped“ a „Wrong among non-escalated“ bez přesného intervalu; tabulka release a řádky „measured“ nejmenují zdroj; baseline nekontroluje hash plánu a zdroj.
+- `README.md`: detekovatelné rozdíly jsou psané ručně; má je generovat committed funkce.
+
+**Z revize úniků (drobnost)**
+- Chybová hláška ve veřejném logu maskuje číslo účtu, ne celé ARN.
+
+**Kontroly, které se přerušily a nedaly výsledek**
+- Připnutí sad `triage-v1` a `triage-llm-v1`, golden seznam a hashe v plánu (nejdřív ověřit, že je Brief 16 prohlásil za zmrazené).
+- Zkouška režimů `release` a `drill` nanečisto.
+- Testy živých volání proti `evalqueue`, sladění předávaných částí s Briefem 16, stack `17-serve` proti `16-base`, průchod `owner-runbook.md`.
+
+**Z brány (2026-12-26)**
+- Přerušený nácvik nemá řádky výsledků (writer odmítá neúplnou sadu) a do README se dostane jen ručně, ačkoli `CLAUDE.md` chce neúspěšný běh v tabulce. Před prvním nácvikem doplnit záznam, nebo to vlastník schválí jako odchylku.
+- Workflow dál nabízí `drill_set` a `resume_from`; job je odmítne až po `train` a schválení.
