@@ -3,7 +3,7 @@
 #
 # Plan question 13, approved by the owner on 2026-12-26: rl-ds-ci-train reads models/ (rerun after a complete
 # upload) and rl-ds-operator invokes the alias rl-ds-model:live (switch drill). ds-interfaces-v1.md section 3
-# still has to say so.
+# says so.
 #
 # logs:DescribeLogGroups and ssm:DescribeParameters (no resource name in AWS) are not in the parts for
 # rl-ds-ci-plan and rl-ds-ci-apply: the base of Brief 16 gives them. It does not give them to rl-ds-operator, so

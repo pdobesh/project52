@@ -4,9 +4,18 @@ import json
 from pathlib import Path
 
 
+def _checked(folder, name: str) -> str:
+    """The file as text, only if its hash is the one of SHA256SUMS, which the plan pins."""
+    body = (Path(folder) / name).read_bytes()
+    sums = (Path(folder) / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    if f"{hashlib.sha256(body).hexdigest()}  {name}" not in sums:
+        raise ValueError(f"{name} does not match SHA256SUMS")
+    return body.decode("utf-8")
+
+
 def load_tasks(taskset_dir, split) -> dict[str, dict]:
     """{task_id: task line} of one split."""
-    lines = (Path(taskset_dir) / "tasks.ndjson").read_text(encoding="utf-8").splitlines()
+    lines = _checked(taskset_dir, "tasks.ndjson").splitlines()
     return {row["task_id"]: row for row in map(json.loads, lines) if row["split"] == split}
 
 
@@ -14,12 +23,8 @@ class Grader:
     """Holds the observed labels of the given tasks. No method returns a label."""
 
     def __init__(self, taskset_dir, task_ids):
-        folder = Path(taskset_dir)
-        body = (folder / "labels.ndjson").read_bytes()
-        sums = (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
-        if f"{hashlib.sha256(body).hexdigest()}  labels.ndjson" not in sums:
-            raise ValueError("labels.ndjson does not match SHA256SUMS")
-        rows = {row["task_id"]: row for row in map(json.loads, body.decode("utf-8").splitlines())}
+        lines = _checked(taskset_dir, "labels.ndjson").splitlines()
+        rows = {row["task_id"]: row for row in map(json.loads, lines)}
         self._labels = {t: rows[t]["label_observed"] for t in task_ids}
 
     def is_correct(self, task_id: str, name) -> bool:

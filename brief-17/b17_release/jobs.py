@@ -135,6 +135,7 @@ def demo(job):
     if item and item["version"] != release.FIRST_VERSION:
         raise ReleaseError("a release is live: the demo would replace it with the rules")
     job.verify(deps, [sha], tasks.sha256)
+    release.check_size(job.build(sha))  # before anything is written
     run_id = new_run_id(job.clock)
     home = {"version": release.FIRST_VERSION, "artefact_sha256": rules_sha256(),
             "previous_version": None, "previous_artefact_sha256": None, "state": "live",
@@ -191,6 +192,7 @@ def normal_release(job, plan, plan_hash):
     started = job.env.get("JOB_STARTED_AT")
     deps = job.fresh_deps()
     job.verify(deps, [sha], context["taskset_sha256"])
+    release.check_size(job.build(sha))  # before anything is written
     context["oof"] = out_of_fold(job, deps, sha)
     run_id = new_run_id(job.clock)
     prior = canary.preflight(deps)
@@ -261,6 +263,8 @@ def rollback_drill(job, plan, plan_hash):
     deps = job.fresh_deps()
     job.verify(deps, [released["artefact_sha256"], *models["silent"], *models["good"]],
                context["taskset_sha256"])
+    for artefact in job.verified:  # the largest form of each package, before the first change
+        release.check_size(job.build(artefact, "dr-00000000T000000Z-00000000", "crash"))
     manifest = job.verified[released["artefact_sha256"]][2]
     context["p0"] = gate.choose_p0(manifest)[0]
     context["build"] = job.build
@@ -328,11 +332,11 @@ def aws_deps(env, clock):
 
 
 def mask(text):
-    spec = importlib.util.spec_from_file_location("b17_mask_evidence",
-                                                  ROOT / "tools" / "mask_evidence.py")
+    """For the public log: tools/mask.py takes out whole ARNs and IDs, not only the account number."""
+    spec = importlib.util.spec_from_file_location("b16_mask", ROOT.parent / "tools" / "mask.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.mask(text)
+    return module.mask(text, os.environ.get("MASK_ACCOUNT_ID") or None)
 
 
 def main(argv=None, env=os.environ):

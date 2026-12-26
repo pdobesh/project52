@@ -328,6 +328,34 @@ def test_plan_tag(tmp_path):
             inputs.plan_of_tag(tmp_path, plan, digest, runner)
 
 
+@pytest.mark.parametrize("command, stub", [("demo", True), ("release", False), ("drill", False)])
+def test_a_too_large_package_stops_before_any_change(tmp_path, monkeypatch, command, stub):
+    if command == "drill":
+        world, env = drill_world(tmp_path)
+    else:
+        world = World(tmp_path)
+        env = {"TRAIN_OUTPUT": output(artefacts=[world.put_model("released", stub=stub)])}
+    monkeypatch.setattr(jobs.release, "MAX_DIRECT_ZIP", 10)
+    job = world.job(**env)
+    before = dict(world.deps.store.objects)
+    with pytest.raises(ReleaseError, match="direct upload"):
+        if command == "demo":
+            jobs.demo(job)
+        else:
+            run = jobs.normal_release if command == "release" else jobs.rollback_drill
+            run(job, world.plan, "e" * 64)
+    assert world.deps.lambda_.pending is None and world.deps.store.objects == before
+    assert not (job.work / jobs.STATE).exists()
+
+
+def test_public_log_names_no_arn(monkeypatch):
+    account = "1" * 12
+    monkeypatch.setenv("MASK_ACCOUNT_ID", account)
+    said = jobs.mask(f"User: arn:aws:sts::{account}:assumed-role/rl-ds-ci-release/gha-1-1 is not "
+                     f"authorized; bucket rl-ds-runs-{account}-eu-north-1")
+    assert "arn:" not in said and account not in said
+
+
 def test_command_line_reports_a_missing_input(capsys):
     assert jobs.main(["demo"], {}) == 1
     assert "WORK_DIR" in capsys.readouterr().err

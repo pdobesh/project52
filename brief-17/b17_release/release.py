@@ -13,6 +13,7 @@ from .common import (ALIAS, ALIAS_KEY, FUNCTION, MODEL_ID, Exists, ReleaseError,
 from .replay import replay
 
 FIRST_VERSION = "1"  # rules only, created by Terraform
+MAX_DIRECT_ZIP = 50 * 1024 * 1024
 
 
 def put_once(deps, bucket, key, data):
@@ -22,8 +23,16 @@ def put_once(deps, bucket, key, data):
         pass  # same content: keys carry a hash or a run id
 
 
+def check_size(data):
+    """publish sends the zip in the UpdateFunctionCode request itself, which Lambda limits."""
+    if len(data) > MAX_DIRECT_ZIP:
+        raise ReleaseError(f"the release package has {len(data)} bytes, more than the "
+                           f"{MAX_DIRECT_ZIP} of a direct upload to Lambda")
+
+
 def publish(deps, data, registry_bucket, model_id=MODEL_ID):
     """Store the zip under releases/, load it into Lambda and publish a version."""
+    check_size(data)
     package_sha256 = sha256_hex(data)
     put_once(deps, registry_bucket, f"releases/{model_id}/{package_sha256}/package.zip", data)
     deps.lambda_.update_code(FUNCTION, data)
