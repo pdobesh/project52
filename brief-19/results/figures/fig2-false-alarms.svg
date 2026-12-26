@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="612" viewBox="0 0 850 612" font-family="system-ui, sans-serif" role="img">
+<title>False alarms on control_b against the budget</title>
+<rect x="0" y="0" width="850" height="612" rx="3" fill="#fcfcfb" stroke="none"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" text-anchor="start" font-weight="600">False alarms on control_b against the budget</text>
+<text x="16" y="64" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="600">Alarm batches on control_b, of 1,800</text>
+<text x="16" y="95" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">data-drift</text>
+<rect x="160" y="82" width="4.37" height="18" rx="3" fill="#2a78d6" stroke="none"/>
+<line x1="164.37" y1="91" x2="169.98" y2="91" stroke="#52514e" stroke-width="1.5"/>
+<line x1="169.98" y1="85" x2="169.98" y2="97" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="95" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">4 of 1,800 (upper 0.0051); within</text>
+<text x="16" y="129" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">prediction-drift</text>
+<rect x="160" y="116" width="7.64" height="18" rx="3" fill="#2a78d6" stroke="none"/>
+<line x1="167.64" y1="125" x2="174.33" y2="125" stroke="#52514e" stroke-width="1.5"/>
+<line x1="174.33" y1="119" x2="174.33" y2="131" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="129" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">7 of 1,800 (upper 0.0073); within</text>
+<text x="16" y="163" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">accuracy</text>
+<rect x="160" y="150" width="5.46" height="18" rx="3" fill="#2a78d6" stroke="none"/>
+<line x1="165.46" y1="159" x2="171.46" y2="159" stroke="#52514e" stroke-width="1.5"/>
+<line x1="171.46" y1="153" x2="171.46" y2="165" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="163" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">5 of 1,800 (upper 0.0058); within</text>
+<text x="16" y="197" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">static-limit (baseline)</text>
+<rect x="160" y="184" width="368.97" height="18" rx="3" fill="#898781" stroke="none"/>
+<line x1="528.97" y1="193" x2="560" y2="193" stroke="#52514e" stroke-width="1.5"/>
+<line x1="560" y1="187" x2="560" y2="199" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="197" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">338 of 1,800 (upper 0.2036)</text>
+<text x="16" y="231" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">psi (baseline)</text>
+<rect x="160" y="218" width="1.09" height="18" rx="3" fill="#898781" stroke="none"/>
+<line x1="161.09" y1="227" x2="165.17" y2="227" stroke="#52514e" stroke-width="1.5"/>
+<line x1="165.17" y1="221" x2="165.17" y2="233" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="231" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">1 of 1,800 (upper 0.0026)</text>
+<line x1="160" y1="76" x2="160" y2="250" stroke="#898781" stroke-width="1"/>
+<line x1="170.92" y1="76" x2="170.92" y2="174" stroke="#0b0b0b" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="174.92" y="262" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">budget 10</text>
+<line x1="170.92" y1="174" x2="170.92" y2="254" stroke="#e1e0d9" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="16" y="302" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="600">Streams with an alarm on control_b, of 30</text>
+<text x="16" y="333" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">data-drift</text>
+<rect x="160" y="320" width="53.33" height="18" rx="3" fill="#2a78d6" stroke="none"/>
+<line x1="213.33" y1="329" x2="271.85" y2="329" stroke="#52514e" stroke-width="1.5"/>
+<line x1="271.85" y1="323" x2="271.85" y2="335" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="333" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">4 of 30 (upper 0.280); within</text>
+<text x="16" y="367" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">prediction-drift</text>
+<rect x="160" y="354" width="93.33" height="18" rx="3" fill="#2a78d6" stroke="none"/>
+<line x1="253.33" y1="363" x2="317.58" y2="363" stroke="#52514e" stroke-width="1.5"/>
+<line x1="317.58" y1="357" x2="317.58" y2="369" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="367" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">7 of 30 (upper 0.394); within</text>
+<text x="16" y="401" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">accuracy</text>
+<rect x="160" y="388" width="53.33" height="18" rx="3" fill="#2a78d6" stroke="none"/>
+<line x1="213.33" y1="397" x2="271.85" y2="397" stroke="#52514e" stroke-width="1.5"/>
+<line x1="271.85" y1="391" x2="271.85" y2="403" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="401" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">4 of 30 (upper 0.280); within</text>
+<text x="16" y="435" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">static-limit (baseline)</text>
+<rect x="160" y="422" width="400" height="18" rx="3" fill="#898781" stroke="none"/>
+<line x1="560" y1="431" x2="560" y2="431" stroke="#52514e" stroke-width="1.5"/>
+<line x1="560" y1="425" x2="560" y2="437" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="435" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">30 of 30 (upper 1.000)</text>
+<text x="16" y="469" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">psi (baseline)</text>
+<rect x="160" y="456" width="13.33" height="18" rx="3" fill="#898781" stroke="none"/>
+<line x1="173.33" y1="465" x2="219.44" y2="465" stroke="#52514e" stroke-width="1.5"/>
+<line x1="219.44" y1="459" x2="219.44" y2="471" stroke="#52514e" stroke-width="1.5"/>
+<text x="596" y="469" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">1 of 30 (upper 0.149)</text>
+<line x1="160" y1="314" x2="160" y2="488" stroke="#898781" stroke-width="1"/>
+<line x1="266.67" y1="314" x2="266.67" y2="412" stroke="#0b0b0b" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="270.67" y="500" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">budget 8</text>
+<line x1="266.67" y1="412" x2="266.67" y2="492" stroke="#e1e0d9" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="16" y="540" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">Budget of each monitor, both limits: met for all three together. Baselines are only reported.</text>
+<text x="16" y="558" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">Whisker: exact one-sided 95% upper bound. The batch bound assumes independent batches.</text>
+<text x="16" y="576" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">Source: measured; detectors on simulated streams, synthetic data. Unit: the stream.</text>
+<text x="16" y="594" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">Run b19-20261226T114601Z-f29147a9; plan ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0.</text>
+</svg>
