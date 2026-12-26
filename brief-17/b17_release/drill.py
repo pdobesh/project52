@@ -87,6 +87,10 @@ def one_run(deps, run_id, drill_run_id, kind, artefact, variant, context):
                           context["golden_labels"], context["p0"], source="drill")
     detail["gate"] = check
     if not check["passed"]:
+        # A switched-off or unreachable model also stops at the gate. That says nothing about the
+        # release, so it is not a result.
+        if check["reason"] != "too_few_correct":
+            raise ReleaseError(f"drill aborted: the gate stopped with {check['reason']}, not a result")
         detail["stopped_at"] = "gate"
         return detail
     # Every run gets the same 600 + 60 requests; only the crash variant minds the 60.
@@ -97,13 +101,17 @@ def one_run(deps, run_id, drill_run_id, kind, artefact, variant, context):
     detail["bad_version_requests"] = 0 if kind == "good" else result["new_answers"]
     if result["outcome"] == "rolled_back":
         detail["stopped_at"], detail["alarm"] = "alarm", result["alarm"]
-        if result["alarm_at"]:
+        detail["by_function"] = result["by_function"]
+        # The job's own rollback says nothing about the function, so it gets no time.
+        if result["alarm_at"] and result["by_function"]:
             alarm_at = parse_iso(result["alarm_at"])
             detail["seconds_to_alarm"] = (
                 alarm_at - parse_iso(result["weight_set_at"])).total_seconds()
             detail["seconds_alarm_to_alias"] = (
                 parse_iso(result["rolled_back_at"]) - alarm_at).total_seconds()
     elif result["outcome"] == "not_promoted":
+        if result["reason"] == "no_model_answer":
+            raise ReleaseError("drill aborted: the new version gave no model answer, not a result")
         detail["stopped_at"] = "canary"
     return detail
 
@@ -111,6 +119,9 @@ def one_run(deps, run_id, drill_run_id, kind, artefact, variant, context):
 def result_line(run_id, detail, taskset_sha256, plan_sha256):
     stopped = detail["stopped_at"] != "none"
     correct = stopped != (detail["fault"] == "good")
+    # The drill tests the rollback function: a rollback made by the job alone does not count.
+    if detail["stopped_at"] == "alarm" and not detail.get("by_function"):
+        correct = False
     return {"run_id": run_id, "suite_id": "b17-drill", "task_id": detail["drill_run_id"],
             "arm": detail["fault"], "source": "measured", "taskset_sha256": taskset_sha256,
             "plan_sha256": plan_sha256, "config_hash": None, "trial_no": 1,
@@ -132,7 +143,15 @@ def run_drill(fresh_deps, run_id, released, runs, context, resume_from=0, log=pr
             reset(deps, released, run_id)
             drill_run_id = new_drill_run_id(deps.clock)
             log(f"run {index}: {drill_run_id}")
-            detail = one_run(deps, run_id, drill_run_id, *runs[index], context)
+            # Neither record names the fault. A run that stops half way keeps both.
+            marker = {"index": index, "drill_run_id": drill_run_id}
+            log_json(deps, run_id, f"{drill_run_id}.start.json", marker)
+            try:
+                detail = one_run(deps, run_id, drill_run_id, *runs[index], context)
+            except Exception as error:
+                log_json(fresh_deps(), run_id, f"{drill_run_id}.aborted.json",
+                         dict(marker, error=type(error).__name__))
+                raise
             detail["index"] = index
             line = result_line(run_id, detail, context["taskset_sha256"],
                                context["plan_sha256"])

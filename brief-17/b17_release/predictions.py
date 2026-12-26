@@ -9,6 +9,16 @@ SPLITS = {"triage-v1": ("calibration", "test", "holdout"),
           "triage-llm-v1": ("calibration", "test")}
 
 
+def require_splits(taskset_id, split_tasks):
+    """split_tasks(name) returns the task lines of a split; every split to predict has some."""
+    empty = [split for split in SPLITS[taskset_id] if not split_tasks(split)]
+    if empty:
+        hint = (" (the owner generates tasks.holdout.ndjson and lists it in SHA256SUMS)"
+                if "holdout" in empty else "")
+        raise ReleaseError(f"{taskset_id} has no tasks in the split {', '.join(empty)}: "
+                           f"predictions-v1 cannot be made{hint}")
+
+
 def build(registry, run_id, tasksets, majority_class, predict_proba, llm_rows=()):
     """tasksets: {taskset_id: (taskset_sha256, {split: [task lines]})}.
 
@@ -21,6 +31,7 @@ def build(registry, run_id, tasksets, majority_class, predict_proba, llm_rows=()
     lines, seen = [], set()
     for taskset_id, splits in SPLITS.items():
         taskset_sha256, by_split = tasksets[taskset_id]
+        require_splits(taskset_id, by_split.get)
         for split in splits:
             tasks = by_split[split]
             probabilities = predict_proba(tasks)

@@ -33,7 +33,7 @@ from b17_rules import rules_sha256
 from b17_rules.classes import CLASSES
 
 from . import canary, drill, gate, inputs, package, predictions, release, verify
-from .common import ALIAS_KEY, MODEL_ID, Clock, ReleaseError, parse_iso
+from .common import ALIAS_KEY, MODEL_ID, Clock, ReleaseError, parse_iso, sha256_hex
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_ID = re.compile(r"b17-\d{8}T\d{6}Z-[0-9a-f]{8}")
@@ -170,12 +170,28 @@ def frozen_inputs(job, plan, plan_hash):
             "plan_sha256": plan_hash}
 
 
+def out_of_fold(job, deps, sha):
+    """The out-of-fold file of a verified model, only with the hash its manifest names."""
+    entry = next((f for f in job.verified[sha][2]["files"] if f["path"].startswith("oof-")), None)
+    if entry is None:
+        raise ReleaseError("the manifest names no out-of-fold file")
+    data = deps.store.get(job.bucket, f"models/{MODEL_ID}/{sha}/{entry['path']}")
+    if sha256_hex(data) != entry.get("sha256"):
+        raise ReleaseError("the out-of-fold file differs from the verified manifest")
+    return data
+
+
 def normal_release(job, plan, plan_hash):
     sha = train_output(job.env, ("artefacts",), 1)["artefacts"][0]
     context = frozen_inputs(job, plan, plan_hash)
+    # The hand-over runs after the promotion, so what it needs is checked here.
+    context["llm_set"] = inputs.TaskFiles(job.root, "triage-llm-v1")
+    for name, files in (("triage-v1", context["taskset"]), ("triage-llm-v1", context["llm_set"])):
+        predictions.require_splits(name, files.split)
     started = job.env.get("JOB_STARTED_AT")
     deps = job.fresh_deps()
     job.verify(deps, [sha], context["taskset_sha256"])
+    context["oof"] = out_of_fold(job, deps, sha)
     run_id = new_run_id(job.clock)
     prior = canary.preflight(deps)
     save_evidence(job, deps, run_id, sha)
@@ -192,8 +208,8 @@ def normal_release(job, plan, plan_hash):
 
 def hand_over(job, deps, run_id, sha, context):
     """predictions-v1 and the out-of-fold file of the released model to release-log/ (step 14a)."""
-    model_path, _, manifest = job.verified[sha]
-    main_set, llm_set = context["taskset"], inputs.TaskFiles(job.root, "triage-llm-v1")
+    model_path = job.verified[sha][0]
+    main_set, llm_set = context["taskset"], context["llm_set"]
     tasksets = {name: (files.sha256, {split: files.split(split) for split in splits})
                 for (name, splits), files in zip(predictions.SPLITS.items(), (main_set, llm_set))}
     majority = inputs.majority_class([t["task_id"] for t in main_set.split("train")],
@@ -206,9 +222,7 @@ def hand_over(job, deps, run_id, sha, context):
                               lambda tasks: [predict(task) for task in tasks])
     release.put_once(deps, deps.runs_bucket, f"release-log/{run_id}/predictions-v1.jsonl",
                      predictions.to_ndjson(lines))
-    oof = next(f["path"] for f in manifest["files"] if f["path"].startswith("oof-"))
-    data = deps.store.get(job.bucket, f"models/{MODEL_ID}/{sha}/{oof}")
-    release.put_once(deps, deps.runs_bucket, f"release-log/{run_id}/oof.jsonl", data)
+    release.put_once(deps, deps.runs_bucket, f"release-log/{run_id}/oof.jsonl", context["oof"])
 
 
 def check_predictions(root, artefact):
@@ -240,10 +254,9 @@ def rollback_drill(job, plan, plan_hash):
     built = rebuilds(job.env)
     drill_set = job.env.get("DRILL_SET", "")
     resume = job.env.get("RESUME_FROM", "")
-    if bool(drill_set) != bool(resume):
-        raise ReleaseError("DRILL_SET and RESUME_FROM go together")
-    if drill_set and not (RUN_ID.fullmatch(drill_set) and re.fullmatch(r"\d|1[0-5]", resume)):
-        raise ReleaseError("DRILL_SET or RESUME_FROM has a wrong shape")
+    if drill_set or resume:
+        # RESUME_FROM is not yet checked against the stored results: a run could be hidden or repeated.
+        raise ReleaseError("resuming a drill is switched off; start a new drill")
     context = frozen_inputs(job, plan, plan_hash)
     deps = job.fresh_deps()
     job.verify(deps, [released["artefact_sha256"], *models["silent"], *models["good"]],

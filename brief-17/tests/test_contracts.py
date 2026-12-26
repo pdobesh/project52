@@ -4,17 +4,22 @@ import re
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 
 from b17_data import snapshot  # noqa: E402
+from b17_release import predictions, replay  # noqa: E402
+from b17_rules.classes import CLASSES  # noqa: E402
 from test_snapshot import COMMIT, make_tasks, write_set  # noqa: E402
 
 KEYWORDS = {"$schema", "$id", "$defs", "$ref", "type", "required", "properties", "propertyNames",
             "additionalProperties", "items", "minItems", "minLength", "minimum", "pattern",
-            "const", "enum", "anyOf", "oneOf"}
+            "const", "enum", "anyOf", "oneOf", "title", "description", "maximum", "maxItems",
+            "if", "then"}
 TYPES = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float),
          "boolean": bool, "null": type(None)}
 
@@ -36,6 +41,8 @@ def valid(value, schema, root):
     names = schema.get("type")
     if names and not any(is_type(value, n) for n in ([names] if isinstance(names, str) else names)):
         return False
+    if "if" in schema and valid(value, schema["if"], root) and not valid(value, schema["then"], root):
+        return False
     if "const" in schema and value != schema["const"]:
         return False
     if "enum" in schema and value not in schema["enum"]:
@@ -45,10 +52,11 @@ def valid(value, schema, root):
             return False
         if "pattern" in schema and not re.search(schema["pattern"], value):
             return False
-    if "minimum" in schema and value < schema["minimum"]:
-        return False
+    if is_type(value, "number"):
+        if not schema.get("minimum", value) <= value <= schema.get("maximum", value):
+            return False
     if isinstance(value, list):
-        if len(value) < schema.get("minItems", 0):
+        if not schema.get("minItems", 0) <= len(value) <= schema.get("maxItems", len(value)):
             return False
         return all(valid(v, schema.get("items", {}), root) for v in value)
     if isinstance(value, dict):
@@ -67,6 +75,12 @@ def valid(value, schema, root):
 
 def schema(name):
     path = HERE.parent / "contracts" / f"{name}.schema.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def shared_schema(name):
+    """A contract of Brief 16 (read only); a missing file fails."""
+    path = HERE.parents[1] / "brief-16" / "contracts" / f"{name}.schema.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -103,6 +117,28 @@ class ContractsTest(unittest.TestCase):
         self.check("registry-item-v1", ALIAS)
         root = schema("registry-item-v1")
         self.assertFalse(valid({**VERSION, "status": "live"}, root, root))
+
+    def test_predictions_fit_brief_16(self):
+        item = {"state": "live", "artefact_sha256": H}
+        tasksets = {name: (H, {split: [{**make_tasks()[0], "task_id": f"{name}-{split}"}]
+                               for split in splits})
+                    for name, splits in predictions.SPLITS.items()}
+        lines = predictions.build(SimpleNamespace(get=lambda key: item),
+                                  "b17-20270112T101500Z-1a2b3c4d", tasksets, CLASSES[0],
+                                  lambda tasks: [[0, 0, 1, 0, 0, 0] for _ in tasks])
+        root = shared_schema("predictions-v1")
+        self.assertEqual({line["arm"] for line in lines}, {"majority", "rules", "model"})
+        for line in map(json.loads, predictions.to_ndjson(lines).splitlines()):
+            self.assertTrue(valid(line, root, root), line)
+        self.assertFalse(valid({**lines[-1], "artefact_sha256": None}, root, root))
+
+    def test_delayed_labels_fit_brief_16(self):
+        clock = SimpleNamespace(now=lambda: datetime(2027, 1, 12, 10, 20, 31, tzinfo=timezone.utc))
+        (line,) = replay.delayed_labels([{"request_id": "a" * 16, "task_id": "t"}],
+                                        {"t": CLASSES[0]}, clock)
+        root = shared_schema("inference-log-v1")
+        self.assertTrue(valid(line, root, root))
+        self.assertFalse(valid({**line, "extra": 1}, root, root))
 
     def test_built_snapshot_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:

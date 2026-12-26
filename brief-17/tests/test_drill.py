@@ -34,9 +34,14 @@ def world():
                 "artefact_sha256": RELEASED, "previous_version": "1",
                 "previous_artefact_sha256": fake.OLD}
 
+    def alarm(name):
+        deps.alarms.times[name].append(deps.clock.now())
+        if deps.lambda_.weights:  # the rollback function acts on the first alarm
+            fake.rollback_function(deps)
+
     def on_request(lam, version, how):
         if how.get("variant") == "slow" and lam.weights and version in lam.weights:
-            deps.alarms.times[ALARMS[1]].append(deps.clock.now())
+            alarm(ALARMS[1])
 
     def build(artefact, drill_run_id, variant):
         return fake.package(artefact, run=drill_run_id, variant=variant,
@@ -48,7 +53,7 @@ def world():
         try:
             return invoke(function, qualifier, payload)
         except fake.InvokeError:
-            deps.alarms.times[ALARMS[0]].append(deps.clock.now())
+            alarm(ALARMS[0])
             raise
 
     deps.lambda_.on_request, deps.lambda_.invoke = on_request, crashing
@@ -214,3 +219,32 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             test()
             print("ok", name)
+
+
+def test_a_gate_stopped_by_the_switch_is_not_a_result():
+    deps, released, context = world()
+    build = context["build"]
+    invoke = deps.lambda_.invoke
+
+    def switched_off(function, qualifier, payload):
+        answer = invoke(function, qualifier, payload)
+        for row in answer["results"]:
+            row["fallback"] = True
+        return answer
+
+    deps.lambda_.invoke, context["build"] = switched_off, build
+    runs = drill.schedule("set", RELEASED, SILENT, GOOD, reverse)
+    assert rejected(lambda: drill.run_drill(lambda: deps, fake.RUN, released, runs, context,
+                                            log=lambda _: None))
+    names = [key[1] for key in deps.store.objects]
+    assert [n for n in names if n.endswith(".aborted.json")]
+    assert [n for n in names if n.endswith(".start.json")]
+    assert not [n for n in names if n.endswith(".ndjson") and "/dr-" in n]
+
+
+def test_a_rollback_without_the_function_does_not_count():
+    detail = {"drill_run_id": "dr-x", "fault": "slow", "stopped_at": "alarm", "by_function": False,
+              "started_at": "2027-01-12T10:00:00Z"}
+    assert drill.result_line(fake.RUN, detail, "d" * 64, "e" * 64)["is_correct"] is False
+    detail["by_function"] = True
+    assert drill.result_line(fake.RUN, detail, "d" * 64, "e" * 64)["is_correct"] is True

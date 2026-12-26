@@ -23,6 +23,7 @@ def download(deps, folder):
 
 def fake_drill(tmp_path):
     deps, released, context = test_drill.world()
+    context["plan_sha256"] = planfile.plan_sha256(planfile.load_plan())
     release.log_json(deps, RUN, "drill.json", {"run_id": RUN, "drill_set": RUN, "resume_from": 0})
     build = {"canonical_sha256": "a" * 64, "artefact_sha256": "b" * 64, "cpu": "x"}
     release.log_json(deps, RUN, "rebuild.json", {"summary": verify.rebuild_summary([build] * 5)})

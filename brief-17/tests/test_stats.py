@@ -55,10 +55,11 @@ def test_binom_cdf():
 
 
 def test_golden():
-    """Every case of stats-golden-v1.json; no cases until Brief 16 hands the file over."""
-    if not GOLDEN.exists():
-        return
-    for case in json.loads(GOLDEN.read_text(encoding="utf-8"))["cases"]:
+    """Every case of stats-golden-v1.json of Brief 16; a missing or empty file fails."""
+    cases = json.loads(GOLDEN.read_text(encoding="utf-8"))["cases"]
+    assert {case["fn"] for case in cases} == {"binom_cdf", "cp_bound", "cp_interval",
+                                              "mcnemar_exact_p"}
+    for case in cases:
         got = getattr(b17_stats, case["fn"])(**case["args"])
         got = list(got) if isinstance(got, (list, tuple)) else [got]
         want = case["expect"] if isinstance(case["expect"], list) else [case["expect"]]
@@ -72,4 +73,3 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
-    print("golden file present:", GOLDEN.exists())
