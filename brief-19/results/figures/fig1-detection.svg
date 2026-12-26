@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="916" height="502" viewBox="0 0 916 502" font-family="system-ui, sans-serif" role="img">
+<title>Detected within the horizon, drift type by monitor</title>
+<rect x="0" y="0" width="916" height="502" rx="3" fill="#fcfcfb" stroke="none"/>
+<text x="16" y="28" font-size="17" fill="#0b0b0b" text-anchor="start" font-weight="600">Detected within the horizon, drift type by monitor</text>
+<text x="234" y="62" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="600">data-drift</text>
+<text x="234" y="80" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">monitor</text>
+<text x="382" y="62" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="600">prediction-drift</text>
+<text x="382" y="80" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">monitor</text>
+<text x="530" y="62" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="600">accuracy</text>
+<text x="530" y="80" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">monitor</text>
+<text x="678" y="62" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="600">static-limit</text>
+<text x="678" y="80" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">baseline</text>
+<text x="826" y="62" font-size="13" fill="#0b0b0b" text-anchor="middle" font-weight="600">psi</text>
+<text x="826" y="80" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal">baseline</text>
+<text x="16" y="116" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">covariate_shift</text>
+<text x="16" y="133" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal">H = 5 batches</text>
+<rect x="161" y="93" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="234" y="115" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20 *</text>
+<text x="234" y="133" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="309" y="93" width="146" height="50" rx="3" fill="#f1f4f7" stroke="#e1e0d9"/>
+<text x="382" y="115" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">1 of 20</text>
+<text x="382" y="133" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.003</text>
+<rect x="457" y="93" width="146" height="50" rx="3" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="530" y="115" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 of 20</text>
+<text x="530" y="133" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.000</text>
+<rect x="605" y="93" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="678" y="115" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="678" y="133" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="753" y="93" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="826" y="115" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="826" y="133" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<text x="16" y="168" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">gradual_ramp</text>
+<text x="16" y="185" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal">H = 15 batches</text>
+<rect x="161" y="145" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="234" y="167" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20 *</text>
+<text x="234" y="185" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="309" y="145" width="146" height="50" rx="3" fill="#c4d4e7" stroke="#e1e0d9"/>
+<text x="382" y="167" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">5 of 20</text>
+<text x="382" y="185" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.104</text>
+<rect x="457" y="145" width="146" height="50" rx="3" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="530" y="167" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 of 20</text>
+<text x="530" y="185" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.000</text>
+<rect x="605" y="145" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="678" y="167" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="678" y="185" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="753" y="145" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="826" y="167" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="826" y="185" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<text x="16" y="220" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">broken_feature</text>
+<text x="16" y="237" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal">H = 5 batches</text>
+<rect x="161" y="197" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="234" y="219" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20 *</text>
+<text x="234" y="237" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="309" y="197" width="146" height="50" rx="3" fill="#f1f4f7" stroke="#e1e0d9"/>
+<text x="382" y="219" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">1 of 20</text>
+<text x="382" y="237" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.003</text>
+<rect x="457" y="197" width="146" height="50" rx="3" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="530" y="219" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 of 20</text>
+<text x="530" y="237" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.000</text>
+<rect x="605" y="197" width="146" height="50" rx="3" fill="#2764af" stroke="#e1e0d9"/>
+<text x="678" y="219" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">19 of 20</text>
+<text x="678" y="237" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.784</text>
+<rect x="753" y="197" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="826" y="219" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="826" y="237" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<text x="16" y="272" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">class_mix</text>
+<text x="16" y="289" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal">H = 5 batches</text>
+<rect x="161" y="249" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="234" y="271" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="234" y="289" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="309" y="249" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="382" y="271" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20 *</text>
+<text x="382" y="289" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="457" y="249" width="146" height="50" rx="3" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="530" y="271" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 of 20</text>
+<text x="530" y="289" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.000</text>
+<rect x="605" y="249" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="678" y="271" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="678" y="289" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="753" y="249" width="146" height="50" rx="3" fill="#3e74b7" stroke="#e1e0d9"/>
+<text x="826" y="271" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">17 of 20</text>
+<text x="826" y="289" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.656</text>
+<text x="16" y="324" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">concept_swap</text>
+<text x="16" y="341" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal">H = 5 batches</text>
+<rect x="161" y="301" width="146" height="50" rx="3" fill="#f1f4f7" stroke="#e1e0d9"/>
+<text x="234" y="323" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">1 of 20</text>
+<text x="234" y="341" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.003</text>
+<rect x="309" y="301" width="146" height="50" rx="3" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="382" y="323" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 of 20</text>
+<text x="382" y="341" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.000</text>
+<rect x="457" y="301" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="530" y="323" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20 *</text>
+<text x="530" y="341" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="605" y="301" width="146" height="50" rx="3" fill="#6a94c7" stroke="#e1e0d9"/>
+<text x="678" y="323" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">13 of 20</text>
+<text x="678" y="341" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.442</text>
+<rect x="753" y="301" width="146" height="50" rx="3" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="826" y="323" font-size="14" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 of 20</text>
+<text x="826" y="341" font-size="12" fill="#0b0b0b" text-anchor="middle" font-weight="normal">lower 0.000</text>
+<text x="16" y="376" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="normal">unseen_class</text>
+<text x="16" y="393" font-size="11" fill="#52514e" text-anchor="start" font-weight="normal">H = 5 batches</text>
+<rect x="161" y="353" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="234" y="375" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20 *</text>
+<text x="234" y="393" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="309" y="353" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="382" y="375" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="382" y="393" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="457" y="353" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="530" y="375" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20 *</text>
+<text x="530" y="393" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="605" y="353" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="678" y="375" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="678" y="393" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<rect x="753" y="353" width="146" height="50" rx="3" fill="#1c5cab" stroke="#e1e0d9"/>
+<text x="826" y="375" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">20 of 20</text>
+<text x="826" y="393" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="normal">lower 0.861</text>
+<text x="16" y="430" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">Streams with a valid alarm within the horizon H, with the exact one-sided 95% lower bound.</text>
+<text x="16" y="448" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">* expected by the plan. Each bound holds for one cell; no correction for the number of cells.</text>
+<text x="16" y="466" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">Source: measured; detectors on simulated streams, synthetic data. Unit: the stream.</text>
+<text x="16" y="484" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal">Run b19-20261226T114601Z-f29147a9; plan ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0.</text>
+</svg>

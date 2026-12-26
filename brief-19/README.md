@@ -1,8 +1,8 @@
 # Brief 19: Drift drills with a false-alarm budget
 
 <!-- b19:status:begin -->
-Status: the frozen set is committed; the two method tables are simulated (source `sim`); the limits are calibrated on `control_a`.
-Not measured yet: budget check on `control_b`, drift scoring, live drills. No record of a plan tag is committed.
+Status: the frozen set is committed; the two method tables are simulated (source `sim`); the limits are calibrated on `control_a`; `control_b` and the drift streams are scored.
+Not measured yet: live drills. A plan tag is recorded.
 <!-- b19:status:end -->
 
 Synthetic data, no regulated use.
@@ -19,8 +19,16 @@ inputs unchanged, so a monitor of inputs cannot see it.
 
 ## 2. Decision
 
-To be decided from the measurements: which monitor is relied on for which drift type, and what is not
-claimed for it. No decision is taken before the scores exist. The design choices are in
+Proposed from the counts of table 1 (the owner has not decided):
+
+- rely on data drift for the injected input changes (`covariate_shift`, `gradual_ramp`,
+  `broken_feature`), on prediction drift for `class_mix`, and on accuracy for `concept_swap`, which the
+  two label-free monitors did not show;
+- `unseen_class` was detected in 20 of 20 streams by all three;
+- do not use the data-drift channel name alone as the root cause of a broken feature: it named the
+  zero-share channel, and the broken feature itself in 0 of 20 streams (table 1, "strict").
+
+The claim is limited to the injected sizes on simulated streams. The design choices are in
 [ADR 0001](docs/adr/0001-budget-first-and-hand-written-detectors.md) and
 [ADR 0002](docs/adr/0002-eventbridge-rule-and-drill-job.md), both Proposed.
 
@@ -30,7 +38,8 @@ Three monitors watch the triage model: data drift (its inputs), prediction drift
 accuracy regression (its labelled error rate, with labels 3 batches late).
 
 - **Budget, fixed first:** each monitor may alarm on at most 10 of 1,000 control batches. Limits are
-  set on `control_a` only and checked on `control_b`, by batches and by streams.
+  set on `control_a` only and checked on `control_b`: at most 10 alarm batches of 1,800 and at most
+  8 of 30 streams with an alarm.
 - **Data:** simulated streams from a committed seed (below).
 - **Unit:** the stream. **Bounds:** exact, one-sided 95%.
 - **Detection:** within H batches of the onset, H = 5, and 15 for `gradual_ramp`. A miss is censored
@@ -68,7 +77,7 @@ Task set hash `a3f47690f1980b6170a9bc654a9738de2e5cd7316a55713211311534e1f4b316`
 <!-- b19:plan:begin -->
 Plan hash: `ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0`.
 Thresholds hash: `a41900483e15cbd5db4ff565c9e69ef4b4e4e9d3eacc7c6fa8766221ab5d8dc7`.
-Tag `plan-b19-v1`: no record committed.
+Tag `plan-b19-v1`: recorded.
 Number of configurations tried: 3.
 
 - Stopping rule: Fixed extent. control_b and drift are scored once, in one run, with no interim look.
@@ -107,48 +116,58 @@ for their silence: the accuracy monitor on the same streams (`expected`).
 Planned source: measured; detectors run on simulated streams.
 
 <!-- b19:table1:begin -->
+Source `measured`: the detectors ran on simulated streams; the counts estimate detection and false alarms for these streams. Unit: the stream. Run `b19-20261226T114601Z-f29147a9`, plan `ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0`. Bounds are exact, one-sided 95%. The plan sets bounds on detection and on false alarms on `control_b`. The other bounds here are descriptive; the one beside a named channel is conditional on detection. For `accuracy`, whose labels arrive 3 batches late, "before onset" means that the alarm saw only batches before the onset.
+
 | Type | Monitor | Expectation | Detected within H | Delay, batches | Channel named | Alarm before onset | False alarms, `control_b` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `covariate_shift` | `data-drift` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `covariate_shift` | `prediction-drift` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `covariate_shift` | `accuracy` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `covariate_shift` | `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `covariate_shift` | `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `gradual_ramp` | `data-drift` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `gradual_ramp` | `prediction-drift` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `gradual_ramp` | `accuracy` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `gradual_ramp` | `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `gradual_ramp` | `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `broken_feature` | `data-drift` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `broken_feature` | `prediction-drift` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `broken_feature` | `accuracy` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `broken_feature` | `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `broken_feature` | `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `class_mix` | `data-drift` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `class_mix` | `prediction-drift` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `class_mix` | `accuracy` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `class_mix` | `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `class_mix` | `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `concept_swap` | `data-drift` | not expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `concept_swap` | `prediction-drift` | not expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `concept_swap` | `accuracy` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `concept_swap` | `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `concept_swap` | `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `unseen_class` | `data-drift` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `unseen_class` | `prediction-drift` | measured | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `unseen_class` | `accuracy` | expected | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `unseen_class` | `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
-| `unseen_class` | `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet | not measured yet |
+| `covariate_shift` | `data-drift` | expected | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 1; missed 0 of 20 | 20 of 20 (lower 0.861); chance 1 of 12 | 0 of 20 (upper 0.139) | 4 of 1,800 (upper 0.0051) batches; 4 of 30 (upper 0.280) streams |
+| `covariate_shift` | `prediction-drift` | measured | 1 of 20 (lower 0.003), H = 5 | median ≥ 5; range 1 to ≥ 5; missed 19 of 20 | — (named: `pred_mix` 1) | 0 of 20 (upper 0.139) | 7 of 1,800 (upper 0.0073) batches; 7 of 30 (upper 0.394) streams |
+| `covariate_shift` | `accuracy` | measured | 0 of 20 (lower 0.000), H = 5 | ≥ 5; missed 20 of 20 | — | 2 of 20 (upper 0.283) | 5 of 1,800 (upper 0.0058) batches; 4 of 30 (upper 0.280) streams |
+| `covariate_shift` | `static-limit` | baseline | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 1; missed 0 of 20 | 20 of 20 (lower 0.861); chance 1 of 11 | 18 of 20 (upper 0.982) | 338 of 1,800 (upper 0.2036) batches; 30 of 30 (upper 1.000) streams |
+| `covariate_shift` | `psi` | baseline | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 2; missed 0 of 20 | 20 of 20 (lower 0.861); chance 1 of 13 | 0 of 20 (upper 0.139) | 1 of 1,800 (upper 0.0026) batches; 1 of 30 (upper 0.149) streams |
+| `gradual_ramp` | `data-drift` | expected | 20 of 20 (lower 0.861), H = 15 | median 5; range 4 to 7; missed 0 of 20 | 20 of 20 (lower 0.861); chance 1 of 12 | 0 of 20 (upper 0.139) | 4 of 1,800 (upper 0.0051) batches; 4 of 30 (upper 0.280) streams |
+| `gradual_ramp` | `prediction-drift` | measured | 5 of 20 (lower 0.104), H = 15 | median ≥ 15; range 9 to ≥ 15; missed 15 of 20 | — (named: `pred_mix` 5) | 1 of 20 (upper 0.216) | 7 of 1,800 (upper 0.0073) batches; 7 of 30 (upper 0.394) streams |
+| `gradual_ramp` | `accuracy` | measured | 0 of 20 (lower 0.000), H = 15 | ≥ 15; missed 20 of 20 | — | 0 of 20 (upper 0.139) | 5 of 1,800 (upper 0.0058) batches; 4 of 30 (upper 0.280) streams |
+| `gradual_ramp` | `static-limit` | baseline | 20 of 20 (lower 0.861), H = 15 | median 3; range 1 to 6; missed 0 of 20 | 10 of 20 (lower 0.302); chance 1 of 11 | 16 of 20 (upper 0.929) | 338 of 1,800 (upper 0.2036) batches; 30 of 30 (upper 1.000) streams |
+| `gradual_ramp` | `psi` | baseline | 20 of 20 (lower 0.861), H = 15 | median 8; range 6 to 10; missed 0 of 20 | 20 of 20 (lower 0.861); chance 1 of 13 | 1 of 20 (upper 0.216) | 1 of 1,800 (upper 0.0026) batches; 1 of 30 (upper 0.149) streams |
+| `broken_feature` | `data-drift` | expected | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 1; missed 0 of 20 | 20 of 20 (lower 0.861); strict 0 of 20; chance 2 of 12 | 2 of 20 (upper 0.283) | 4 of 1,800 (upper 0.0051) batches; 4 of 30 (upper 0.280) streams |
+| `broken_feature` | `prediction-drift` | measured | 1 of 20 (lower 0.003), H = 5 | median ≥ 5; range 2 to ≥ 5; missed 19 of 20 | — (named: `pred_mix` 1) | 0 of 20 (upper 0.139) | 7 of 1,800 (upper 0.0073) batches; 7 of 30 (upper 0.394) streams |
+| `broken_feature` | `accuracy` | measured | 0 of 20 (lower 0.000), H = 5 | ≥ 5; missed 20 of 20 | — | 0 of 20 (upper 0.139) | 5 of 1,800 (upper 0.0058) batches; 4 of 30 (upper 0.280) streams |
+| `broken_feature` | `static-limit` | baseline | 19 of 20 (lower 0.784), H = 5 | median 1; range 1 to ≥ 5; missed 1 of 20 | 15 of 19 (lower 0.581); strict 15 of 19; chance 1 of 11 | 20 of 20 (upper 1.000) | 338 of 1,800 (upper 0.2036) batches; 30 of 30 (upper 1.000) streams |
+| `broken_feature` | `psi` | baseline | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 1; missed 0 of 20 | 20 of 20 (lower 0.861); strict 20 of 20; chance 1 of 13 | 0 of 20 (upper 0.139) | 1 of 1,800 (upper 0.0026) batches; 1 of 30 (upper 0.149) streams |
+| `class_mix` | `data-drift` | measured | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 2; missed 0 of 20 | — (named: `x_01` 14, `x_04` 1, `x_08` 5) | 2 of 20 (upper 0.283) | 4 of 1,800 (upper 0.0051) batches; 4 of 30 (upper 0.280) streams |
+| `class_mix` | `prediction-drift` | expected | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 2; missed 0 of 20 | — (named: `pred_mix` 20) | 1 of 20 (upper 0.216) | 7 of 1,800 (upper 0.0073) batches; 7 of 30 (upper 0.394) streams |
+| `class_mix` | `accuracy` | measured | 0 of 20 (lower 0.000), H = 5 | ≥ 5; missed 20 of 20 | — | 0 of 20 (upper 0.139) | 5 of 1,800 (upper 0.0058) batches; 4 of 30 (upper 0.280) streams |
+| `class_mix` | `static-limit` | baseline | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 2; missed 0 of 20 | — (named: `p_max` 1, `x_01` 10, `x_03` 2, `x_04` 3, `x_08` 4) | 20 of 20 (upper 1.000) | 338 of 1,800 (upper 0.2036) batches; 30 of 30 (upper 1.000) streams |
+| `class_mix` | `psi` | baseline | 17 of 20 (lower 0.656), H = 5 | median 2; range 1 to ≥ 5; missed 3 of 20 | — (named: `pred_mix` 8, `x_01` 6, `x_08` 3) | 0 of 20 (upper 0.139) | 1 of 1,800 (upper 0.0026) batches; 1 of 30 (upper 0.149) streams |
+| `concept_swap` | `data-drift` | not expected | 1 of 20 (lower 0.003), H = 5 | median ≥ 5; range 4 to ≥ 5; missed 19 of 20 | — (named: `x_04` 1) | 0 of 20 (upper 0.139) | 4 of 1,800 (upper 0.0051) batches; 4 of 30 (upper 0.280) streams |
+| `concept_swap` | `prediction-drift` | not expected | 0 of 20 (lower 0.000), H = 5 | ≥ 5; missed 20 of 20 | — | 1 of 20 (upper 0.216) | 7 of 1,800 (upper 0.0073) batches; 7 of 30 (upper 0.394) streams |
+| `concept_swap` | `accuracy` | expected | 20 of 20 (lower 0.861), H = 5 | median 4; range 4 to 4; missed 0 of 20 | — (named: `error_rate` 20) | 0 of 20 (upper 0.139) | 5 of 1,800 (upper 0.0058) batches; 4 of 30 (upper 0.280) streams |
+| `concept_swap` | `static-limit` | baseline | 13 of 20 (lower 0.442), H = 5 | median 3.5; range 1 to ≥ 5; missed 7 of 20 | — (named: `p_max` 2, `x_02` 1, `x_03` 4, `x_06` 6) | 20 of 20 (upper 1.000) | 338 of 1,800 (upper 0.2036) batches; 30 of 30 (upper 1.000) streams |
+| `concept_swap` | `psi` | baseline | 0 of 20 (lower 0.000), H = 5 | ≥ 5; missed 20 of 20 | — | 0 of 20 (upper 0.139) | 1 of 1,800 (upper 0.0026) batches; 1 of 30 (upper 0.149) streams |
+| `unseen_class` | `data-drift` | expected | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 2; missed 0 of 20 | — (named: `x_01` 3, `x_09` 3, `x_10` 14) | 0 of 20 (upper 0.139) | 4 of 1,800 (upper 0.0051) batches; 4 of 30 (upper 0.280) streams |
+| `unseen_class` | `prediction-drift` | measured | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 1; missed 0 of 20 | — (named: `pred_mix` 20) | 0 of 20 (upper 0.139) | 7 of 1,800 (upper 0.0073) batches; 7 of 30 (upper 0.394) streams |
+| `unseen_class` | `accuracy` | expected | 20 of 20 (lower 0.861), H = 5 | median 4; range 4 to 4; missed 0 of 20 | — (named: `error_rate` 20) | 0 of 20 (upper 0.139) | 5 of 1,800 (upper 0.0058) batches; 4 of 30 (upper 0.280) streams |
+| `unseen_class` | `static-limit` | baseline | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 1; missed 0 of 20 | — (named: `x_10` 20) | 19 of 20 (upper 0.997) | 338 of 1,800 (upper 0.2036) batches; 30 of 30 (upper 1.000) streams |
+| `unseen_class` | `psi` | baseline | 20 of 20 (lower 0.861), H = 5 | median 1; range 1 to 2; missed 0 of 20 | — (named: `x_01` 5, `x_09` 2, `x_10` 13) | 0 of 20 (upper 0.139) | 1 of 1,800 (upper 0.0026) batches; 1 of 30 (upper 0.149) streams |
+
+Each bound holds for one cell; there is no correction for the number of cells. The bound on alarm batches assumes independent batches; batches of one stream share detector state. The bound on alarm streams has the stream as its unit.
 <!-- b19:table1:end -->
 
 <!-- b19:budget:begin -->
+Source `measured`: simulated streams of `control_b`. Budget of each monitor: at most 10 alarm batches and at most 8 streams with an alarm. All three monitors: met.
+
 | Arm | Role | Alarm batches (upper 95%) | Batches that can alarm (upper 95%) | Streams with an alarm (upper 95%) | Budget |
 | --- | --- | --- | --- | --- | --- |
-| `data-drift` | monitor | not measured yet | not measured yet | not measured yet | not measured yet |
-| `prediction-drift` | monitor | not measured yet | not measured yet | not measured yet | not measured yet |
-| `accuracy` | monitor | not measured yet | not measured yet | not measured yet | not measured yet |
-| `static-limit` | baseline | not measured yet | not measured yet | not measured yet | not measured yet |
-| `psi` | baseline | not measured yet | not measured yet | not measured yet | not measured yet |
+| `data-drift` | monitor | 4 of 1,800 (upper 0.0051) | — | 4 of 30 (upper 0.280) | met |
+| `prediction-drift` | monitor | 7 of 1,800 (upper 0.0073) | — | 7 of 30 (upper 0.394) | met |
+| `accuracy` | monitor | 5 of 1,800 (upper 0.0058) | 5 of 1,710 (upper 0.0061) | 4 of 30 (upper 0.280) | met |
+| `static-limit` | baseline | 338 of 1,800 (upper 0.2036) | — | 30 of 30 (upper 1.000) | reported only |
+| `psi` | baseline | 1 of 1,800 (upper 0.0026) | — | 1 of 30 (upper 0.149) | reported only |
+
+Positive control of the counts above: drift streams detected by each arm, over the six types: `data-drift` 101 of 120, `prediction-drift` 47 of 120, `accuracy` 40 of 120, `static-limit` 112 of 120, `psi` 97 of 120. A zero of an arm that detected none shows nothing.
+
+The bound on alarm batches assumes independent batches; batches of one stream share detector state. The bound on alarm streams has the stream as its unit.
 <!-- b19:budget:end -->
 
 The bound over control batches holds only for independent batches; the bound over control streams
@@ -200,9 +219,9 @@ Live model calls: not measured yet (planned: none).
 ## 7. Failures
 
 <!-- b19:failures:begin -->
-Not measured yet. This section will list every "expected" cell below its pass mark, every monitor over
-the budget, every live run that differs or gives no result, failed rebuilds, deviations from the plan
-and acceptance checks that are not met.
+No expected cell is below 18 of 20 detected streams, and every monitor is within its budget.
+
+Live runs: not measured yet. This block does not list failed rebuilds, deviations from the plan or acceptance checks.
 <!-- b19:failures:end -->
 
 Found before any scoring:

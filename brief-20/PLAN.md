@@ -76,7 +76,7 @@ Každý příkaz pro vlastníka má tvar z `review/nastaveni-z-project50-2026-12
 | Kdy | Co | Krok |
 |---|---|---|
 | před pokračováním testu 2 a před nasazením 1 | uvolnit místo pro jednu další VPC (otázka 19; 2026-12-25 limit 6) | 0, 4 |
-| pozastaveno; až vlastník řekne, že se má pokračovat | ruční test 2 podle [přílohy](#příloha-ruční-test-2-lambda-ve-vpc-bez-rout) | 0 |
+| hotovo 2026-12-26: go | ruční test 2 podle [přílohy](#příloha-ruční-test-2-lambda-ve-vpc-bez-rout) | 0 |
 | před nasazením 1 | schválit zápis pole `executor_contract_sha256` do `ds-interfaces-v1.md`, který připraví Brief 16 | 1 |
 | před bootstrapem | vlna 1 sondy (jen čtení) | 0 |
 | okno vlastníka 1 Briefu 16 | sloučit části oprávnění, lokálně aplikovat bootstrap, potom `16-base` přes `terraform.yml` | 0 |
@@ -498,11 +498,12 @@ Test spouští vlastník svým profilem, co nejdřív a mimo repozitář. Sessio
 - **Úklid:** hotový. Vlastník smazal prázdnou security group `rl-ds-probe-sandbox`; čtecí identita potvrdila, že žádná s tímto jménem nezbyla.
 - **Další krok, až vlastník řekne, že se pokračuje:** rozhodnout otázku 19, spustit znovu celou přípravu (přepíše i starší `policy.json` se širším právem na logy) a potom vytvoření, ověření a smazání.
 
-**Stav k 2026-12-25.** Otázka 19 je zodpovězená: vlastník požádal o limit 6 VPC a čtecí identita čte 6. Ruční test 2 je předaný vlastníkovi. Jeho výsledek zatím neznáme, není to go ani no-go. Body „Proč stojí“ a „Další krok“ výše popisují stav 2026-12-24.
+**Stav k 2026-12-26: go.** Vlastník test spustil celý včetně úklidu. Body „Proč stojí“ a „Další krok“ výše popisují stav 2026-12-24. Širší znění Deny nebylo potřeba.
 
 | Pokus | Výsledek |
 |---|---|
 | 1, 2026-12-24 | neúplný, není to go ani no-go: `create-vpc` skončil `VpcLimitExceeded`. V regionu je 5 VPC (výchozí a čtyři ze starších projektů) a v žádné není síťové rozhraní. Blok neměl pojistku, takže security group testu vznikla ve výchozí VPC (bez pravidel); vlastník ji týž den smazal. Role ani funkce nevznikly. |
+| 2, 2026-12-26 | **go.** Funkce ve VPC došla do `Active`; lokální trasa, 0 egress pravidel, DNS podpora vypnutá. Pozitivní kontrola z počítače prošla. `invoke` 200 bez `FunctionError`, `"blocked": 4` ze 4 (DNS `OSError`, veřejné TCP `TimeoutError`, metadata `ConnectionRefusedError`, S3 `EndpointConnectionError`), řádek `B20-T2` v logu. Úklid: síťové rozhraní zmizelo po asi 16 minutách čekání, čtyři kontroly 0. |
 
 Když funkce nedojde do stavu `Active` kvůli oprávněním, zkusit ještě znění ze zadání: do `NotAction` v Deny přidat šest akcí `ec2:` z prvního statementu. Teprve potom je to no-go (a). Toto širší znění platí jen pro ruční sondu; do `rl-ds-fn-sandbox` se bez nového rozhodnutí vlastníka nedostane.
 
@@ -1145,7 +1146,7 @@ Značky: **dok.** = přečteno v dokumentaci AWS nebo provideru 24. 12. 2026; **
 | Role `rl-ds-fn-sandbox`, `rl-ds-fn-analyst`, části pro `ci-apply`, `ci-plan`, `operator` | krok 0, bootstrap Briefu 16 | jen offline práce |
 | `16-base` a `terraform.yml` | Brief 16 | jen offline práce |
 | `analysis-v1`, sady `fresh` | kroky 5 až 8 | testy běží na stubu, nasazení 1 čeká |
-| „go“ z ručního testu 2 a místo pro VPC | vlastník; limit je od 2026-12-25 6, test předaný, výsledek zatím neznámý | **kód a testy ano, nasazení 1 ne** |
+| „go“ z ručního testu 2 a místo pro VPC | vlastník; go 2026-12-26, limit 6 | splněno |
 
 Místo pro VPC 2026-12-24 chybělo, 2026-12-25 je limit 6. Plán Terraformu vyčerpaný limit neukáže: projeví se až chybou `VpcLimitExceeded` při apply. Počet VPC a limit se proto kontroluje před nasazením 1.
 

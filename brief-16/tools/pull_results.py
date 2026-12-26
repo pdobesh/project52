@@ -14,6 +14,8 @@ Per suite it writes
     results/<suite_id>.source.json                 run IDs and SHA-256 of what was read
     results/detail/<suite_id>.predictions.ndjson   predictions-v1, if there are any
     results/detail/live-detail-v1.ndjson           drills only: one line per drill, from its live-detail-v1.ndjson
+Of sandbox-drills/ the files drills-local.ndjson and drills-lambda.ndjson hold drill-result/v1, checked against
+brief-20/contracts/; each goes to results/detail/<name>.ndjson with <name>.source.json.
 and for a probe its fixtures: handover/b<NN>-probe/<name>.json.
 
 The bytes of a line never change, also on Windows. Every check runs before the first file is written; one finding
@@ -45,8 +47,19 @@ PREFIXES = [
     (re.compile(rf"sandbox-drills/(?P<run>b20-{STAMP})/"), "20"),
 ]
 SUITE = re.compile(r"b(?:16|17|18|19|20)-[a-z][a-z0-9-]{0,40}")
-# The details of a drill (Brief 19): no schema of this brief, and not result lines.
+# The details of a drill (Brief 19): not result lines. There is no schema file for them, so these are the field
+# names of brief-19/docs/plan/steps-12-15.md ("live-detail-v1"); any other name is refused.
 DRILL_DETAIL = "live-detail-v1.ndjson"
+DETAIL_ALERTS = ("alerts_live", "alerts_offline")
+ALERT_FIELDS = frozenset(("monitor", "batch", "channel"))
+DETAIL_FIELDS = frozenset((
+    "drill_run_id", "run_id", "position", "stream_id", "mode", "git_commit", "index_written_at",
+    "result_seen_at", "wait_s", "status", "reason", "package_sha256", "n_batches", "max_stat_diff",
+    "mismatch", "error_code", *DETAIL_ALERTS,
+))  # fmt: skip
+# The drill lines of Brief 20 (drill-result/v1): file name under sandbox-drills/<run_id>/ -> backend of its lines.
+SANDBOX_FILES = {"drills-local.ndjson": "local", "drills-lambda.ndjson": "lambda"}
+SANDBOX_SCHEMA = "brief-20/contracts/drill-result-v1.schema.json"
 
 
 class Finding(Exception):
@@ -153,7 +166,7 @@ def collect(objects: dict[str, bytes], brief: str, account: str | None = None) -
     """
     schema = validators()
     suites, predictions, seen, run_of_folder = {}, [], set(), {}
-    results = {key: body for key, body in objects.items() if not is_drill_detail(key)}
+    results = {key: body for key, body in objects.items() if not is_drill_detail(key) and not is_sandbox_drill(key)}
     for where, line, row in read_lines(results, account):
         kind = "predictions-v1" if "pred" in row else "eval-result-v1"
         check_schema(where, row, schema[kind])
@@ -192,6 +205,61 @@ def is_drill_detail(key: str) -> bool:
     return key.startswith("drill/") and key.endswith("/" + DRILL_DETAIL)
 
 
+def is_sandbox_drill(key: str) -> bool:
+    return key.startswith("sandbox-drills/") and key.rsplit("/", 1)[1] in SANDBOX_FILES
+
+
+def sandbox_drills(objects: dict[str, bytes], account: str | None = None) -> dict[str, dict]:
+    """Checked drill-result/v1 lines per file name: {name: {"lines": [...], "run_ids": set, "keys": [...]}}."""
+    chosen = {key: body for key, body in objects.items() if is_sandbox_drill(key)}
+    if not chosen:
+        return {}
+    from jsonschema import Draft202012Validator
+
+    validator = Draft202012Validator(json.loads((ROOT / SANDBOX_SCHEMA).read_text(encoding="utf-8")))
+    files, run_of_object, seen = {}, {}, set()
+    for where, line, row in read_lines(chosen, account):
+        check_schema(where, row, validator)
+        key = where.rsplit(", line ", 1)[0]
+        _, folder_run, name = key.split("/", 2)
+        if row["backend"] != SANDBOX_FILES[name]:
+            raise Finding(f"{where}: backend does not fit the file name")
+        # The folder is named after the run of the job with the role; the job without it has a run ID of its own.
+        run = folder_run if row["backend"] == "lambda" else run_of_object.setdefault(key, row["run_id"])
+        if row["run_id"] != run:
+            raise Finding(f"{where}: run_id is not that of the prefix or of the lines before")
+        if (name, row["run_id"], row["drill_no"]) in seen:
+            raise Finding(f"{where}: the same run and drill twice")
+        seen.add((name, row["run_id"], row["drill_no"]))
+        entry = files.setdefault(name, {"lines": [], "run_ids": set(), "keys": set()})
+        entry["lines"].append(line)
+        entry["run_ids"].add(row["run_id"])
+        entry["keys"].add(key)
+    return files
+
+
+def check_detail(where: str, row: dict) -> None:
+    """Only listed names, and no object or list where a single value belongs."""
+
+    def single(value):
+        return value is None or isinstance(value, (str, int, float))
+
+    for name, value in row.items():
+        if name not in DETAIL_FIELDS:
+            raise Finding(f"{where}: a detail field that is not listed")
+        if name in DETAIL_ALERTS:
+            fits = isinstance(value, list) and all(
+                isinstance(item, dict) and set(item) <= ALERT_FIELDS and all(map(single, item.values()))
+                for item in value
+            )
+        elif name == "mismatch":
+            fits = isinstance(value, list) and all(isinstance(item, str) for item in value)
+        else:
+            fits = single(value)
+        if not fits:
+            raise Finding(f"{where}: {name} has another shape than listed")
+
+
 def drill_details(objects: dict[str, bytes], suites: dict, account: str | None = None) -> list[bytes]:
     """The detail lines of drills, each checked against the folder and the run of its result line."""
     run_of_drill = {}
@@ -202,6 +270,7 @@ def drill_details(objects: dict[str, bytes], suites: dict, account: str | None =
     details, seen = [], set()
     chosen = {key: body for key, body in objects.items() if is_drill_detail(key)}
     for where, line, row in read_lines(chosen, account):
+        check_detail(where, row)
         drill = where.split("/")[1]
         if drill in seen or row.get("drill_run_id") != drill or row.get("run_id") != run_of_drill.get(drill, ""):
             raise Finding(f"{where}: not the one detail line of the result of this drill")
@@ -274,6 +343,23 @@ def plan_files(objects, prefixes: list[str], brief: str, account=None, partial=F
         ).encode()
     if live:
         files.update(probe_files(objects, prefixes[0] + "detail/", header, brief, account))
+    if prefixes[0].startswith("sandbox-drills/"):
+        for name, entry in sandbox_drills(objects, account).items():
+            rows = b"".join(entry["lines"])
+            read = "".join(f"{sha256(objects[key])}  {key}\n" for key in sorted(entry["keys"]))
+            source = {
+                "schema_file": SANDBOX_SCHEMA,
+                "run_ids": sorted(entry["run_ids"]),
+                "prefixes": sorted(prefixes),
+                "rows": len(entry["lines"]),
+                "rows_sha256": sha256(rows),
+                "objects": len(entry["keys"]),
+                "objects_sha256": sha256(read.encode()),
+            }
+            files[f"{base}/results/detail/{name}"] = rows
+            files[f"{base}/results/detail/{name.removesuffix('.ndjson')}.source.json"] = (
+                json.dumps(source, sort_keys=True, indent=2) + "\n"
+            ).encode()
     if not files:
         raise Finding("no result lines under this prefix")
     return files

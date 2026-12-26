@@ -82,9 +82,15 @@ The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open t
 - Expected error after `concept_swap` 5747 of 16159 and after `unseen_class` 0.362, both computed from
   the reference set; no drift stream was read.
 
+## Scoring (2026-12-26)
+
+- The owner created and pushed the tag `plan-b19-v1` and asked the session to score. `control_b` and
+  `drift` were scored once (run `b19-20261226T114601Z-f29147a9`); the results were not edited.
+- `ci/heavy.sh` rebuilt the set (364 of 364 files equal) and recomputed the result files (equal).
+- The text of README section 2 is a proposal of the coding agent; the owner has not decided.
+
 ## Not run or not verified
 
-- The `control_b` check and drift scoring: not run. The tag `plan-b19-v1` does not exist.
 - Probe, apply of `19-monitor`, live drills, teardown: not run (owner steps).
 - Cost: not measured.
 - `ci/offline.sh` as a whole: passed on 2026-12-26 in a copy on the WSL disk (519 tests, 477 s); not yet on GitHub.

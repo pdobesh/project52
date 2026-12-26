@@ -1,9 +1,9 @@
 # Analysis plan of Brief 19: status
 
-**Status: complete, not tagged.** `analysis-plan-v1.yaml` is filled, the model, the reference summary and
+**Status: tagged and scored (2026-12-26).** `analysis-plan-v1.yaml` is filled, the model, the reference summary and
 the thresholds are recorded (calibration on `control_a`), and the owner's decisions A to C of `PLAN.md`
-are recorded. The tag `plan-b19-v1` does not exist. Until it does, `control_b` and `drift` may not be
-scored; `b19_score.planfile.require_tag` refuses them. `stream-v1` is frozen
+are recorded. The tag `plan-b19-v1` is recorded in `../validation/plan-tag-v1.json`;
+`control_b` and `drift` were scored once and are not scored again. `stream-v1` is frozen
 (`../fixtures/labsim/v1/stream-v1/manifest.json`). The status is kept here, outside the hashed plan.
 
 ```bash

@@ -54,6 +54,7 @@ class Masker:
             (_HOME, "/<home>"),
             (_UUID, "<id>"),
         ]
+        self._account = account
         known = _account_pattern(account)
         if known:
             self._rules.append((known, "<account>"))
@@ -63,6 +64,14 @@ class Masker:
         for pattern, replacement in self._rules:
             value = pattern.sub(replacement, value)
         return value
+
+    def number(self, value: int | float) -> int | float | str:
+        """A quota can have twelve digits, like an account ID. It is written with separators: 144,000,000,000."""
+        if not 10**11 <= abs(value) < 10**12:
+            return value
+        if self._account and str(int(abs(value))) == self._account:
+            return "<account>"
+        return f"{value:,}"
 
 
 def find_private(text: str, account: str | None) -> list[str]:

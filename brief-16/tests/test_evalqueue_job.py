@@ -8,7 +8,7 @@ import pytest
 import yaml
 from evalqueue import Attempt, Queue, Refused, job
 from evalqueue.aws import AwsBackend, DynamoLeaseStore, read_rpm_cap
-from evalqueue.base import BackendError, CapReached, ModelCallError, ObjectExists, RunSettings, mask
+from evalqueue.base import EXIT_REFUSED, BackendError, CapReached, ModelCallError, ObjectExists, RunSettings, mask
 from evalqueue.fake import FakeClock, FakeLeaseStore
 from evalqueue.lease import Keeper, LeaseClient
 
@@ -224,6 +224,49 @@ def test_objects_are_written_once_below_the_run_prefix():
     assert backend.get("attempts/a") == b"attempts/a" and backend.get("missing") is None
     assert backend.list_names("attempts/") == ["attempts/a", "attempts/b", "attempts/c"]  # over two pages
     assert all(key.startswith(f"runs/brief-16/{RUN}/") for key in backend.s3.objects)
+
+
+class PrefixOnlyS3(StubS3):
+    """S3 for a role that lists only with a prefix: GetObject of a key that does not exist is denied."""
+
+    def get_object(self, Bucket, Key):
+        if Key not in self.objects:
+            raise AwsError("AccessDenied")
+        return super().get_object(Bucket, Key)
+
+
+def test_a_missing_object_is_none_also_when_s3_answers_access_denied():
+    backend = aws()
+    backend.s3 = PrefixOnlyS3()
+    backend.put_once("run.json.old", b"x")  # the same start of the name is not the same object
+    assert backend.get("run.json") is None
+    backend.put_once("run.json", b"{}")
+    assert backend.get("run.json") == b"{}"
+
+
+@pytest.mark.parametrize("list_denied", [False, True])
+def test_a_read_that_is_really_denied_stays_an_error(list_denied):
+    class Denied(StubS3):
+        def get_object(self, Bucket, Key):
+            raise AwsError("AccessDenied")
+
+        def list_objects_v2(self, **request):
+            if list_denied:
+                raise AwsError("AccessDenied")
+            return super().list_objects_v2(**request)
+
+    backend = aws()
+    backend.s3 = Denied()
+    backend.put_once("run.json", b"{}")
+    with pytest.raises(BackendError, match="AccessDenied"):
+        backend.get("run.json")
+
+
+def test_a_resume_of_a_run_that_never_started_is_refused_not_an_aws_error():
+    backend = aws()
+    backend.s3 = PrefixOnlyS3()
+    queue = Queue("b16-ab", backend, "a" * 64, "c0ffee11", resume=True)
+    assert queue.run([Attempt("task-1", 1, ("A",))], lambda attempt, call: []) == EXIT_REFUSED
 
 
 def test_the_queue_runs_on_the_aws_backend():

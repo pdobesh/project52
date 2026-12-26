@@ -192,7 +192,10 @@ class AwsBackend:
         try:
             return self.s3.get_object(Bucket=self.bucket, Key=self.settings.prefix + name)["Body"].read()
         except Exception as error:
-            if error_code(error) in ("NoSuchKey", "404"):
+            code = error_code(error)
+            # The role may list only with a prefix below runs/, and GetObject sends no prefix, so S3 can answer
+            # AccessDenied for a key that does not exist. A listing, which sends one, tells the two apart.
+            if code in ("NoSuchKey", "404") or (code == "AccessDenied" and name not in self.list_names(name)):
                 return None
             raise BackendError(describe("read of a result", error)) from None
 

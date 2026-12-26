@@ -1,4 +1,4 @@
-# Data-science interfaces, version 1.2
+# Data-science interfaces, version 1.3
 
 Briefs 16 to 20 share these names and shapes. Brief 16 owns this file and `brief-16/contracts/`. A change needs a new version in the title (the file name stays), a line in `brief-16/contracts/CHANGELOG.md` and the owner's approval. Do not change a shape inside another brief to make a test pass. A name that is not in this file is a proposal until the owner approves it.
 
@@ -46,13 +46,13 @@ Prefix `rl-ds-`. IAM path `/rl/ds/`. Tags: `Project = aws-reliability-lab`, `Rep
 |`rl-ds-ci-plan`|16|`terraform.yml`|`pull_request`; `ref:refs/heads/main`|plan|
 |`rl-ds-ci-apply`|16|`terraform.yml`|`environment:ds`|apply|
 |`rl-ds-ci-eval`|16|`evals-live.yml`|`ref:refs/heads/main`|Nova Lite, lease, budget, `runs/`|
-|`rl-ds-ci-train`|17|`model-release.yml`|`ref:refs/heads/main`|write `snapshots/`, `models/` and registry items `version#`|
+|`rl-ds-ci-train`|17|`model-release.yml`|`ref:refs/heads/main`|write `snapshots/`, `models/` and registry items `version#`; read `models/triage-clf/*`|
 |`rl-ds-ci-release`|17|`model-release.yml`|`environment:ds-release`|publish versions, move alias `live`, write registry item `alias#live`|
 |`rl-ds-ci-holdout`|18|`holdout-score.yml`|`environment:ds-holdout`|read holdout labels once|
 |`rl-ds-ci-drill`|19|`drift-drills.yml`|`ref:refs/heads/main`|write `drill/`, read `monitor/`|
 |`rl-ds-ci-sandbox`|20|`sandbox-drills.yml`|`ref:refs/heads/main`|run sandbox drills|
 
-Runtime roles: `rl-ds-fn-<name>`, one per function (`rl-ds-fn-model`, `rl-ds-fn-model-rollback`, `rl-ds-fn-decide`, `rl-ds-fn-audit`, `rl-ds-fn-monitor`, `rl-ds-fn-sandbox`, `rl-ds-fn-analyst`), and `rl-ds-fn-probe`, shared by the probe's test functions `rl-ds-probe-lambda` and `rl-ds-probe-alarm`: it writes only their log groups; `rl-ds-operator`, created by Brief 16 and extended by `rl-ds-operator.brief-NN.json.tftpl`, for the owner's probes and manual steps. The one `iam:PassRole` statement (roles `rl-ds-fn-*`, to Lambda only) is one managed policy in the bootstrap of Brief 16, attached to `rl-ds-ci-apply` and `rl-ds-operator` only. `ci.yml` has no role. A Pages deploy workflow `pages.yml` is SHOULD and needs a decision record.
+Runtime roles: `rl-ds-fn-<name>`, one per function (`rl-ds-fn-model`, `rl-ds-fn-model-rollback`, `rl-ds-fn-decide`, `rl-ds-fn-audit`, `rl-ds-fn-monitor`, `rl-ds-fn-sandbox`, `rl-ds-fn-analyst`), and `rl-ds-fn-probe`, shared by the probe's test functions `rl-ds-probe-lambda` and `rl-ds-probe-alarm`: it writes only their log groups; `rl-ds-operator`, created by Brief 16 and extended by `rl-ds-operator.brief-NN.json.tftpl`, for the owner's probes and manual steps (the part of Brief 17 may also invoke `rl-ds-model:live`). The one `iam:PassRole` statement (roles `rl-ds-fn-*`, to Lambda only) is one managed policy in the bootstrap of Brief 16, attached to `rl-ds-ci-apply` and `rl-ds-operator` only. `ci.yml` has no role. A Pages deploy workflow `pages.yml` is SHOULD and needs a decision record.
 
 **Buckets** (`<name>-<account>-eu-north-1`; the account ID never appears in Git). One writer per prefix.
 

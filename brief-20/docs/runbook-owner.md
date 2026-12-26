@@ -1,9 +1,7 @@
 # Brief 20: what is left for the owner
 
-State on 2026-12-25: code and offline tests only; `main` is pushed to GitHub. Nothing of Brief 20 has run with
-a model or through its own workflow. On AWS only your manual test 2: the attempt of 2026-12-24 was incomplete
-(`create-vpc` failed; the security group it left in the default VPC was deleted), and the result of the later
-hand-over is not known yet. The AWS and workflow commands below have not been tried.
+State on 2026-12-26: code and offline tests only; `main` is pushed to GitHub. Nothing of Brief 20 has run with
+a model or through its own workflow. On AWS only your manual test 2: "go" on 2026-12-26, its resources deleted. The AWS and workflow commands below have not been tried.
 
 All blocks are WSL bash, run from the repository root. A profile is set for one command only. Output that is
 kept or passed on must not hold the account ID, also inside an ARN, a bucket name or an error message.
@@ -12,11 +10,10 @@ kept or passed on must not hold the account ID, also inside an ARN, a bucket nam
 ## Manual test 2 and room for the VPC
 
 Question 19 is answered: you requested a quota of 6 VPCs in `eu-north-1` on 2026-12-25 and the read-only identity
-reads 6. **Manual test 2** (Lambda in a VPC without routes) is handed to you; its commands are in the appendix of
-`PLAN.md` and are not repeated here. Pass the session only the masked text the appendix names. The first
-deployment of `20-sandbox` and every step after it waits for a "go" of the test. Steps 0 to 2 do not.
+reads 6. **Manual test 2** (Lambda in a VPC without routes) gave "go" on 2026-12-26: 4 of 4 attempts blocked (appendix of
+`PLAN.md`).
 
-Before the test and before deployment 1, check the room (read only; prints the quota and the number of VPCs):
+Before deployment 1, check the room (read only; prints the quota and the number of VPCs):
 
 ```bash
 cd /mnt/c/pokusy/project52
@@ -80,7 +77,7 @@ git.exe push origin plan-b20-v1
 
 A later change is a new plan version and a row in `plan/deviations.md`.
 
-## 3. Deploy `20-sandbox` (waits for manual test 2)
+## 3. Deploy `20-sandbox` (manual test 2: go)
 
 Deployment 1 needs: a "go" of manual test 2, room for the VPC (check above), the bootstrap, `16-base`, the frozen set.
 Deployment 2 comes after the tag and changes the analyst only. Any further one is a deviation in
