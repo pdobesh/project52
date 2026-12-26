@@ -1,4 +1,7 @@
-"""The AWS adapters against the real service models (botocore Stubber): no network, static fake keys."""
+"""The AWS adapters against the real service models (botocore Stubber): no network, static fake keys.
+
+Needs boto3, so it is not part of the offline check. Run from brief-17/: python -m pytest boto3_tests
+"""
 import datetime as dt
 import io
 import json
