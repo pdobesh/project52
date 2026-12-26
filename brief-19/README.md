@@ -7,8 +7,9 @@ Not measured yet: budget check on `control_b`, drift scoring, live drills. No re
 
 Synthetic data, no regulated use.
 
-The blocks `status`, `set`, `plan`, `calibration`, `method1` and `method2` are generated from committed
-files by `b19_score/readme_blocks.py`; `ci/offline.sh` fails when one differs from a rebuild.
+The tables and the status, plan, cost and failure texts between `b19:` markers, except the footer, are
+generated from committed files by `b19_score/readme_blocks.py`; `ci/offline.sh` fails when one differs
+from a rebuild.
 
 ## 1. Problem
 
@@ -65,10 +66,16 @@ Task set hash `a3f47690f1980b6170a9bc654a9738de2e5cd7316a55713211311534e1f4b316`
 ### Plan and calibration
 
 <!-- b19:plan:begin -->
-Plan hash: `a2cb7a291c3e62f6d9719e91622c3fb5c49e22f0dfbc65c92188b82bed68a38a`.
+Plan hash: `ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0`.
 Thresholds hash: `a41900483e15cbd5db4ff565c9e69ef4b4e4e9d3eacc7c6fa8766221ab5d8dc7`.
 Tag `plan-b19-v1`: no record committed.
 Number of configurations tried: 3.
+
+- Stopping rule: Fixed extent. control_b and drift are scored once, in one run, with no interim look.
+- Live model calls: call cap 0.
+- A cell marked expected fails below 18 of 20 detected streams. 18 of 20 excludes a detection probability below 0.717 (exact, one-sided 95%).
+- Budget of one monitor, both limits: at most 10 of 1,800 alarm batches and at most 8 of 30 streams with an alarm.
+- The plan estimates the probability that all three monitors meet the budget at 0.69. This is a planning calculation from the calibration target, not a measurement.
 <!-- b19:plan:end -->
 
 The limits are set on `control_a` only:
@@ -76,11 +83,11 @@ The limits are set on `control_a` only:
 <!-- b19:calibration:begin -->
 Source `measured`: the detectors ran on the simulated streams of `control_a`. The target was 5 alarm batches per monitor. These counts were used to set the limits, so they are not the budget check.
 
-| Monitor | Limits | Alarm batches on `control_a` | Streams with an alarm (exact 95%) | Choice of the point |
+| Monitor | Limits | Alarm batches on `control_a` (exact 95%) | Streams with an alarm (exact 95%) | Choice of the point |
 | --- | --- | --- | --- | --- |
-| `data-drift` | test 9.07384 (minus log p), CUSUM 7.537 (k = 0.5) | 5 of 1,800 | 5 of 30 (0.056 to 0.347) | plateau |
-| `prediction-drift` | test 6.935507 (minus log p) | 4 of 1,800 | 4 of 30 (0.038 to 0.307) | jump |
-| `accuracy` | CUSUM 3.75 (p0 = 0.202364, p1 = 0.302364) | 2 of 1,800 | 2 of 30 (0.008 to 0.221) | jump |
+| `data-drift` | test 9.07384 (minus log p), CUSUM 7.537 (k = 0.5) | 5 of 1,800 (0.0009 to 0.0065) | 5 of 30 (0.056 to 0.347) | plateau |
+| `prediction-drift` | test 6.935507 (minus log p) | 4 of 1,800 (0.0006 to 0.0057) | 4 of 30 (0.038 to 0.307) | jump |
+| `accuracy` | CUSUM 3.75 (p0 = 0.202364, p1 = 0.302364) | 2 of 1,800 (0.0001 to 0.0040) | 2 of 30 (0.008 to 0.221) | jump |
 <!-- b19:calibration:end -->
 
 ## 4. Baseline
@@ -88,6 +95,10 @@ Source `measured`: the detectors ran on the simulated streams of `control_a`. Th
 Two rules without calibration run on the same streams and their false alarms are counted the same way:
 `static-limit` (a batch mean below the lowest or above the highest reference batch mean) and `psi`
 (population stability index above the usual limit of one fifth). They are rows of table 1.
+
+Two further controls are cells of the same table. A method that must fail: data drift and prediction
+drift on `concept_swap`, where the inputs keep their distribution (`not expected`). A positive control
+for their silence: the accuracy monitor on the same streams (`expected`).
 
 ## 5. Counts with intervals
 
@@ -194,6 +205,17 @@ the budget, every live run that differs or gives no result, failed rebuilds, dev
 and acceptance checks that are not met.
 <!-- b19:failures:end -->
 
+Found before any scoring:
+
+- The per-test level of the brief alone uses the whole calibration target, and the CUSUM adds more. The
+  target is divided between the tests and the CUSUM.
+- Deviation from the lab rules: when the model digest differs from the manifest, the scorer stops and
+  writes nothing. It has no fallback rules.
+
+<!-- b19:claims:begin -->
+Acceptance checks of the brief and of the plan, 15 claims in [`claims.yaml`](validation/claims.yaml): 0 met, 15 not met, 0 not run. A check without its evidence is not met.
+<!-- b19:claims:end -->
+
 ## 8. What it does not show
 
 - Shifts smaller than the injected sizes.
@@ -204,7 +226,8 @@ and acceptance checks that are not met.
 
 ## 9. Run
 
-From `brief-19/` in WSL, with Python 3.12 and the pinned requirements (not run yet as a whole):
+From `brief-19/` in WSL, with Python 3.12 and the pinned requirements installed and no `AWS_*` variable
+set. No CI run is on record.
 
 ```bash
 bash ci/offline.sh
@@ -215,4 +238,4 @@ After a committed input changes, `python -m b19_score.readme_blocks write` rebui
 ## 10. AI assistance
 
 A coding agent wrote plans, code and text of this brief; [DECISIONS.md](DECISIONS.md) records what the
-owner reviewed or changed.
+owner reviewed or changed. What that file does not list as reviewed is not reviewed.

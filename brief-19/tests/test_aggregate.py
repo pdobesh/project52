@@ -159,3 +159,16 @@ def test_tables_reads_the_files(tmp_path):
     (tmp_path / aggregate.RESULTS[2]).unlink()
     with pytest.raises(FileNotFoundError):
         aggregate.tables(tmp_path)
+
+
+@pytest.mark.parametrize("k, bound", [(20, 0.861), (19, 0.784), (18, 0.717)])
+def test_detection_bound_is_the_lower_one_over_20_streams(k, bound):
+    def alarms(split, drift_type, arm, i):
+        hit = (drift_type, arm) == ("unseen_class", "data-drift") and i < k
+        return [(ONSET, "x_01")] if hit else []
+
+    out = build(alarms)
+    assert cell(out, "unseen_class", "data-drift")["lower_bound"] == pytest.approx(bound, abs=5e-4)
+    row = arm_row(out, "data-drift")
+    assert (row["drift_detected"], row["drift_of"]) == (k, 120)
+    assert PLAN["interval"]["detection_side"] == "lower" and PLAN["unit"] == "stream"

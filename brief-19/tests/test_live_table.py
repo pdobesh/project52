@@ -55,7 +55,7 @@ def test_wrong_no_answer_and_switch_off_failure():
     (row(9, plan_sha256="c" * 64), "plan_sha256"),
     (row(9, config_hash="c" * 64), "config_hash"),
     (row(9), "more than 8"),
-    (row(9, "switch-off"), "more than 1"),
+    (row(9, "switch-off", run_id="b19-20270101T050000Z-11111111"), "more than 1"),
     (row(9, source="sim"), "measured"),
     (row(9, suite_id="b19-drift"), "measured"),
     (row(9, is_correct=False), "disagree"),
@@ -64,6 +64,53 @@ def test_wrong_no_answer_and_switch_off_failure():
 def test_planted_faults(planted, message):
     with pytest.raises(ValueError, match=message):
         live_table.build(full() + [planted], PLAN_SHA)
+
+
+def later(n, hour, outcome="correct", arm="live-equals-offline"):
+    return row(n, arm, outcome, run_id=f"b19-20270101T{hour:02d}0000Z-22222222")
+
+
+def detail(made, mode="eight", package="d" * 64):
+    return {"drill_run_id": made["task_id"], "run_id": made["run_id"], "mode": mode, "package_sha256": package}
+
+
+def test_a_repeat_does_not_raise_the_headline():
+    rows = [row(n) for n in range(7)] + [row(7, outcome="no_answer")]
+    again = later(20, 9)
+    details = [detail(r) for r in rows] + [detail(again, "repeat-one")]
+    table = live_table.build(rows + [again], PLAN_SHA, details)
+    assert (table["correct"], table["no_answer"], table["missing"]) == (7, 1, 0)
+    assert table["other"] == {"correct": 1, "wrong": 0, "no_answer": 0}
+    assert "7 of 8" in live_table.render(table) and "1 runs (correct 1" in live_table.render(table)
+
+
+def test_the_last_full_round_counts():
+    first = [row(n, outcome="wrong") for n in range(8)]
+    second = [later(20 + n, 9) for n in range(8)]
+    table = live_table.build(first + second, PLAN_SHA)
+    assert (table["correct"], table["other"]["wrong"]) == (8, 8)
+
+
+def test_a_single_row_without_a_detail_is_not_guessed():
+    rows = [row(n) for n in range(8)]
+    with pytest.raises(ValueError, match="cannot tell"):
+        live_table.build(rows + [later(20, 9, "no_answer")], PLAN_SHA)
+
+
+def test_one_package_per_round():
+    rows = full()
+    details = [detail(r) for r in rows[:-1]]
+    details[0]["package_sha256"] = "e" * 64
+    with pytest.raises(ValueError, match="package_sha256"):
+        live_table.build(rows, PLAN_SHA, details)
+
+
+def test_a_repeated_switch_off_run():
+    rows = full()
+    rows[-1] = row(8, "switch-off", "wrong", run_id="b19-20270101T050000Z-11111111")
+    table = live_table.build(rows + [later(30, 9, arm="switch-off")], PLAN_SHA)
+    assert (table["switch_off"], table["switch_off_earlier"]) == ("correct", ["wrong"])
+    assert "Earlier switch-off runs" in live_table.render(table)
 
 
 def test_another_plan():

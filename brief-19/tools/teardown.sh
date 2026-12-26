@@ -32,11 +32,18 @@ query() {
 }
 
 # report <name> <reason it may stay> <aws arguments>
+# With $total set, the numbers of all lines are added up: in text output the CLI runs --query once per page.
 report() {
-    local name=$1 reason=$2
+    local name=$1 reason=$2 status
     shift 2
     query "$@"
-    case $? in
+    status=$?
+    if [ "$status" -eq 0 ] && [ -n "${total:-}" ]; then
+        reply=$(printf '%s\n' "$reply" | awk '$1 != "None" && NF { n = NF; for (i = 1; i <= NF; i++) s[i] += $i }
+            END { for (i = 1; i <= n; i++) printf "%s%.0f", (i > 1 ? " " : ""), s[i] }')
+        [ -n "$reply" ] || status=1
+    fi
+    case $status in
         0) printf '%s: found %s (%s)\n' "$name" "$reply" "$reason" | tr '\t' ' ' | mask ;;
         1) printf '%s: nenalezeno\n' "$name" ;;
         *) printf '%s: neověřeno %s\n' "$name" "$reply" | mask ;;
@@ -128,9 +135,9 @@ report "log group of rl-ds-monitor" "expected gone" logs describe-log-groups \
 kept="stays until the buckets are emptied with 16-base; the owner decides, deletion cannot be undone"
 for entry in "$runs drill/" "$runs monitor/" "$registry packages/19-monitor/"; do
     read -r bucket prefix <<< "$entry"
-    report "$prefix versions, count and bytes" "$kept" s3api list-object-versions --bucket "$bucket" \
+    total=1 report "$prefix versions, count and bytes" "$kept" s3api list-object-versions --bucket "$bucket" \
         --prefix "$prefix" --query 'Versions && [length(Versions), sum(Versions[].Size)]'
-    report "$prefix delete markers, count" "$kept" s3api list-object-versions --bucket "$bucket" \
+    total=1 report "$prefix delete markers, count" "$kept" s3api list-object-versions --bucket "$bucket" \
         --prefix "$prefix" --query 'DeleteMarkers && length(DeleteMarkers)'
 done
 
@@ -141,7 +148,7 @@ report "probe function rl-ds-probe-lambda" "shared, may belong to Brief 17: repo
     lambda get-function --function-name rl-ds-probe-lambda --query Configuration.FunctionName
 report "probe log group" "shared, may belong to Brief 17" logs describe-log-groups \
     --log-group-name-prefix /aws/lambda/rl-ds-probe-lambda --query 'logGroups[].logGroupName'
-report "probe/ versions, count and bytes" "shared prefix of the registry bucket" s3api list-object-versions \
+total=1 report "probe/ versions, count and bytes" "shared prefix of the registry bucket" s3api list-object-versions \
     --bucket "$registry" --prefix probe/ --query 'Versions && [length(Versions), sum(Versions[].Size)]'
 report "anomaly detectors in RL/DS" "none expected" cloudwatch describe-anomaly-detectors --namespace RL/DS \
     --query 'AnomalyDetectors[].SingleMetricAnomalyDetector.MetricName'

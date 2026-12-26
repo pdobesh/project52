@@ -1,17 +1,18 @@
 """README blocks. The calibration numbers below are made up for the test, they are not results."""
 
 import json
+import re
 import shutil
 
 import pytest
 
-from b19_score import planfile, readme_blocks as rb
+from b19_score import claims_check, planfile, readme_blocks as rb
 
 
 @pytest.fixture()
 def root(tmp_path):
     for name in (rb.METHOD_TABLES, rb.STREAM_V1 + "/manifest.json", rb.STREAM_V1 + "/dgp.yaml",
-                 planfile.PLAN_REL, "README.md"):
+                 planfile.PLAN_REL, claims_check.CLAIMS, "README.md"):
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(rb.ROOT / name, tmp_path / name)
     return tmp_path
@@ -52,8 +53,50 @@ def test_calibration_appears_later(root):
     assert rb.main(["check"], root) == 1
     assert rb.main(["write"], root) == 0
     text = (root / "README.md").read_text(encoding="utf-8")
-    assert "5 of 1,800" in text and "4 of 30 (" in text
+    assert "5 of 1,800 (0." in text and "4 of 30 (" in text
     assert "Number of configurations tried: 3." in text
+
+
+def test_plan_block_states_what_is_fixed_before_a_run(root):
+    text = rb.build(root)["plan"]
+    assert "Stopping rule:" in text and "call cap 0" in text
+    assert "18 of 20 excludes a detection probability below 0.717" in text
+
+
+def test_claims_block_follows_the_claims(root):
+    rb.main(["write"], root)
+    path = root / claims_check.CLAIMS
+    path.write_bytes(path.read_bytes().replace(b"status: not met", b"status: met", 1))
+    assert rb.differing((root / "README.md").read_text(encoding="utf-8"), rb.build(root)) == ["claims"]
+    path.unlink()
+    assert rb.NOT_YET in rb.build(root)["claims"]
+
+
+def _read(name):
+    return (rb.ROOT / name).read_text(encoding="utf-8")
+
+
+def test_readme_sections_in_the_order_of_the_rules():
+    assert re.findall(r"^## (\d+)\. (.+)$", _read("README.md"), re.MULTILINE) == [
+        (str(n), title) for n, title in enumerate((
+            "Problem", "Decision", "Metric and plan, before the score", "Baseline", "Counts with intervals",
+            "Cost", "Failures", "What it does not show", "Run", "AI assistance"), 1)]
+
+
+def test_footer_is_the_text_of_the_brief():
+    footer = re.search(r'Footer: "(.+?)"', _read("BRIEF.md")).group(1)
+    assert f"<!-- b19:footer:begin -->\n{footer}\n<!-- b19:footer:end -->" in _read("README.md")
+
+
+@pytest.mark.parametrize("name", ["README.md", "TALK.md", claims_check.CLAIMS])
+def test_no_banned_words(name):
+    banned = r"\b(proves?|proven|pre-registered|compliant|validated|traffic|users|production)\b"
+    assert re.findall(banned, _read(name), re.IGNORECASE) == []
+
+
+def test_talk_abstract_has_at_most_100_words():
+    abstract = _read("TALK.md").split("**Abstract**")[1].strip().split("\n\n")[0]
+    assert 0 < len(abstract.split()) <= 100
 
 
 def test_one_calibration_file_is_not_measured(root):

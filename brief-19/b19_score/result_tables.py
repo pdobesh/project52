@@ -7,9 +7,10 @@ yet"; an incomplete or inconsistent set raises ``TableError``. Nothing is measur
 written here: exact bounds of committed counts are computed.
 """
 
+import json
 from pathlib import Path
 
-from b19_score import aggregate, planfile, score
+from b19_score import aggregate, live_table, planfile, score
 from b19_score.stats import cp_bound
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,9 @@ DETECTION_HEADER = ["Type", "Monitor", "Expectation", "Detected within H", "Dela
                     "Alarm before onset", "False alarms, `control_b`"]
 CONTROL_HEADER = ["Arm", "Role", "Alarm batches (upper 95%)", "Batches that can alarm (upper 95%)",
                   "Streams with an alarm (upper 95%)", "Budget"]
+BOUND_NOTE = ("The plan sets bounds on detection and on false alarms on `control_b`. The other bounds here are "
+              "descriptive; the one beside a named channel is conditional on detection. For `accuracy`, whose "
+              "labels arrive 3 batches late, \"before onset\" means that the alarm saw only batches before the onset.")
 
 
 class TableError(RuntimeError):
@@ -80,7 +84,7 @@ def render_detection(out):
         ])
     lead = (f"Source `{out['source']}`: the detectors ran on simulated streams; the counts estimate detection "
             f"and false alarms for these streams. Unit: the {out['unit']}. Run `{out['run_id']}`, plan "
-            f"`{out['plan_sha256']}`. Bounds are exact, one-sided 95%.")
+            f"`{out['plan_sha256']}`. Bounds are exact, one-sided 95%. {BOUND_NOTE}")
     return "\n\n".join((lead, _table(DETECTION_HEADER, rows), " ".join(out["notes"])))
 
 
@@ -92,6 +96,8 @@ def render_control(out):
         if row["scorable_batch_upper_bound"] is not None:
             scorable = _count(row["alarm_batches"], row["of_scorable_batches"], row["scorable_batch_upper_bound"], 4)
         verdict = "reported only" if row["baseline"] else "met" if row["within_budget"] else "not met"
+        if verdict == "met" and not row["drift_detected"]:
+            verdict = "met, no positive control"
         rows.append([
             f"`{row['arm']}`", "baseline" if row["baseline"] else "monitor",
             _count(row["alarm_batches"], row["of_batches"], row["batch_upper_bound"], 4), scorable,
@@ -100,21 +106,41 @@ def render_control(out):
     met = "met" if out["budget"]["met"] else "not met"
     lead = (f"Source `{out['source']}`: simulated streams of `control_b`. Budget of each monitor: at most 10 "
             f"alarm batches and at most 8 streams with an alarm. All three monitors: {met}.")
-    return "\n\n".join((lead, _table(CONTROL_HEADER, rows), out["notes"][-1]))
+    found = ", ".join(f"`{row['arm']}` {row['drift_detected']} of {row['drift_of']}" for row in out["control"])
+    positive = (f"Positive control of the counts above: drift streams detected by each arm, over the six types: "
+                f"{found}. A zero of an arm that detected none shows nothing.")
+    return "\n\n".join((lead, _table(CONTROL_HEADER, rows), positive, out["notes"][-1]))
 
 
-def render_failures(out):
-    """Expected cells below the pass mark and monitors over the budget."""
+def _live_failures(live):
+    """Lines of the live drills that differ or gave no result; ``live`` is from ``live_table.build``."""
+    lines = [f"- Live drills: {live[key]} of {live['of']} {text}."
+             for key, text in (("wrong", "differ from the offline alarms"), ("no_answer", "gave no answer"),
+                               ("missing", "have no result row")) if live[key]]
+    switch_off = {None: "has no result row", "wrong": "left a result object", "no_answer": "gave no answer"}
+    if live["switch_off"] != "correct":
+        lines.append(f"- Switch-off run: {switch_off[live['switch_off']]}.")
+    return lines
+
+
+def render_failures(out, live=None):
+    """Expected cells below the pass mark, monitors over the budget and, once measured, the live drills."""
     lines = [f"- `{f['drift_type']}`, `{f['arm']}`: detected {f['detected']} of {f['of']} streams; expected, "
              "below the pass mark of 18 of 20." for f in out["failures"]]
     for row in out["control"]:
         if row["within_budget"] is False:
             lines.append(f"- `{row['arm']}`: budget not met, {row['alarm_batches']} of {row['of_batches']:,} "
                          f"alarm batches and {row['alarm_streams']} of {row['of_streams']} streams on `control_b`.")
+        if not row["baseline"] and not row["drift_detected"]:
+            lines.append(f"- `{row['arm']}`: detected 0 of {row['drift_of']} drift streams, so its counts on "
+                         "`control_b` have no positive control.")
+    if live:
+        lines += _live_failures(live)
     if not lines:
         lines = ["No expected cell is below 18 of 20 detected streams, and every monitor is within its budget."]
-    rest = (f"Live runs: {NOT_YET}. This block does not list failed rebuilds, deviations from the plan "
-            "or acceptance checks.")
+    rest = "This block does not list failed rebuilds, deviations from the plan or acceptance checks."
+    if not live:
+        rest = f"Live runs: {NOT_YET}. {rest}"
     return "\n".join(lines) + "\n\n" + rest
 
 
@@ -131,6 +157,18 @@ def _tables(root):
         return aggregate.tables(root)
     except (OSError, ValueError, KeyError, planfile.PlanError) as error:
         raise TableError(f"the result files do not give the tables: {error}") from error
+
+
+def _live(root):
+    """Output of ``live_table.build``, or None while its result file does not exist."""
+    path = root / live_table.RESULTS
+    if not path.exists():
+        return None
+    try:
+        rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+        return live_table.build(rows, planfile.plan_sha256(planfile.load_plan(root / planfile.PLAN_REL)))
+    except (OSError, ValueError, KeyError, planfile.PlanError) as error:
+        raise TableError(f"the live result file does not give the failures: {error}") from error
 
 
 def detection_block(root=ROOT):
@@ -160,7 +198,7 @@ def control_block(root=ROOT):
 def failures_block(root=ROOT):
     out = _tables(Path(root))
     if out:
-        return render_failures(out)
+        return render_failures(out, _live(Path(root)))
     return ('Not measured yet. This section will list every "expected" cell below its pass mark, every monitor over\n'
             "the budget, every live run that differs or gives no result, failed rebuilds, deviations from the plan\n"
             "and acceptance checks that are not met.")

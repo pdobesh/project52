@@ -193,3 +193,9 @@ def test_zero_share_counts_only_with_the_injected_feature(feature, match):
     out = score.score_stream([{**alarm(20, "zero_or_missing"), "detail_feature": feature}], "data-drift",
                              {**SHIFT, "type": "broken_feature"})
     assert out["channel_match"] == match
+
+
+def test_the_scorer_covers_every_stream_of_the_frozen_set():
+    from b19_stream import layout
+
+    assert score.N_STREAMS == layout.FULL_SHAPE.n_streams

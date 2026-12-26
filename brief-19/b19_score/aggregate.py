@@ -62,8 +62,12 @@ def _check(control, drift, details, plan):
         raise ValueError("need 30 control streams and 20 streams of each type for every arm")
 
 
-def _control_row(details, arm):
+def _control_row(details, arm, drift_details):
     out = {"arm": arm, "baseline": arm not in planfile.MONITORS, **score.control_summary(details)}
+    # Positive control of a zero on control_b: the arm can alarm on a stream with injected drift.
+    # A count of streams over the six types; it has no bound.
+    out["drift_detected"] = sum(d["detected"] for d in drift_details)
+    out["drift_of"] = len(drift_details)
     if out["baseline"]:
         out["within_budget"] = None  # baselines are only reported
     # An accuracy alarm cannot occur in the batches without labels.
@@ -119,7 +123,8 @@ def build(control, drift, details, plan):
     cells = {}
     for detail in details:
         cells.setdefault((detail["drift_type"], detail["arm"]), []).append(detail)
-    controls = {arm: _control_row(cells[None, arm], arm) for arm in score.ARMS}
+    controls = {arm: _control_row(cells[None, arm], arm, [d for t in planfile.DRIFT_TYPES for d in cells[t, arm]])
+                for arm in score.ARMS}
     detection = [_detection_row(cells[t, arm], t, arm, plan, controls[arm])
                  for t in planfile.DRIFT_TYPES for arm in score.ARMS]
     failure = plan["cell_failure"]

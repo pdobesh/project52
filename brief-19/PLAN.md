@@ -354,3 +354,20 @@ Session A žádná neblokuje. Seřazené podle toho, co blokují. Výchozí volb
 | 4: číselné ID repozitáře `project52` | zapsané v `docs/lab-settings.md` i s prefixem subjektu pro trust policy |
 | 5: předání role v sondě | `iam:PassRole` mají `rl-ds-ci-apply` a `rl-ds-operator`, jen pro `rl-ds-fn-*` a Lambdu; rozhodl vlastník 24. 12. 2026, zapsáno v `brief-16/PLAN.md`, oddíl „Uzavřené“ |
 | rozhodnutí 26: zpožděné labely jako vstup | uzavřeno zadáním a interfaces §5, viz krok 3 |
+
+## Otevřené nálezy z kontrol 2026-12-26 (zapsané, neopravené)
+
+Vlastník ukončil kontroly a přešel k nasazení. Opravené chyby jsou v Gitu, zbytek je zde.
+
+- Sonda `p5-lambda-package` nejde spustit: `tools/probe_handler.py` a `tools/build_probe_package.sh` nevznikly. Paměť a timeout funkce zůstávají neověřené.
+- Stack `19-monitor` nejde zrušit přes `terraform.yml` (rozhodnutí D).
+- CI job `heavy` potřebuje `fetch-depth: 0` a tagy, jinak `score --verify` selže (soubor Briefu 16).
+- Devátý drill: běh zůstává zpracovatelný 3 hodiny, dřívější zapnutí přepínače ho zpracuje.
+- Vypnutí nebo pád mezi metrikou a `result.json` může metriky poslat dvakrát.
+- Úplná kontrola zmrazené sady z `/mnt/c` trvá asi 1 615 s; data se čtou dvakrát. Podmnožina v CI nezachytí změnu generátoru, která se dotkne jen ostatních proudů (to pokrývá `ci/heavy.sh`).
+- Zrychlení testů (schéma v `test_scorer.py`, naivní reference v `test_detectors.py`) není provedené.
+- `claims.yaml` C19-05 nekontroluje, že řádky výsledků jsou novější než tag. Nevznikl nástroj pro `validation/evidence/ci-run.json`.
+- Obrázky z `b19_score/figures.py` nikdo vizuálně neprohlédl; `TALK.md` je ještě neuvádí.
+- Plán říká u `named_channel` bez meze, tabulka tiskne popisnou dolní mez.
+- `check_clean_tree` nezahrnuje `contracts/` a `requirements.txt`.
+

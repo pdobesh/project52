@@ -196,6 +196,17 @@ def test_after_masks_the_account_in_replies_and_errors(run):
     assert "drill/ versions, count and bytes: found 3 120" in result.out
 
 
+def test_after_adds_up_the_pages_of_a_count(run):
+    state = healthy()
+    state["aws"].update({
+        "s3api list-object-versions drill/": [0, "1000\t5000\r\nNone\r\n200\t30\r\n"],
+        "s3api list-object-versions monitor/": [0, "None\r\nNone\r\n"],
+    })
+    result = run(state, "after")
+    assert "drill/ versions, count and bytes: found 1200 5030 (" in result.out
+    assert "monitor/ versions, count and bytes: nenalezeno" in result.out
+
+
 def test_after_masks_two_ids_split_by_one_character(run):
     state = healthy()
     state["aws"]["logs describe-log-groups"] = [0, f"{ACCOUNT}\t{ACCOUNT}\n"]

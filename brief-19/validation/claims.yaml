@@ -108,7 +108,7 @@
   requirement: "With the switch off no drift alarm is raised and the heartbeat alarm fires"
   risk: "The monitor is off and nobody notices"
   test: ["tests/test_drill.py::test_switch_off_wants_no_result", "manual: the ninth live run with the switch off"]
-  evidence: [validation/evidence/alarm-history.json]
+  evidence: [validation/evidence/alarm-history-live.json, validation/evidence/alarm-history-switch-off.json]
   evidence_ids: []
   status: not met
   confirmed_by: owner

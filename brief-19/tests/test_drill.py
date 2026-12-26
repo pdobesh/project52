@@ -142,6 +142,34 @@ def test_switch_off_wants_no_result(after, outcome):
     assert (row["arm"], row["outcome"]) == ("switch-off", outcome)
 
 
+def test_a_result_written_between_the_refused_get_and_the_listing():
+    class Late(FakeS3):
+        refused = 0
+
+        def get_object(self, Bucket, Key):
+            if Key.endswith("result.json") and not self.refused and self.ready():
+                self.refused = 1
+                raise S3Error("AccessDenied")
+            return super().get_object(Bucket, Key)
+
+    clock = Clock()
+    s3 = Late(clock, answer_after=60)
+    row, _ = run(s3, clock)
+    assert (s3.refused, row["outcome"]) == (1, "correct")
+
+
+def test_switch_off_looks_again_when_the_job_stood_still():
+    clock = Clock()
+
+    def stall(seconds):
+        clock.sleep(3600)
+
+    s3 = FakeS3(clock, answer_after=900)
+    row, _ = drill.run_drill(s3, "bucket", {**META, "mode": "switch-off"}, FILES, FILES, RUN_ID, "abc",
+                             now=clock.now, sleep=stall, drill_run_id=DRILL_ID)
+    assert row["outcome"] == "wrong"
+
+
 def test_a_broken_write_leaves_no_index_and_a_no_answer_row():
     clock = Clock()
     s3 = FakeS3(clock, fail_on="batches/batch-30.ndjson")

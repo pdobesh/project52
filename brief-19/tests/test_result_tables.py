@@ -5,8 +5,9 @@ import re
 
 import pytest
 
-from b19_score import aggregate, planfile, result_tables, score
+from b19_score import aggregate, live_table, planfile, readme_blocks, result_tables, score
 from b19_score.stats import cp_bound
+from b19_stream import layout
 
 PLAN = planfile.load_plan()
 COMMON = {"run_id": "b19-test", "plan_sha256": planfile.plan_sha256(PLAN), "config_hash": "c" * 64}
@@ -143,3 +144,72 @@ def test_incomplete_result_files_raise(tmp_path, block):
     (tmp_path / aggregate.RESULTS[2]).unlink()
     with pytest.raises(result_tables.TableError):
         getattr(result_tables, block)(tmp_path)
+
+
+def test_zero_without_positive_control_is_said():
+    out = build(lambda *a: [])
+    text = result_tables.render_control(out)
+    assert line(text, "`data-drift`")[5] == "met, no positive control"
+    assert "`data-drift` 0 of 120" in text
+    assert "`accuracy`: detected 0 of 120 drift streams" in result_tables.render_failures(out)
+    seen = result_tables.render_control(build())
+    assert line(seen, "`data-drift`")[5] == "met" and "`data-drift` 17 of 120" in seen
+
+
+def live_rows(outcomes, switch_off="correct"):
+    arms = [(live_table.EQUALS, o) for o in outcomes]
+    arms += [(live_table.SWITCH_OFF, switch_off)] if switch_off else []
+    return [{"run_id": "live-1", "suite_id": live_table.SUITE, "source": "measured", "arm": arm, "task_id": f"d{i}",
+             "outcome": outcome, "is_correct": outcome == "correct", "plan_sha256": COMMON["plan_sha256"],
+             "config_hash": "c" * 64, "taskset_sha256": "d" * 64} for i, (arm, outcome) in enumerate(arms)]
+
+
+def test_failures_list_the_live_drills(tmp_path):
+    write(tmp_path, make(mixed))
+    assert "Live runs: not measured yet." in result_tables.failures_block(tmp_path)
+    path = tmp_path / live_table.RESULTS
+    path.write_bytes("".join(json.dumps(r) + "\n" for r in live_rows(["correct"] * 5 + ["wrong", "no_answer"],
+                                                                      "wrong")).encode())
+    text = result_tables.failures_block(tmp_path)
+    assert "1 of 8 differ" in text and "1 of 8 gave no answer" in text and "1 of 8 have no result row" in text
+    assert "Switch-off run: left a result object." in text and "not measured yet" not in text
+    path.write_bytes(b"{}\n")
+    with pytest.raises(result_tables.TableError):
+        result_tables.failures_block(tmp_path)
+
+
+def test_end_to_end_on_files_written_like_score(tmp_path, monkeypatch):
+    """``score._compute`` on made-up alarms; no stream is generated, replayed or scored."""
+    def replay(taskset_id, s, model, reference, thresholds, listed=None):
+        kind = layout.drift_type_of(s, taskset_id)
+        by_arm = {arm: [] for arm in score.ARMS}
+        if kind == "covariate_shift":
+            alarm = {"batch": 45, "channel": "x_03", "detail_feature": None}
+            by_arm["data-drift"] = [alarm]
+        return by_arm
+
+    def injection(taskset_id, s):
+        kind = layout.drift_type_of(s, taskset_id)
+        return {"type": kind, "onset_batch": 44, "channel": "x_03" if kind in aggregate.CHANNEL_TYPES else None}
+
+    monkeypatch.setattr(score, "_replay", replay)
+    monkeypatch.setattr(score, "check_set", lambda folder, digest: {})
+    monkeypatch.setattr(score, "check_control_a", lambda replays, calibration: None)
+    monkeypatch.setattr(layout, "injection", injection)
+    digest = PLAN["taskset"]["taskset_sha256"]
+    common = score._common("b19-test", COMMON["plan_sha256"], digest, {"sha256": "c" * 64},
+                           "2027-01-01T00:00:00Z")
+    found = score._compute(score.ROOT, common, COMMON["plan_sha256"], digest, None, None, None)
+    write(tmp_path, ())
+    for target, rows in zip(score._targets(tmp_path / "results"), found):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(score._lines(rows))
+
+    blocks = readme_blocks.build(tmp_path)
+    cells = line(blocks["table1"], "`covariate_shift`", "`data-drift`")
+    assert cells[3] == f"20 of 20 (lower {cp_bound(20, 20):.3f}), H = 5"
+    assert cells[4] == "median 2; range 2 to 2; missed 0 of 20"
+    assert line(blocks["budget"], "`data-drift`")[5] == "met"
+    assert line(blocks["budget"], "`accuracy`")[5] == "met, no positive control"
+    assert "`gradual_ramp`, `data-drift`: detected 0 of 20" in blocks["failures"]
+    assert "are scored" in blocks["status"]

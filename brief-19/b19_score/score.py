@@ -25,7 +25,7 @@ from b19_score.stats import cp_bound
 ROOT = Path(__file__).resolve().parents[1]
 TASKSET_ID = "stream-v1"
 RESULT_FILES = {"control_b": "b19-control.ndjson", "drift": "b19-drift.ndjson"}
-N_STREAMS = 150
+N_STREAMS = 180  # every stream of stream-v1; control_b and drift are 150 of them
 ARMS = ("data-drift", "prediction-drift", "accuracy", "static-limit", "psi")
 NAMING_ARMS = ("data-drift", "static-limit", "psi")
 N_BATCHES = 60
