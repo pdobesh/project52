@@ -1,0 +1,224 @@
+{
+  "attached_to": [
+    "rl-ds-ci-apply"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": [
+          "lambda:GetFunction",
+          "lambda:GetFunctionCodeSigningConfig",
+          "lambda:GetFunctionConfiguration",
+          "lambda:ListTags",
+          "lambda:ListVersionsByFunction"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model:*",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model-rollback",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model-rollback:*"
+        ],
+        "Sid": "ReadFunctions"
+      },
+      {
+        "Action": [
+          "lambda:GetPolicy"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model-rollback"
+        ],
+        "Sid": "ReadFunctionPolicy"
+      },
+      {
+        "Action": [
+          "lambda:GetAlias"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model"
+        ],
+        "Sid": "ReadAlias"
+      },
+      {
+        "Action": [
+          "cloudwatch:DescribeAlarms",
+          "cloudwatch:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-errors",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-duration"
+        ],
+        "Sid": "ReadAlarms"
+      },
+      {
+        "Action": [
+          "events:DescribeRule",
+          "events:ListTagsForResource",
+          "events:ListTargetsByRule"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:events:eu-north-1:<ACCT>:rule/rl-ds-model-rollback"
+        ],
+        "Sid": "ReadRule"
+      },
+      {
+        "Action": [
+          "ssm:GetParameter",
+          "ssm:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/model/enabled"
+        ],
+        "Sid": "ReadSwitch"
+      },
+      {
+        "Action": [
+          "logs:ListTagsForResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-model",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-model-rollback"
+        ],
+        "Sid": "ReadLogGroupTags"
+      },
+      {
+        "Action": [
+          "s3:GetObject",
+          "s3:PutObject"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/packages/17-serve/*"
+        ],
+        "Sid": "Packages"
+      },
+      {
+        "Action": [
+          "lambda:CreateFunction",
+          "lambda:DeleteFunction",
+          "lambda:TagResource",
+          "lambda:UntagResource",
+          "lambda:UpdateFunctionCode",
+          "lambda:UpdateFunctionConfiguration"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model-rollback"
+        ],
+        "Sid": "ManageFunctions"
+      },
+      {
+        "Action": [
+          "lambda:PublishVersion"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model"
+        ],
+        "Sid": "PublishModelVersions"
+      },
+      {
+        "Action": [
+          "lambda:CreateAlias",
+          "lambda:DeleteAlias",
+          "lambda:UpdateAlias"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model"
+        ],
+        "Sid": "ManageAlias"
+      },
+      {
+        "Action": [
+          "lambda:AddPermission",
+          "lambda:RemovePermission"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "lambda:Principal": "events.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model-rollback"
+        ],
+        "Sid": "ManagePermission"
+      },
+      {
+        "Action": [
+          "cloudwatch:DeleteAlarms",
+          "cloudwatch:PutMetricAlarm",
+          "cloudwatch:TagResource",
+          "cloudwatch:UntagResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-errors",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-duration"
+        ],
+        "Sid": "ManageAlarms"
+      },
+      {
+        "Action": [
+          "events:DeleteRule",
+          "events:PutRule",
+          "events:PutTargets",
+          "events:RemoveTargets",
+          "events:TagResource",
+          "events:UntagResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:events:eu-north-1:<ACCT>:rule/rl-ds-model-rollback"
+        ],
+        "Sid": "ManageRule"
+      },
+      {
+        "Action": [
+          "ssm:AddTagsToResource",
+          "ssm:DeleteParameter",
+          "ssm:PutParameter",
+          "ssm:RemoveTagsFromResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/model/enabled"
+        ],
+        "Sid": "ManageSwitch"
+      },
+      {
+        "Action": [
+          "logs:CreateLogGroup",
+          "logs:DeleteLogGroup",
+          "logs:DeleteRetentionPolicy",
+          "logs:PutRetentionPolicy",
+          "logs:TagResource",
+          "logs:UntagResource"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-model:*",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-model-rollback:*",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-model",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-model-rollback"
+        ],
+        "Sid": "ManageLogGroups"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

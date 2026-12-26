@@ -1,0 +1,68 @@
+{
+  "exclusive_inline": [
+    "rl-ds-fn-model-rollback"
+  ],
+  "inline_policies": {
+    "rl-ds-fn-model-rollback": {
+      "Statement": [
+        {
+          "Action": [
+            "lambda:GetAlias",
+            "lambda:UpdateAlias"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model"
+          ],
+          "Sid": "ReadAndMoveAlias"
+        },
+        {
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:UpdateItem"
+          ],
+          "Condition": {
+            "ForAllValues:StringEquals": {
+              "dynamodb:LeadingKeys": [
+                "triage-clf"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-registry"
+          ],
+          "Sid": "AliasItem"
+        },
+        {
+          "Action": [
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-model-rollback:*"
+          ],
+          "Sid": "WriteLogs"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRole",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "lambda.amazonaws.com"
+        },
+        "Sid": "LambdaService"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

@@ -191,6 +191,7 @@
   },
   "managed_policies": [
     "rl-ds-ci-apply-brief-16",
+    "rl-ds-ci-apply-brief-17",
     "rl-ds-ci-apply-brief-18",
     "rl-ds-ci-apply-brief-19",
     "rl-ds-ci-apply-brief-20",

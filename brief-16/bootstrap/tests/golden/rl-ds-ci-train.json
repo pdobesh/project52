@@ -1,0 +1,83 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-train"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-train": {
+      "Statement": [
+        {
+          "Action": [
+            "s3:PutObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/snapshots/*",
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/models/triage-clf/*"
+          ],
+          "Sid": "WriteSnapshotsAndModels"
+        },
+        {
+          "Action": [
+            "s3:GetObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/models/triage-clf/*"
+          ],
+          "Sid": "ReadModelsForARerun"
+        },
+        {
+          "Action": [
+            "dynamodb:PutItem"
+          ],
+          "Condition": {
+            "ForAllValues:StringEquals": {
+              "dynamodb:LeadingKeys": [
+                "triage-clf"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-registry"
+          ],
+          "Sid": "WriteVersionItems"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/model-release.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:ref:refs/heads/main"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubMain"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}
