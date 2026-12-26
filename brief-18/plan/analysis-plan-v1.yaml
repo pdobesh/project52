@@ -144,7 +144,7 @@ smoke:
   split: development
   max_calls: 150
   use: Technical check, outside every table. The accuracy is not evaluated and does not change the prompt.
-  owner_approval: TO_FILL when the owner has approved the limit for readable answers
+  owner_approval: "2026-12-26"
   samples: 40
   min_readable: 36
   go: At least 36 of 40 answers are readable.

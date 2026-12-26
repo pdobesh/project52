@@ -5,7 +5,7 @@
     "region": "eu-north-1",
     "inference": {"maxTokens": 200, "temperature": 0.7}
   },
-  "awaiting_owner": ["request.inference.temperature"],
+  "awaiting_owner": [],
   "max_calls_per_attempt": 2,
   "samples_per_task": 4,
   "taskset": {
