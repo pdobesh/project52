@@ -1,6 +1,6 @@
 # Brief 17: model release path
 
-Nothing has run in AWS or GitHub yet, so no result is reported. Every acceptance check is **not met**
+The release path has not run in AWS or GitHub yet, so no result is reported. Every acceptance check is **not met**
 (`validation/claims.yaml`). The offline parts are built. The owner's remaining steps are in
 `docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that
 no file under `results/` holds the measurement.
@@ -42,7 +42,8 @@ the protected labels may happen before the tag `plan-b17-v1`.
 - Call cap: 1,800, prompt development, repeats and smoke calls included.
 
 Cascade threshold and `temperature` (plan question 14) and the form of the "other branch" tamper case
-(question 15) are proposals, not approved. So are two extra permissions (question 13).
+(question 15) are proposals, not approved. Two extra permissions (question 13) were approved by the owner
+on 2026-12-26.
 
 ## Baseline
 

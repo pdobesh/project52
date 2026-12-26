@@ -30,7 +30,7 @@ an automatic rollback.
 | 0 | probe after the apply of `17-serve` | first wave before the bootstrap, second before `17-serve` | the probe decides limits the stack sets |
 | 0 | parts for plan and apply roles only | also a part for `rl-ds-operator` | the second probe wave runs under it |
 | 0 | four new roles | also `rl-ds-fn-probe` | a test function must not hold live permissions |
-| 0 | `rl-ds-ci-train` only writes | it also reads `models/`; the operator may call `live` (proposal, question 13) | retry and switch drill |
+| 0 | `rl-ds-ci-train` only writes | it also reads `models/`; the operator may call `live` (question 13, approved 2026-12-26) | retry and switch drill |
 | 9 | rollback acts on every alarm event | an event older than the last alias change is only logged | a second event would undo a healthy version |
 | 9 | rollback acts on every alarm event | it does not move the alias for alarm data older than the last alias write (added after the ADR was accepted; this row accepted by the owner, 2026-12-25) | the minute of a removed canary would undo a restored version; so a fault in the first minute after promotion can be missed once the release job has made its last alarm check |
 | 13, 17 | p0 and cascade threshold from calibration | both from out-of-fold predictions on train | labels stay unused for Brief 18 |

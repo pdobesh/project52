@@ -2,9 +2,9 @@
 
 ## What the coding agent wrote
 
-The release plan and its reader, the live suites (prompts, grading, runner, prompt selection), the
-README builder, the claims file, ADR 0001 and their tests. Other parts of the folder are
-recorded by those who wrote them.
+A coding agent (Claude), over several sessions: the plan details, code, tests and documents of this folder,
+among them the release plan and its reader, the live suites (prompts, grading, runner, prompt selection), the
+README builder, the claims file and ADR 0001.
 
 The entry points of the jobs of `model-release.yml` (`b17_release/jobs.py`, `b17_train/jobs.py`), the
 golden list draw and the offline tamper tests. Choices made there that the plan does not fix:
@@ -46,14 +46,17 @@ The golden gate reads calibration labels of the 200 golden IDs only (`gate.read_
 
 ## What the owner reviewed or changed
 
-- ADR 0001 is accepted, 2026-12-25 (owner question 4 is closed).
+- ADR 0001 is accepted, 2026-12-25 (owner question 4 is closed). Its later row on alarm data older than the
+  last alias write was accepted the same day.
+- Plan questions 1, 2, 5 to 8, 10 and 11 were decided on 2026-12-24 (`PLAN.md`).
+- 2026-12-26: question 13 approved (`rl-ds-ci-train` reads `models/`; `rl-ds-operator` invokes
+  `rl-ds-model:live`; both are in the policies), question 9 approved (the model switch is off after the first
+  apply), question 12 approved (two alarms of this brief).
 
-Nothing of the list above has been reviewed yet.
+Nothing under "What the coding agent wrote" has been reviewed yet.
 
 ## Open proposals, not approved
 
-- Question 13: `rl-ds-ci-train` reads `models/`; `rl-ds-operator` invokes `rl-ds-model:live`. Not in the
-  policies; a rerun of `train` after a complete upload and the switch drill depend on it.
 - Question 14: cascade threshold as a quantile of out-of-fold `p_max`; `temperature` of Nova Lite.
 - Question 15: the attestation of another branch is a valid bundle verified against another source ref.
 

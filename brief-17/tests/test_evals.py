@@ -6,6 +6,7 @@ import copy
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -95,6 +96,45 @@ class UnitTest(unittest.TestCase):
             grading.correct_interval(rows)
         short = grading.task_outcomes(rows[:-2], ids, 3)
         self.assertEqual((sum(short.values()), len(short), short.missing_trials), (199, 200, 2))
+
+
+FROZEN = ROOT.parent / "brief-16" / "fixtures" / "labsim" / "v1" / "triage-llm-v1"
+
+
+class FitTest(unittest.TestCase):
+    def test_changed_task_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            copied = Path(folder) / "set"
+            shutil.copytree(STUB, copied)
+            with (copied / "tasks.ndjson").open("ab") as file:
+                file.write(b"\n")
+            with self.assertRaises(ValueError):
+                grading.load_tasks(copied, "test")
+
+    @unittest.skipUnless(HAS_QUEUE, "brief-16/evalqueue is not in this checkout")
+    def test_imports_with_the_standard_library_only(self):
+        """evals-live.yml installs the packages of brief-16 only, and brief-16 has an `evals` folder too."""
+        env = {**os.environ, "PYTHONPATH": str(QUEUE), "PYTHONDONTWRITEBYTECODE": "1"}
+        code = ("import sys; import evalqueue, evals.run_live as r; "
+                "assert r.__file__.startswith(sys.argv[1])")
+        done = subprocess.run([sys.executable, "-S", "-c", code, str(ROOT)], cwd=ROOT, env=env,
+                              capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    @unittest.skipUnless(FROZEN.is_dir(), "the frozen set is not in this checkout")
+    def test_frozen_set_fits_the_plan_and_no_prompt_names_a_label(self):
+        plan = planfile.load_plan()
+        sizes = {split: len(grading.load_tasks(FROZEN, split)) for split in ("development", "test")}
+        self.assertEqual(sizes, {"development": 60, "test": 200})
+        for split in sizes:
+            tasks = grading.load_tasks(FROZEN, split)
+            grading.Grader(FROZEN, tasks)
+            for task in tasks.values():
+                text = prompting.request("prompt-01", task, plan)["messages"][0]["content"][0]["text"]
+                incident = text.split("Incident:")[1]
+                for word in (task["task_id"], task["group_id"], *prompting.CLASSES):
+                    self.assertNotIn(word, incident)
+                    self.assertNotIn(word.replace("_", " "), incident)
 
 
 @unittest.skipUnless(HAS_QUEUE, "brief-16/evalqueue is not in this checkout")
