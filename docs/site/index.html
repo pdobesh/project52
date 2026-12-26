@@ -11,7 +11,7 @@
 <h1>Results of Briefs 16 to 20</h1>
 <p>Three kinds of results, each in its own section and never pooled: real, measured and sim.</p>
 <p>A unit is a task, question, stream or drill run. A unit passes when more than half of its trials are correct. Intervals are over units, never over trials.</p>
-<p>No results yet from: Brief 16, Brief 17, Brief 18, Brief 19, Brief 20.</p>
+<p>No results yet from: Brief 16, Brief 17, Brief 18, Brief 20.</p>
 <section id="real">
 <h2>Source: real</h2>
 <p class="note">Results of an earlier brief on its own task set, taken over.</p>
@@ -36,7 +36,28 @@
 <section id="measured">
 <h2>Source: measured</h2>
 <p class="note">The system under test really ran on the task; the task may be synthetic.</p>
-<p>No results yet.</p>
+<h3>b19-control</h3>
+<p>Task data: synthetic. Analysis plan: <code>ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0</code>.</p>
+<div class="wide"><table>
+<caption>b19-control. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>accuracy</td><td>26 of 30</td><td>0.69 to 0.96</td><td>30</td><td>correct 26, wrong 4</td><td>4</td><td>0.000000</td></tr>
+<tr><td>data-drift</td><td>26 of 30</td><td>0.69 to 0.96</td><td>30</td><td>correct 26, wrong 4</td><td>4</td><td>0.000000</td></tr>
+<tr><td>prediction-drift</td><td>23 of 30</td><td>0.58 to 0.90</td><td>30</td><td>correct 23, wrong 7</td><td>7</td><td>0.000000</td></tr>
+<tr><td>psi</td><td>29 of 30</td><td>0.83 to 1.00</td><td>30</td><td>correct 29, wrong 1</td><td>1</td><td>0.000000</td></tr>
+<tr><td>static-limit</td><td>0 of 30</td><td>0.00 to 0.12</td><td>30</td><td>wrong 30</td><td>30</td><td>0.000000</td></tr>
+</table></div>
+<h3>b19-drift</h3>
+<p>Task data: synthetic. Analysis plan: <code>ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0</code>.</p>
+<div class="wide"><table>
+<caption>b19-drift. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>accuracy</td><td>40 of 120</td><td>0.25 to 0.43</td><td>120</td><td>correct 40, wrong 80</td><td>2</td><td>0.000000</td></tr>
+<tr><td>data-drift</td><td>101 of 120</td><td>0.76 to 0.90</td><td>120</td><td>correct 101, wrong 19</td><td>4</td><td>0.000000</td></tr>
+<tr><td>prediction-drift</td><td>47 of 120</td><td>0.30 to 0.48</td><td>120</td><td>correct 47, wrong 73</td><td>3</td><td>0.000000</td></tr>
+<tr><td>psi</td><td>97 of 120</td><td>0.73 to 0.87</td><td>120</td><td>correct 97, wrong 23</td><td>1</td><td>0.000000</td></tr>
+<tr><td>static-limit</td><td>112 of 120</td><td>0.87 to 0.97</td><td>120</td><td>correct 112, wrong 8</td><td>113</td><td>0.000000</td></tr>
+</table></div>
 </section>
 <section id="sim">
 <h2>Source: sim</h2>
@@ -48,6 +69,8 @@
 <div class="wide"><table>
 <caption>Files this page was built from</caption>
 <tr><th scope="col">File</th><th scope="col">Lines</th><th scope="col">SHA-256</th></tr>
+<tr><td>brief-19/results/b19-control.ndjson</td><td>150</td><td>e343cc1d2852585569accbec2d76175ab681f4798777cff45cc7a614888a8c21</td></tr>
+<tr><td>brief-19/results/b19-drift.ndjson</td><td>600</td><td>d2b6ee2e7b733fe541aeb0dfc6b0bf8c4051f875bdbfc3bc3c7740416ef93832</td></tr>
 <tr><td>brief-16/fixtures/real/b16-real-b05.ndjson</td><td>105</td><td>e301a99010f27855252208c20b667966207eb2e3f05f93047bf9d3723f2975fe</td></tr>
 </table></div>
 </section>
