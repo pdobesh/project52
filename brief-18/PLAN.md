@@ -31,9 +31,8 @@ Brief 16 mezitím commitnul sdílenou část. Zmrazená `triage-v1` ale nemá sp
 
 **Před tagem plánu**
 - Vlastník vygeneruje holdout sady `triage-v1`; potom se doplní `tasksets.main.*`. Musí to být i před předpověďmi Briefu 17.
-- Plán: golden list (Brief 17) a dvě schválení: prompt (`llm.owner_approval`) a replay
-  (`drill.replay.owner_approval`: dávka 10 úloh za 1 s a úvodní dávka). Teplotu 0,7 a mez kouřového běhu 36 ze 40
-  vlastník schválil 26. 12. 2026, tempo replaye také; úvodní dávku zatím ne.
+- Plán: chybí už jen golden list (Brief 17). Prompt, teplotu 0,7, mez kouřového běhu 36 ze 40, tempo replaye a úvodní
+  dávku vlastník schválil 26. 12. 2026.
 
 **Před kopií `holdout-score.yml` do `.github/workflows/`** (obojí Brief 16, poslána zpráva)
 - `tools/oidc_env.sh` neumí `--claims-only`; bez něj výchozí režim `claims` skončí kódem 2.
