@@ -148,6 +148,16 @@
       ]
     },
     {
+      "Sid": "SwitchDrillInvoke",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:InvokeFunction"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model:live"
+      ]
+    },
+    {
       "Sid": "LeftoverRegistryVersions",
       "Effect": "Allow",
       "Action": [

@@ -198,7 +198,7 @@ KEY="probe/b17-write-once-$(date -u +%Y%m%dT%H%M%SZ)"
 } 2>&1 | tr -d '\r' | python3 brief-17/tools/mask_evidence.py > brief-17/results/detail/b17-conditional.txt
 ```
 
-Switch drill (needs question 13, otherwise `AWS_PROFILE=tf-admin`). It turns the switch off and on
+Switch drill. It turns the switch off and on
 again and must show at most 10 seconds:
 
 ```bash

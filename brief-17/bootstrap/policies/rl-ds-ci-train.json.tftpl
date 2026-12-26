@@ -18,6 +18,21 @@
       }
     },
     {
+      "Sid": "ReadModelsForARerun",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-registry-${account_id}-${region}/models/triage-clf/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
       "Sid": "WriteVersionItems",
       "Effect": "Allow",
       "Action": [
