@@ -68,6 +68,42 @@ run "function" {
   }
 }
 
+# What the handler reads: b19_monitor/handler.py (lambda_handler and SWITCH_NAME).
+run "wiring" {
+  command = apply # mocked: nothing is created
+
+  assert {
+    condition = aws_lambda_function.monitor.environment[0].variables == tomap({
+      RUNS_BUCKET          = "rl-ds-runs-${local.account_id}-eu-north-1"
+      INPUT_PREFIX         = "drill/"
+      PACKAGE_SHA256       = var.package_sha256
+      PLAN_SHA256          = var.plan_sha256
+      OPENBLAS_NUM_THREADS = "1"
+    })
+    error_message = "The environment differs from what the handler reads."
+  }
+  assert {
+    condition     = aws_ssm_parameter.enabled.name == "/rl/ds/monitor/enabled"
+    error_message = "The handler reads this switch and no other."
+  }
+  assert {
+    condition = (aws_cloudwatch_event_target.monitor.rule == aws_cloudwatch_event_rule.monitor.name
+      && aws_cloudwatch_event_target.monitor.arn == aws_lambda_function.monitor.arn
+      && aws_cloudwatch_event_target.monitor.retry_policy[0].maximum_retry_attempts == 2
+    && aws_cloudwatch_event_target.monitor.retry_policy[0].maximum_event_age_in_seconds == 300)
+    error_message = "The rule calls this function, with a late event dropped."
+  }
+}
+
+run "bad_hashes_fail" {
+  command = plan
+  variables {
+    package_sha256 = "ABC"
+    plan_sha256    = ""
+  }
+  expect_failures = [var.package_sha256, var.plan_sha256]
+}
+
 run "alarms" {
   command = plan
 

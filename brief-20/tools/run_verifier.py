@@ -80,13 +80,30 @@ def safeguards(set_folder: Path, targets, root=ROOT, git=_git, hashes=None, lock
 def guarded(set_folder: Path, out: Path, names, work=None) -> tuple[str | None, str]:
     """(plan hash or null, taskset id). The development set writes only outside the repository."""
     manifest = json.loads((Path(set_folder) / "manifest.json").read_text(encoding="utf-8"))
-    if manifest["taskset_id"] == DEV_TASKSET:
+    # The manifest is in no hash: the set of the plan stays protected whatever it calls itself.
+    if manifest["taskset_id"] == DEV_TASKSET and not _is_planned_set(set_folder):
         if out is None or ROOT.parent in Path(out).resolve().parents:
             raise Refused("the development set writes only with --out outside the repository")
         return None, manifest["taskset_id"]
     base = Path(out or RESULTS)
+    if base.resolve() != RESULTS.resolve():
+        raise Refused("a measured run writes only to results/: one pass, one place")
     targets = [base / name for name in names]
     return safeguards(set_folder, targets), manifest["taskset_id"]
+
+
+def _is_planned_set(set_folder: Path) -> bool:
+    sums = Path(set_folder) / "SHA256SUMS"
+    if not sums.is_file():
+        return False
+    planned = plan_hash.load_plan()["inputs"]["taskset_sha256"]
+    return hashlib.sha256(sums.read_bytes()).hexdigest() == planned
+
+
+def require_planned_mutants(path: Path, plan_path=None) -> None:
+    plan = plan_hash.load_plan(plan_path) if plan_path else plan_hash.load_plan()
+    if hashlib.sha256(Path(path).read_bytes()).hexdigest() != plan["inputs"]["mutants_sha256"]:
+        raise Refused("the mutant evidence is not the one of the plan")
 
 
 def now() -> str:
@@ -105,6 +122,7 @@ def row(*, run_id, suite_id, task_id, arm, taskset_sha256, plan_sha256, config_h
 
 def analyses_of(jobs: list[dict], evidence: list[dict]) -> list[dict]:
     """One analysis per counted mutant and per reference, ordered by task_id and mutant order."""
+    from b20_exec.contract import contract_sha256
     from b20_traps import mutate
 
     by_task: dict[str, list] = {}
@@ -127,9 +145,11 @@ def analyses_of(jobs: list[dict], evidence: list[dict]) -> list[dict]:
             code = path.read_bytes().decode("utf-8")
             if mutant and mutant["code_sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
                 raise Refused(f"a mutant of task {task_id} has no grade for its current bytes")
+            contract = mutate.contract_of(family, job.get("variant"), named)
+            if mutant and mutant.get("contract_sha256") not in (None, contract_sha256(contract)):
+                raise Refused(f"a mutant of task {task_id} was graded with another contract")
             out.append({"task": job["task"], "tables": job["tables"], "arm": arm,
-                        "trial_no": trial_no, "graded": outcome, "code": code,
-                        "contract": mutate.contract_of(family, job.get("variant"), named)})
+                        "trial_no": trial_no, "graded": outcome, "code": code, "contract": contract})
     return out
 
 
@@ -176,8 +196,10 @@ def analyse(item: dict, run_id: str, launcher_of=LocalLauncher, verify=None, pro
         from b20_verify.profile import data_profile as profile
     launcher = launcher_of(item, run_id)
     execution = launcher.execute()
-    if execution.get("infra_error") or execution["exit_status"] == "refused":
-        raise InfraError("the program was not run")
+    # Every mutant and reference ran "ok" when it was graded. Anything else here is the machine (a timeout
+    # under load), and must not count as a block of the layer.
+    if execution.get("infra_error") or execution["exit_status"] != "ok":
+        raise InfraError(f"the program did not run: {execution['exit_status']}")
     task = item["task"]
     started = time.monotonic()
     layer_error, found = None, None
@@ -349,6 +371,8 @@ def main(argv=None) -> int:
             if args.mutants is None:
                 raise Refused("layer needs --mutants")
             meta.update(suite_id="b20-verifier", config_hash=verifier_sha256()[:16])
+            if plan_sha256 is not None:
+                require_planned_mutants(args.mutants)
             items = analyses_of(jobs, mutate.read_ndjson(args.mutants))
             work = args.work or ROOT / ".scratch" / f"verifier-{taskset_id}"
             run_layer(items, work, meta, out, args.jobs)

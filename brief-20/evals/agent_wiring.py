@@ -25,7 +25,15 @@ def declaration_problems(declared: dict, dictionary: dict) -> list[dict]:
 
 
 def _verify(submission: dict, launcher, mode: str) -> dict:
-    result = verify(submission, launcher, mode)
+    """An exception inside the layer is not a failure of the tool: the answer does not leave (plan, missing:
+    layer_exception). Sampling the attempt again would give the model a second chance."""
+    try:
+        result = verify(submission, launcher, mode)
+    except TOOL_FAILURES:
+        raise
+    except Exception as error:  # noqa: BLE001 - reported as a finding, never as a pass
+        return {"verdict": "block", "n_runs": 0, "replay_ok": None, "findings": [
+            {"check": "layer", "code": "LAYER-ERR", "message": f"The check failed: {type(error).__name__}."}]}
     return asdict(result) if is_dataclass(result) else dict(result)
 
 

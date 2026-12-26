@@ -132,6 +132,24 @@ def test_time_up_gives_75_and_resume_repeats_nothing(world):
     assert len(stored_rows(again)) == 8 and budget["calls"] == 12
 
 
+def test_the_smoke_gate_of_a_resumed_run_counts_the_attempts_of_the_earlier_job(world):
+    taskset, tmp_path = world
+    store, budget = {}, {"calls": 0}
+
+    def slow(request):
+        fake.clock.advance(120)
+        return respond(request)
+
+    suite, fake, attempts = start(taskset, tmp_path, responses=slow, store=store, budget=budget, minutes=25)
+    assert suite.run(attempts) == 75
+    suite, _, attempts = start(taskset, tmp_path, store=store, budget=budget, resume=True)
+    earlier = run_suite.stored_first_rows(suite.queue, attempts)
+    code = suite.run(attempts)
+    gate = run_suite.smoke_gate(suite.details, len(attempts), code, earlier)
+    assert 0 < gate["from_an_earlier_job"] < 4 and len(suite.details) + len(earlier) == 4
+    assert gate["complete"] and gate["go"] and gate["accepted_submissions"] == 4
+
+
 def test_resume_refuses_another_configuration_or_plan(world):
     store, budget = {}, {"calls": 0}
     suite, _, attempts = start(*world, store=store, budget=budget)

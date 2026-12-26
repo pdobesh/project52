@@ -69,7 +69,7 @@ detector_code:
   - b19_score/delayed_labels.py
   - b19_score/offline.py
   - b19_score/score.py
-  sha256: 38a3ffd9154e6329dabc5cdb9b6b482d0dd3c86b3a6ae867a5b7013d7cadfc58
+  sha256: ea953d4efef90055d0fcc547190d3cb88aa11812e31e59cdb4054a50b0eb4c59
 deviations: plan/deviations.md
 estimands:
   delay:

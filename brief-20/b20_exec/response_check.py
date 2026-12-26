@@ -4,7 +4,8 @@ A program can answer in place of the handler through the Lambda runtime API, so 
 checked. A well-formed answer that the program forged for its own ``exec_id`` passes: it weighs as
 much as its own ``emit``.
 
-``redact`` removes access keys printed whole. An encoded or split key passes.
+``redact`` removes access keys printed whole, by their shape: the analyst does not know the keys of the
+sandbox. An encoded or split key passes, and so does one glued to other base64 characters.
 """
 
 from __future__ import annotations
@@ -28,6 +29,10 @@ REDACTED = "<REDACTED>"
 KEY_PATTERNS = (
     re.compile(r"(?:AKIA|ASIA)[A-Z0-9]{16}"),
     re.compile(r"(?:IQoJ|FwoG|FQoG)[A-Za-z0-9/+=]{80,}"),  # the shape of a session token
+    # A bare secret access key: exactly 40 base64 characters with both cases. No digit is asked for,
+    # because a real key can have none. Hex digests have one case and stay.
+    re.compile(r"(?<![A-Za-z0-9/+])(?=[A-Za-z0-9/+]{0,39}[A-Z])(?=[A-Za-z0-9/+]{0,39}[a-z])"
+               r"[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])"),
 )
 
 
@@ -104,6 +109,8 @@ def check(raw: bytes, *, exec_id: str, code_sha256: str, caller_ms: int, secrets
         _need(log is None or len(canon.canonical_bytes(log)) <= MAX_RUN_LOG_BYTES, "run_log")
         stdout = body["stdout"]
         _need(isinstance(stdout, str) and len(stdout.encode("utf-8")) <= MAX_STDOUT_BYTES, "stdout")
+        # A lone surrogate is valid in JSON text but cannot be encoded by the caller.
+        json.dumps([detail, result, log], ensure_ascii=False).encode("utf-8")
     except (canon.CanonError, UnicodeError, RecursionError, OverflowError):
         raise ResponseError("values") from None
     _need(type(body["stdout_truncated"]) is bool, "stdout_truncated")
@@ -114,7 +121,8 @@ def check(raw: bytes, *, exec_id: str, code_sha256: str, caller_ms: int, secrets
           "peak_memory_mb")
     version = body["python_version"]
     _need(isinstance(version, str) and re.fullmatch(r"3\.12\.[0-9]{1,3}", version), "python_version")
-    _need(type(body["leftover_processes"]) is int and body["leftover_processes"] >= 0,
+    _need(type(body["leftover_processes"]) is int
+          and 0 <= body["leftover_processes"] <= canon.MAX_SAFE_INTEGER,
           "leftover_processes")
     body.update(result_vars=redact(result, secrets), run_log=redact(log, secrets),
                 stdout=redact(stdout, secrets), exit_detail=redact(detail, secrets))

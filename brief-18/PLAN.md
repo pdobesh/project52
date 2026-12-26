@@ -26,6 +26,28 @@ Na slovo vlastníka v této session (25. 12. 2026) je offline část všech krok
 - Brief 16: zmrazené `triage-v1` (se splitem holdout a `holdout_labels_sha256`) a `triage-llm-v1`, `tools/oidc_env.sh --claims-only`, `bootstrap/rules.py` s číslicemi ve jménu sondy, `PROBE_ARN` pro operátora.
 - Brief 17: `golden-ids-v1.txt` a `predictions-v1.ndjson`.
 
+## Stav k nasazení (26. 12. 2026)
+Brief 16 mezitím commitnul sdílenou část. Zmrazená `triage-v1` ale nemá split holdout ani `holdout_labels_sha256`. Bez AWS je ověřeno: `ci/offline.sh` z čistého klonu (613 prošlo, 3 přeskočeny; na commitu bez dnešních změn plánu), stack `18-decide` proti `terraform.yml`, `evals/` proti `evals-live.yml`, rozhraní proti schématům.
+
+**Před tagem plánu**
+- Vlastník vygeneruje holdout sady `triage-v1`; potom se doplní `tasksets.main.*`. Musí to být i před předpověďmi Briefu 17.
+- Plán: chybí už jen golden list (Brief 17). Prompt, teplotu 0,7, mez kouřového běhu 36 ze 40, tempo replaye a úvodní
+  dávku vlastník schválil 26. 12. 2026.
+
+**Před kopií `holdout-score.yml` do `.github/workflows/`** (obojí Brief 16, poslána zpráva)
+- `tools/oidc_env.sh` neumí `--claims-only`; bez něj výchozí režim `claims` skončí kódem 2.
+- Guard `permissions` chce v ADR 0002 řádek `holdout-score.yml` / `score`; přijímá vlastník.
+
+**K dohodě s Briefem 17**
+- Jeho plán dovoluje později doplnit do `predictions-v1.ndjson` řádky LLM; Brief 18 připíná SHA-256 celého souboru, takže by certifikát selhal.
+- Golden list commitnout už v jeho kroku 12; po nácviku `alias#live` musí mít `state` = `live`.
+- Není určeno `model_id` ramene `majority`, `artefact_sha256` u `rules` a `majority` ani kdo předá predikce do `handover/`.
+
+**Drobnosti, nic neblokují**
+- V `brief-16/contracts/README.md` chybí mapování `b18-drill` a `b18-certificate`.
+- Sonda zkouší pomocný bucket a jen `GetObject`, ne skutečnou bucket policy holdoutu. Čtení pod `rl-ds-ci-apply` nemá job (B18-C4).
+- Obrázek k driftu neukazuje průběh CUSUM, protože `ops/replay.py` ho neukládá.
+
 ## Cíl
 Rozplánovat realizaci Briefu 18 do dvou sessions tak, aby bylo předem dané pořadí kroků, kdo který krok dělá (session, nebo vlastník), na čem krok závisí a čím se ověří. Plán má také předem ukázat, kde se od zadání odchyluje a proč, a co zadání ani reference nerozhodují.
 

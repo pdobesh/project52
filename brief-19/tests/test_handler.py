@@ -280,15 +280,81 @@ def test_switch_off_writes_and_sends_nothing(value):
     assert s3.writes == [] and cloudwatch.sent == []
 
 
-def test_switched_off_during_a_run_keeps_state_only():
+def switched_off_from(s3, cloudwatch, n_writes):
+    """On until `n_writes` objects were written and metric calls made, then off."""
+    return FakeSSM(lambda read: "true" if len(s3.writes) + len(cloudwatch.sent) < n_writes else "false")
+
+
+# A run of 4 batches with SAVE_EVERY 2: state, state, alerts, metrics, result, heartbeat.
+@pytest.mark.parametrize("n_writes", range(6))
+def test_switched_off_during_a_run_stops_every_later_write(monkeypatch, n_writes):
+    monkeypatch.setattr(handler, "SAVE_EVERY", 2)
     s3, cloudwatch = FakeS3(), FakeCloudWatch()
     seed_run(s3, n_batches=4)
-    # On at the start and before the run, off before the metrics.
-    ssm = FakeSSM(lambda read: "true" if read <= 2 else "false")
+    ssm = switched_off_from(s3, cloudwatch, n_writes)
     assert make(s3, ssm, cloudwatch).invoke(plenty) == {"status": "off"}
-    assert f"monitor/{RUN}/state.json" in s3.objects
-    assert f"monitor/{RUN}/result.json" not in s3.objects
-    assert cloudwatch.sent == []
+    assert len(s3.writes) + len(cloudwatch.sent) == n_writes
+
+
+def test_switched_off_while_computing_writes_nothing():
+    s3, cloudwatch, ssm = FakeS3(), FakeCloudWatch(), FakeSSM()
+    seed_run(s3, n_batches=4)
+
+    def switching(batch_no, *args):
+        ssm.value = "false"
+        return process_batch(batch_no, *args)
+
+    monitor = make(s3, ssm, cloudwatch)
+    monitor.load = lambda: (switching, THRESHOLDS, REFERENCE)
+    assert monitor.invoke(plenty) == {"status": "off"}
+    assert s3.writes == [] and cloudwatch.sent == []
+
+
+def test_switched_off_when_out_of_time_saves_no_state():
+    s3, ssm = FakeS3(), FakeSSM(lambda read: "true" if read <= 2 else "false")
+    seed_run(s3, n_batches=4)
+    calls = iter([300_000] * 3)
+    assert make(s3, ssm).invoke(lambda: next(calls, 1_000)) == {"status": "off"}
+    assert s3.writes == []
+
+
+def test_switched_off_before_a_rejection_writes_no_result():
+    s3, cloudwatch = FakeS3(), FakeCloudWatch()
+    seed_run(s3, n_batches=4, thresholds_sha256="9" * 64)
+    ssm = FakeSSM(lambda read: "true" if read <= 2 else None)
+    assert make(s3, ssm, cloudwatch).invoke(plenty) == {"status": "off"}
+    assert s3.writes == [] and cloudwatch.sent == []
+
+
+@pytest.mark.parametrize("kind, line", [
+    ("batches", b"1"), ("batches", b"[]"), ("batches", b'"row"'), ("batches", b"null"), ("labels", b"7"),
+])
+def test_a_row_that_is_no_object_rejects_the_run(kind, line):
+    s3, cloudwatch = FakeS3(), FakeCloudWatch()
+    seed_run(s3, n_batches=4)
+    index = json.loads(s3.objects[f"drill/{RUN}/index.json"][0])
+    body = line + b"\n"
+    s3.seed(f"drill/{RUN}/{kind}/batch-00.ndjson", body)
+    for item in index["objects"]:
+        if item["path"] == f"{kind}/batch-00.ndjson":
+            item["sha256"] = hashlib.sha256(body).hexdigest()
+    s3.seed(f"drill/{RUN}/index.json", handler._dumps(index))
+    make(s3, cloudwatch=cloudwatch).invoke(plenty)
+    assert (result_of(s3)["status"], result_of(s3)["reason"]) == ("rejected", "row_shape")
+    assert cloudwatch.sent[-1]["MonitorHeartbeat"] == 1
+
+
+def test_a_number_too_large_for_the_detectors_rejects_the_run():
+    s3 = FakeS3()
+    seed_run(s3, n_batches=4)
+
+    def overflowing(*args):
+        return float(10 ** 400)
+
+    monitor = make(s3)
+    monitor.load = lambda: (overflowing, THRESHOLDS, REFERENCE)
+    monitor.invoke(plenty)
+    assert result_of(s3)["reason"] == "batch_rejected"
 
 
 def test_state_of_other_inputs_is_discarded():

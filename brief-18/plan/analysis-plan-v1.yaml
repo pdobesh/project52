@@ -25,7 +25,7 @@ tasksets:
   llm:
     taskset_id: triage-llm-v1
     path: ../brief-16/fixtures/labsim/v1/triage-llm-v1
-    taskset_sha256: TO_FILL after the freeze of triage-llm-v1
+    taskset_sha256: "2229f9a450a467759080eec6c6508d811bfc94f86ce99a2fae99aae0085047c3"
   golden_ids:
     path: ../brief-17/handover/golden-ids-v1.txt
     sha256: TO_FILL when Brief 17 has drawn the golden list
@@ -127,7 +127,7 @@ llm:
   temperature: 0.7
   max_tokens: 200
   not_sent: [topP, topK]
-  owner_approval: TO_FILL when the owner has approved the prompt and the temperature
+  owner_approval: "2026-12-26"
   prompt_sha256: "9579f693b79ab13df5577a17e6db8408131c80c233c48b61a269de16768daf8e"
   config_hash: "7b247eac0d3ddd6106ab32331a9d2eb22adea39eb8f07f7c66c7c85760f1ee3c"
   answer: the class of sample 1
@@ -144,7 +144,7 @@ smoke:
   split: development
   max_calls: 150
   use: Technical check, outside every table. The accuracy is not evaluated and does not change the prompt.
-  owner_approval: TO_FILL when the owner has approved the limit for readable answers
+  owner_approval: "2026-12-26"
   samples: 40
   min_readable: 36
   go: At least 36 of 40 answers are readable.
@@ -186,7 +186,7 @@ drill:
   swap: label_observed error_burst becomes latency_regression and the reverse. Inputs, predictions and the flag ambiguous stay.
   reset: At the start of a stream the mode is certified and S is 0.
   replay:
-    owner_approval: TO_FILL when the owner has approved the pace, the batch size and the opening batch
+    owner_approval: "2026-12-26"
     order: One stream after another.
     batch_size: 10
     seconds_per_batch: 1.0

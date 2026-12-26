@@ -153,6 +153,8 @@ def get_or_none(s3, bucket, key):
             page = s3.list_objects_v2(Bucket=bucket, Prefix=key)
             if not any(item["Key"] == key for item in page.get("Contents", [])):
                 return None
+            # The object may have been written between the two calls; a second refusal is raised.
+            return s3.get_object(Bucket=bucket, Key=key)["Body"].read()
         raise
 
 
@@ -284,6 +286,9 @@ def run_drill(s3, bucket, meta, batches, labels, run_id, git_commit, now=utcnow,
         detail["index_written_at"] = stamp(written)
         body, seen = wait_for_result(s3, bucket, drill_run_id, written, now=now, sleep=sleep)
         mismatch = []
+        if body is None and mode == "switch-off":
+            # A job that stood still past the deadline has not looked; a result at any time is a failure.
+            body = get_or_none(s3, bucket, f"monitor/{drill_run_id}/result.json")
         if body is not None:
             result = json.loads(body)
             detail.update(result_seen_at=stamp(seen), wait_s=round((seen - written).total_seconds()))

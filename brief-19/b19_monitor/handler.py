@@ -114,6 +114,11 @@ class Monitor:
         self.now = now or (lambda: datetime.datetime.now(datetime.timezone.utc))
         self._loaded = None
 
+    def _require_on(self):
+        """Called before every write and metric call, so that a run stops as soon as the switch is off."""
+        if not switch_on(self.ssm):
+            raise SwitchedOff()
+
     # S3
 
     def _get(self, key):
@@ -134,6 +139,7 @@ class Monitor:
         return any(item["Key"] == key for item in page.get("Contents", []))
 
     def _put(self, key, body, **condition):
+        self._require_on()
         try:
             return self.s3.put_object(Bucket=self.bucket, Key=key, Body=body, **condition)["ETag"]
         except Exception as error:
@@ -205,9 +211,12 @@ class Monitor:
         if _sha256(found[0]) != objects[path]:
             raise DataError("hash_mismatch")
         try:
-            return [json.loads(line) for line in found[0].splitlines() if line]
+            rows = [json.loads(line) for line in found[0].splitlines() if line]
         except ValueError:
             raise DataError("row_shape") from None
+        if not all(isinstance(row, dict) for row in rows):
+            raise DataError("row_shape")
+        return rows
 
     def _save(self, run_id, state, etag):
         condition = {"IfMatch": etag} if etag else {"IfNoneMatch": "*"}
@@ -254,7 +263,7 @@ class Monitor:
                 detector_state, alarms = process_batch(
                     batch_no, rows, labels, state["detector_state"], thresholds, reference
                 )
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, OverflowError):
                 raise DataError("batch_rejected") from None
             state["detector_state"] = detector_state
             state["alerts"].extend(alarms)
@@ -306,16 +315,13 @@ class Monitor:
         except DataError as error:
             result = self._result(run_id, "rejected", error.reason, None, [],
                                   {"index_sha256": _sha256(raw_index)}, _stamp(self.now()))
-            if not switch_on(self.ssm):
-                raise SwitchedOff() from None
             self._put(result_key, _dumps(result), IfNoneMatch="*")
             _log("run-rejected", drill_run_id=run_id, code=error.reason)
             return
         alerts = state["alerts"]
         body = b"".join(_dumps(alarm) for alarm in alerts)
         self._put(f"{MONITOR_PREFIX}{run_id}/alerts.ndjson", body)
-        if not switch_on(self.ssm):
-            raise SwitchedOff()
+        self._require_on()
         self._metrics({metric: sum(a["monitor"] == name for a in alerts) for name, metric in METRICS.items()})
         hashes = {"index_sha256": state["index_sha256"], "alerts_sha256": _sha256(body)}
         result = self._result(run_id, "done", None, n_batches, alerts, hashes, state["started_at"])

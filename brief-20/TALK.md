@@ -14,14 +14,24 @@ beforehand. Thirteen scripted attacks try the ways out of the sandbox.
 
 ## Three figures
 
-None is drawn yet, and no script for figures is written.
+[`tools/figures.py`](tools/figures.py) draws them from committed files (`python tools/figures.py`). All three
+wait for their measurement: today each file shows no measured value.
 
-1. Share of planted wrong analyses and of correct ones that the layer blocks, full layer beside the generic
-   checks alone, with exact intervals (`results/b20-verifier.ndjson`). Not run.
-2. Silent wrong answers on the same 100 questions, `agent_first` against `agent_verified`: removed and added,
-   with the lost correct answers beside them (`results/b20-agent-contrast.ndjson`). Not run.
-3. The 13 drills on `local` and `lambda`: expected and observed, with evidence IDs
-   (`results/detail/drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`). Not run.
+1. [Share of planted wrong analyses and of correct ones that the layer blocks](docs/figures/fig1-layer.svg),
+   full layer beside the generic checks alone, with exact intervals (`results/b20-verifier.ndjson`). Not run.
+2. [Silent wrong answers on the same 100 questions](docs/figures/fig2-agent-contrast.svg), `agent_first`
+   against `agent_verified`: removed and added, with the lost correct answers beside them
+   (`results/b20-agent-contrast.ndjson`). Not run.
+3. [The 13 drills on `local` and `lambda`](docs/figures/fig3-drills.svg): expected and observed, with evidence
+   IDs (`results/detail/drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`). Not run;
+   the figure holds the expectations only.
+
+Two supporting figures show how the inputs were built, not what the layer or the agent does:
+
+- [Seed screening](docs/figures/screening.svg): candidates kept and dropped by family, both sets. Outcomes
+  of a selection, not rates.
+- [Mutants of `analysis-v1`](docs/figures/mutants.svg): 300 counted analyses by family and type, 11 attempts
+  discarded because they graded correct.
 
 ## One failure
 

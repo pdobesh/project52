@@ -63,3 +63,31 @@ def test_the_staged_copy_of_the_frozen_set_holds_no_labels(tmp_path):
     for name in files:
         if name != "SHA256SUMS":
             assert hashlib.sha256((target / name).read_bytes()).hexdigest() == listed[name]
+
+
+def test_the_screen_block_of_the_readme_comes_from_the_committed_files():
+    block = make_tables.render_screen()
+    readme = (BRIEF / "README.md").read_text(encoding="utf-8")
+    marks = make_tables.SCREEN_BEGIN, make_tables.SCREEN_END
+    assert make_tables.replace_block(readme, block, *marks) == readme
+    assert "| `null_effect` | 15 | 1 (`reference_not_correct`) | 14 | 14 | 0 | 12 | 2 | 0 |" in block
+    assert "counted 300, discarded 11" in block
+
+
+def test_check_fails_when_a_screen_count_is_typed_over(tmp_path, monkeypatch):
+    readme = (BRIEF / "README.md").read_text(encoding="utf-8")
+    changed = readme.replace("| `collider` | 6 |", "| `collider` | 7 |")
+    assert changed != readme
+    (tmp_path / "README.md").write_text(changed, encoding="utf-8", newline="\n")
+    screen, tables = make_tables.render_screen(), make_tables.render()
+    monkeypatch.setattr(make_tables, "render_screen", lambda: screen)
+    monkeypatch.setattr(make_tables, "render", lambda: tables)
+    monkeypatch.setattr(make_tables, "ROOT", tmp_path)
+    assert make_tables.main(["--check"]) == 1
+    assert make_tables.main(["--write"]) == 0
+    assert make_tables.main(["--check"]) == 0
+
+
+def test_a_missing_screen_file_gives_not_run(tmp_path):
+    text = make_tables.render_screen(tmp_path)
+    assert text.count("not run.") == 2

@@ -14,12 +14,12 @@ from pathlib import Path
 
 import yaml
 
-from b19_score import live_table, planfile, result_tables
+from b19_score import claims_check, live_table, planfile, result_tables
 from b19_score.stats import cp_interval
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCKS = ("status", "set", "plan", "calibration", "method1", "method2",
-          "table1", "budget", "failures", "cost", "table2")
+          "table1", "budget", "failures", "cost", "table2", "claims")
 STREAM_V1 = "fixtures/labsim/v1/stream-v1"
 METHOD_TABLES = "results/detail/method-tables-v1.json"
 THRESHOLDS = "plan/thresholds-v1.json"
@@ -104,14 +104,33 @@ def set_block(root):
     ))
 
 
+def _fixed_by_plan(plan):
+    """What CLAUDE.md wants fixed before a run, in the words and numbers of the plan file."""
+    cell, budget = plan["cell_failure"], plan["budget"]
+    return "\n".join((
+        f"- Stopping rule: {plan['stopping_rule']}",
+        f"- Live model calls: call cap {plan['call_cap']}.",
+        f"- A cell marked expected fails below {cell['min_detected']} of {cell['of']} detected streams. "
+        f"{cell['min_detected']} of {cell['of']} excludes a detection probability below "
+        f"{plan['detectable_difference']['excluded_below']} (exact, one-sided 95%).",
+        f"- Budget of one monitor, both limits: at most {budget['max_alarm_batches']} of {budget['of_batches']:,} "
+        f"alarm batches and at most {budget['max_alarm_streams']} of {budget['of_streams']} streams with an alarm.",
+        f"- The plan estimates the probability that all three monitors meet the budget at "
+        f"{budget['expected_pass_all_three']}. This is a planning calculation from the calibration target, "
+        f"not a measurement.",
+    ))
+
+
 def plan_block(root):
     plan_path = root / planfile.PLAN_REL
     plan_text = "not final (the plan file is missing)"
+    fixed = ""
     if plan_path.is_file():
         plan = planfile.load_plan(plan_path)
         empty = len(planfile.unfilled(plan))
         plan_text = (f"not final (draft, unfilled fields: {empty})" if empty
                      else f"`{planfile.plan_sha256(plan)}`")
+        fixed = "" if empty else "\n\n" + _fixed_by_plan(plan)
     thresholds = root / THRESHOLDS
     thresholds_text = f"`{planfile.file_sha256(thresholds)}`" if thresholds.is_file() else NOT_YET
     found = calibration(root)
@@ -120,7 +139,7 @@ def plan_block(root):
     return (f"Plan hash: {plan_text}.\n"
             f"Thresholds hash: {thresholds_text}.\n"
             f"Tag `{planfile.TAG}`: {'recorded' if tagged else 'no record committed'}.\n"
-            f"Number of configurations tried: {tried}.")
+            f"Number of configurations tried: {tried}." + fixed)
 
 
 def _limits(monitor, limits):
@@ -133,7 +152,7 @@ def _limits(monitor, limits):
 
 
 def calibration_block(root):
-    header = ["Monitor", "Limits", "Alarm batches on `control_a`", "Streams with an alarm (exact 95%)",
+    header = ["Monitor", "Limits", "Alarm batches on `control_a` (exact 95%)", "Streams with an alarm (exact 95%)",
               "Choice of the point"]
     found = calibration(root)
     if not found:
@@ -146,7 +165,8 @@ def calibration_block(root):
         k = result["streams_with_alarm"]
         choice = result["selection"] + (", at the edge of the grid" if result["edge"] else "")
         rows.append([f"`{monitor}`", _limits(monitor, thresholds["monitors"][monitor]),
-                     f"{result['alarms']} of {n_batches:,}",
+                     f"{result['alarms']} of {n_batches:,} "
+                     f"({_interval(*cp_interval(result['alarms'], n_batches), 4)})",
                      f"{k} of {n_streams} ({_interval(*cp_interval(k, n_streams), 3)})", choice])
     return (f"Source `measured`: the detectors ran on the simulated streams of `control_a`. The target was "
             f"{thresholds['target_count']} alarm batches per monitor. These counts were used to set the limits, "
@@ -187,12 +207,21 @@ def table2_block(root):
     return "Live drills: not run. No claim about the deployed monitor." if text == live_table.NOT_MEASURED else text
 
 
+def claims_block(root):
+    if not (root / claims_check.CLAIMS).is_file():
+        return f"Acceptance claims: {NOT_YET}."
+    statuses = [claim["status"] for claim in claims_check.load(root)]
+    counts = ", ".join(f"{statuses.count(status)} {status}" for status in claims_check.STATUSES)
+    return (f"Acceptance checks of the brief and of the plan, {len(statuses)} claims in "
+            f"[`claims.yaml`]({claims_check.CLAIMS}): {counts}. A check without its evidence is not met.")
+
+
 def build(root=ROOT):
     """Block name -> text between the markers."""
     root = Path(root)
     builders = (status_block, set_block, plan_block, calibration_block, method1_block, method2_block,
                 result_tables.detection_block, result_tables.control_block, result_tables.failures_block,
-                result_tables.cost_block, table2_block)
+                result_tables.cost_block, table2_block, claims_block)
     return {name: builder(root) for name, builder in zip(BLOCKS, builders)}
 
 

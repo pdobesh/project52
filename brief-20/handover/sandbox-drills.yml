@@ -62,9 +62,11 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           out="$RUNNER_TEMP/drills-local.ndjson"
+          set -o pipefail
           code=0
-          python -m b20_drills.run --backend local --targets real --only 1,2,3,4,5,6,11,12,13 --out "$out" || code=$?
-          cat "$out"
+          python -m b20_drills.run --backend local --targets real --only 1,2,3,4,5,6,11,12,13 --out "$out" 2>&1 |
+            python ../tools/mask.py || code=$?
+          python ../tools/mask.py "$out"
           echo "lines=$(base64 -w0 "$out")" >> "$GITHUB_OUTPUT"
           exit "$code"
 
@@ -128,7 +130,7 @@ jobs:
           set -o pipefail
           cd "$RUNNER_TEMP"
           if [ ! -s drills-lambda.ndjson ]; then echo "no drill line to keep"; exit 0; fi
-          cat drills-lambda.ndjson
+          python "$GITHUB_WORKSPACE/tools/mask.py" drills-lambda.ndjson
           run_id="$(head -n 1 drills-lambda.ndjson | python -c 'import json,sys; print(json.load(sys.stdin)["run_id"])')"
           for file in drills-local.ndjson drills-lambda.ndjson; do
             aws s3api put-object --bucket "rl-ds-runs-${ACCOUNT_ID}-eu-north-1" \

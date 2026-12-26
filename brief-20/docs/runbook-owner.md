@@ -1,18 +1,29 @@
 # Brief 20: what is left for the owner
 
-State on 2026-12-25: code and offline tests only. On AWS only one incomplete attempt of manual test 2 ran
-(`create-vpc` failed; the security group it left in the default VPC was deleted). Nothing of Brief 20 has run
-on GitHub or with a model, and no command of this file has been tried.
+State on 2026-12-25: code and offline tests only; `main` is pushed to GitHub. Nothing of Brief 20 has run with
+a model or through its own workflow. On AWS only your manual test 2: the attempt of 2026-12-24 was incomplete
+(`create-vpc` failed; the security group it left in the default VPC was deleted), and the result of the later
+hand-over is not known yet. The AWS and workflow commands below have not been tried.
 
 All blocks are WSL bash, run from the repository root. A profile is set for one command only. Output that is
 kept or passed on must not hold the account ID, also inside an ARN, a bucket name or an error message.
 `PLAN.md` wins over this file, the shared documents win over both.
 
-## Paused
+## Manual test 2 and room for the VPC
 
-**Question 19** (room for one more VPC) and **manual test 2** (Lambda in a VPC without routes, appendix of
-`PLAN.md`) stay paused until you say to go on. This file gives no command for either. The first deployment
-of `20-sandbox` and every step after it waits for both. Steps 0 to 2 do not.
+Question 19 is answered: you requested a quota of 6 VPCs in `eu-north-1` on 2026-12-25 and the read-only identity
+reads 6. **Manual test 2** (Lambda in a VPC without routes) is handed to you; its commands are in the appendix of
+`PLAN.md` and are not repeated here. Pass the session only the masked text the appendix names. The first
+deployment of `20-sandbox` and every step after it waits for a "go" of the test. Steps 0 to 2 do not.
+
+Before the test and before deployment 1, check the room (read only; prints the quota and the number of VPCs):
+
+```bash
+cd /mnt/c/pokusy/project52
+WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe service-quotas get-service-quota --region eu-north-1 \
+  --service-code vpc --quota-code L-F678F1CE --query Quota.Value
+WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe ec2 describe-vpcs --region eu-north-1 --query "length(Vpcs)"
+```
 
 ## 0. Decisions and requests (no commands)
 
@@ -23,23 +34,12 @@ of `20-sandbox` and every step after it waits for both. Steps 0 to 2 do not.
   - a row for `sandbox-drills.yml`, job `live`, in `brief-16/docs/adr/0002-oidc-jobs.md` (a guard fails without it);
   - `pull_results.py` takes only `eval-result-v1` lines, so it refuses `drill-result/v1` under `sandbox-drills/`;
   - the detail file of the agent run (`results/detail/b20-agent-detail.ndjson`) is written on the runner and
-    nothing keeps it. Table 2 needs it. **Solve this before the live run.**
-- [ ] Ask the Brief 20 session to make `ci/heavy.sh` fetch the tag `plan-b20-v1`: the job `heavy` checks out
-  without tags, so its rows get `plan_sha256` null and table 3 leaves them out.
+    nothing keeps it. Table 2 needs it for the column "Null findings". **Solve this before the live run.**
 
-## 1. Push, then bootstrap
+## 1. Bootstrap
 
-The first push publishes the commits of all sessions. Its conditions are in `brief-16/docs/runbook-first-push.md`
-and in `CLAUDE.md` (security gate, masking check, no personal address).
-
-```bash
-cd /mnt/c/pokusy/project52
-git.exe status --short
-git.exe push origin main
-gh.exe run list --workflow ci.yml --limit 3
-```
-
-After the first push and before the ruleset, changes reach `main` by a branch and a pull request.
+The first push is done. Every later change reaches `main` by a branch and a pull request, merged by rebase on
+your word; a push still needs the security gate and the masking check (`CLAUDE.md`).
 
 Bootstrap (only you; one for all briefs):
 
@@ -67,20 +67,22 @@ cd /mnt/c/pokusy/project52/brief-20
 PYTHONPATH=$HOME/.venvs/project52-site PYTHONDONTWRITEBYTECODE=1 python3 tools/plan_hash.py check
 ```
 
-It must exit 0. Read `plan/analysis-plan-v1.yaml`, then tag the commit on `main` that holds it:
+It must exit 0. Read `plan/analysis-plan-v1.yaml`, then tag the commit on `main` that holds it (after the merge:
+a rebase changes the commit). The tag is annotated:
 
 ```bash
 cd /mnt/c/pokusy/project52
-git.exe log -1 --oneline -- brief-20/plan/analysis-plan-v1.yaml
-git.exe tag plan-b20-v1 <commit>
+git.exe fetch origin
+git.exe log -1 --oneline origin/main -- brief-20/plan/analysis-plan-v1.yaml
+git.exe tag -a plan-b20-v1 -m "Analysis plan of Brief 20, version 1" <commit>
 git.exe push origin plan-b20-v1
 ```
 
 A later change is a new plan version and a row in `plan/deviations.md`.
 
-## 3. Deploy `20-sandbox` (waits for question 19 and manual test 2)
+## 3. Deploy `20-sandbox` (waits for manual test 2)
 
-Deployment 1 needs: a "go" of manual test 2, room for the VPC, the bootstrap, `16-base`, the frozen set.
+Deployment 1 needs: a "go" of manual test 2, room for the VPC (check above), the bootstrap, `16-base`, the frozen set.
 Deployment 2 comes after the tag and changes the analyst only. Any further one is a deviation in
 `DECISIONS.md`. A merge to `main` starts `terraform.yml`:
 
@@ -106,7 +108,8 @@ gh.exe workflow run ci.yml --ref main -f heavy_brief=20
 gh.exe run list --workflow ci.yml --limit 3
 ```
 
-Keep their lines (the tool wrote them; do not edit the file):
+`ci/heavy.sh` fetches the tag itself; without the tag the lines get `plan_sha256` null and table 3 leaves them
+out, so push the tag first. Keep the lines (the tool wrote them; do not edit the file):
 
 ```bash
 cd /mnt/c/pokusy/project52
@@ -147,13 +150,15 @@ A drill that differs from the plan stays in the table. A `blocked` without a wor
 
 ## 5. Layer on the scripts (no AWS; the session can run it for you)
 
-After the tag, on a clean tree:
+After the tag, on a clean `brief-20/`. The first two commands each refuse a tree with uncommitted changes, so the
+result files of `layer` are committed (by explicit path, through the security gate) before `scripts` starts:
 
 ```bash
 cd /mnt/c/pokusy/project52/brief-20
 export PYTHONPATH=$HOME/.venvs/project52-site:.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1
 set_dir=fixtures/labsim/v1/analysis-v1
 python3 tools/run_verifier.py layer --set "$set_dir" --fresh fixtures/fresh-v1 --mutants results/detail/mutants-analysis-v1.ndjson
+# commit results/b20-verifier.ndjson and results/detail/b20-verifier-detail.ndjson, then:
 python3 tools/run_verifier.py scripts --set "$set_dir" --fresh fixtures/fresh-v1
 python3 tools/replay.py record --set "$set_dir" --mutants results/detail/mutants-analysis-v1.ndjson
 ```
