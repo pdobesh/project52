@@ -23,8 +23,8 @@ tests:
       - service: s3
         operation: get_object
         parameters: &object {Bucket: "rl-ds-probe-b18-${account_id}-eu-north-1", Key: probe/object.txt}
-      # The statement OnlyReaderCiHoldout of infra/18-decide/holdout.tf, with another role as the one reader: the probe
-      # tool lets a request name no other role than those of the probe functions.
+      # Modelled on the statement OnlyReaderCiHoldout of infra/18-decide/holdout.tf (GetObject and GetObjectVersion only),
+      # with the role of the probe functions as the one reader, so that the Deny applies to the operator.
       - service: s3
         operation: put_bucket_policy
         parameters:

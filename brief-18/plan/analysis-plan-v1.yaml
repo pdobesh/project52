@@ -25,7 +25,7 @@ tasksets:
   llm:
     taskset_id: triage-llm-v1
     path: ../brief-16/fixtures/labsim/v1/triage-llm-v1
-    taskset_sha256: TO_FILL after the freeze of triage-llm-v1
+    taskset_sha256: "2229f9a450a467759080eec6c6508d811bfc94f86ce99a2fae99aae0085047c3"
   golden_ids:
     path: ../brief-17/handover/golden-ids-v1.txt
     sha256: TO_FILL when Brief 17 has drawn the golden list
