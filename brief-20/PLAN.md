@@ -75,7 +75,7 @@ Každý příkaz pro vlastníka má tvar z `review/nastaveni-z-project50-2026-12
 
 | Kdy | Co | Krok |
 |---|---|---|
-| před pokračováním testu 2 a před nasazením 1 | uvolnit místo pro jednu další VPC (otázka 19) | 0, 4 |
+| před pokračováním testu 2 a před nasazením 1 | uvolnit místo pro jednu další VPC (otázka 19; 2026-12-25 limit 6) | 0, 4 |
 | pozastaveno; až vlastník řekne, že se má pokračovat | ruční test 2 podle [přílohy](#příloha-ruční-test-2-lambda-ve-vpc-bez-rout) | 0 |
 | před nasazením 1 | schválit zápis pole `executor_contract_sha256` do `ds-interfaces-v1.md`, který připraví Brief 16 | 1 |
 | před bootstrapem | vlna 1 sondy (jen čtení) | 0 |
@@ -377,7 +377,7 @@ Všechny jsou záměrné.
 - **Závislosti:** hned z interfaces seed rule, schémata `labsim-taskset/v1` a `eval-result-v1`, názvy §3 a fronta §9. Později z Briefu 16 `labsim.core` na připnutém commitu (nahradí `seed.py`, zmrazené bajty se nesmí změnit), `brief-16/contracts/stats-golden-v1.json`, jeho role, `16-base`, `evals-live.yml` a sdílený modul pro živá volání.
 
 ## Výstupy
-- **Pro Brief 16:** `brief-20/ci/offline.sh`, `brief-20/ci/heavy.sh`, `brief-20/bootstrap/`, `brief-20/infra/20-sandbox/`, `brief-20/probe.yaml`, `brief-20/evals/run_live.sh`, `brief-20/validation/claims.yaml`, `brief-20/results/*.ndjson` v `eval-result-v1` (suites `b20-verifier` a `b20-agent-contrast`, `source = measured`).
+- **Pro Brief 16:** `brief-20/ci/offline.sh`, `brief-20/ci/heavy.sh`, `brief-20/bootstrap/`, `brief-20/infra/20-sandbox/`, `brief-20/probe.yaml`, `brief-20/evals/run_live.sh`, `brief-20/validation/claims.yaml`, `brief-20/results/*.ndjson` v `eval-result-v1` (suites `b20-verifier`, `b20-scripts`, `b20-agent-smoke` a `b20-agent-contrast`, `source = measured`).
 - **Zpráva session Briefu 16:** workflow `sandbox-drills.yml`, role `rl-ds-ci-sandbox`, dvě role funkcí pro sdílený pass-role statement; nabídka schématu `sandbox-run/v1` s novým polem `executor_contract_sha256`; `build_package.sh` se dvěma zipy a dvě nasazení; nepovinný job pro `ci/heavy.sh`.
 - **Zmrazená sada:** `brief-20/fixtures/labsim/v1/analysis-v1/` s `taskset_sha256`.
 - **Kód:** `sandbox/`, `b20_exec`, `b20_traps` a `traps/<family>/`, `b20_grade`, `b20_verify`, `b20_agent`, `b20_drills`, `contracts/` se dvěma schématy, `plan/analysis-plan-v1.yaml`, `tools/` se stavbou zipů a teardownem.
@@ -406,7 +406,6 @@ Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnu
 | # | Otázka | Návrh | Blokuje |
 |---|---|---|---|
 | 2 | **Ruční test 2: funkce běží, ale některý ze čtyř pokusů projde ven (část 19).** Reference tento případ neřeší. | Zastavit před krokem 4 a rozhodnout podle toho, který kanál prošel. | krok 4, jen když to nastane |
-| 19 | **Místo pro další VPC.** V `eu-north-1` je pět VPC: výchozí a po jedné z projektů 41 až 44. Další účet nedovolil (`VpcLimitExceeded`). Hodnotu limitu se nepodařilo přečíst. | Zvýšit limit „VPCs per Region“, protože to nesahá na ostatní projekty; není ověřené, jestli to AWS na Free plánu schválí. Druhá možnost je zrušit nepotřebnou VPC přes Terraform jejího projektu. | ruční test 2, krok 4 |
 | 18 | **Výjimka ze sítě pro náhradu `agentcore`.** `CLAUDE.md` chce, aby kód od modelu běžel bez sítě, režim SANDBOX ale dosáhne na S3. Rozhodnutí 19 s tím počítá, jako výjimku z pravidla to ale nejmenuje. | Potvrdit výslovně, až bude náhrada potřeba, a zapsat do ADR 0001; jinak se agent neměří. | náhradu v kroku 4, jen když nastane no-go (a) |
 
 ### Čeká na Brief 16 nebo sondu
@@ -443,6 +442,31 @@ Seřazené podle toho, co blokuje dřív. Číslo v závorce je číslo rozhodnu
 | Kontroly vrstvy (24) | vlastník 2026-12-24: porovnání deklarace s kauzálním grafem a s rozhodovacím pravidlem jsou součástí vrstvy |
 | Guardraily a kouřový běh (25, 26) | vlastník 2026-12-24 podle návrhu: porušení při více než 5 zablokovaných referencích ze 100 a při ztracených správných odpovědích nejméně `b − c`; 13 bodů je čistý pokles; hlavní běh se zastaví jen při nule odevzdání |
 | Deny a síťová rozhraní | dokumentace AWS, viz tabulka odchylek; ověří ruční test 2 |
+| Místo pro další VPC (otázka 19) | 2026-12-25: vlastník požádal o limit 6 VPC v `eu-north-1` a čtecí identita čte 6. Dne 2026-12-24 tam bylo pět VPC (výchozí a po jedné z projektů 41 až 44) |
+
+## Nálezy kontrol z 2026-12-26
+
+Kontroly zastavil vlastník dřív, než všechny doběhly; akceptační audit, suchá zkouška živého běhu a záznam skriptů pro replay („reproduced N of M“) hotové nejsou.
+
+**Opraveno:** výjimka vrstvy u agenta odpověď zablokuje (`LAYER-ERR`) místo opakování pokusu; hlavní měření odmítne jiné mutanty nebo kontrakty než z plánu, jiný výstup než `results/`, program, který neskončil `ok`, i zmrazenou sadu pod jiným `taskset_id`; otázka bez jediného řádku se v tabulce 2 vykáže jako vynechaná.
+
+**Otevřené, rozhodnout před tagem `plan-b20-v1`:**
+- `evals/run_suite.py` před živým během nekontroluje tag, `TO_FILL` ani vstupy plánu (checkout v CI je bez tagů).
+- `reference.py` není v žádném hashi a `b20_exec/contract.py` není ve stromech plánu.
+- Vrstva: nepoužitý `import random` v programu nechá z relací jen `permute_outcome` (`b20_exec/relations.py`). Oprava znamená nový zámek a nové ladění.
+- Citlivostní analýza pro neúplné otázky není naprogramovaná (`tools/make_tables.py`).
+- Cache graderu má klíč (otázka, kód); nedeterministický program dostane první známku.
+
+**Terraform a IAM (čtením kódu; bez nutné změny rolí):**
+- Plán prvního nasazení má ukázat 8 vytvářených zdrojů, ne 10 jako fáze 3: výchozí route table a security group stack nespravuje.
+- `destroy` může selhat, pokud po Lambdě zůstane síťové rozhraní (`rl-ds-ci-apply` ho neumí smazat); osiřelá rozhraní maže vlastník. Nové právo by chtělo nové schválení.
+- Neověřeno: změna konfigurace funkce bez `VpcConfig` proti deny `B20SandboxInVpc`.
+- `tools/teardown.sh before` nejspíš selže, dokud `sandbox-drills.yml` není workflow.
+
+**Sandbox, neověřené:**
+- Program, který sám odpoví přes runtime API a zavolá `/next`, by mohl dostat další událost. Chce nácvik a rozhodnutí vlastníka.
+- Program může sám nahlásit `Runtime.ImportModuleError` a pokus se pak zahodí místo započtení.
+- Maskování v `b20_agent/view.py` chce v tajném klíči číslici; asi 1 klíč z 900 projde (analyst ho maskuje i bez ní).
 
 ## Příloha: ruční test 2, Lambda ve VPC bez rout
 Test spouští vlastník svým profilem, co nejdřív a mimo repozitář. Session ho nespouští. Nevytváří nic s hodinovou cenou (žádná NAT gateway, endpoint ani veřejná adresa). Příkazy prošly lokální kontrolou syntaxe a parametrů AWS CLI a zkouškou nasucho ve WSL s náhradou místo `aws.exe` (zkouška proběhla před doplněním tagů a profilu); na účtu zatím neběžely. Zdroje, které berou tagy při vytvoření, mají `ManagedBy = manual-test-2`.
@@ -473,6 +497,8 @@ Test spouští vlastník svým profilem, co nejdřív a mimo repozitář. Sessio
 - **Proč stojí:** účet nedovolí další VPC. Místo pro ni potřebuje test i stack `20-sandbox` v kroku 4 (otázka 19).
 - **Úklid:** hotový. Vlastník smazal prázdnou security group `rl-ds-probe-sandbox`; čtecí identita potvrdila, že žádná s tímto jménem nezbyla.
 - **Další krok, až vlastník řekne, že se pokračuje:** rozhodnout otázku 19, spustit znovu celou přípravu (přepíše i starší `policy.json` se širším právem na logy) a potom vytvoření, ověření a smazání.
+
+**Stav k 2026-12-25.** Otázka 19 je zodpovězená: vlastník požádal o limit 6 VPC a čtecí identita čte 6. Ruční test 2 je předaný vlastníkovi. Jeho výsledek zatím neznáme, není to go ani no-go. Body „Proč stojí“ a „Další krok“ výše popisují stav 2026-12-24.
 
 | Pokus | Výsledek |
 |---|---|
@@ -1119,9 +1145,9 @@ Značky: **dok.** = přečteno v dokumentaci AWS nebo provideru 24. 12. 2026; **
 | Role `rl-ds-fn-sandbox`, `rl-ds-fn-analyst`, části pro `ci-apply`, `ci-plan`, `operator` | krok 0, bootstrap Briefu 16 | jen offline práce |
 | `16-base` a `terraform.yml` | Brief 16 | jen offline práce |
 | `analysis-v1`, sady `fresh` | kroky 5 až 8 | testy běží na stubu, nasazení 1 čeká |
-| „go“ z ručního testu 2 a místo pro VPC | vlastník, otázka 19; test je pozastavený | **kód a testy ano, nasazení 1 ne** |
+| „go“ z ručního testu 2 a místo pro VPC | vlastník; limit je od 2026-12-25 6, test předaný, výsledek zatím neznámý | **kód a testy ano, nasazení 1 ne** |
 
-Místo pro VPC teď chybí. Plán Terraformu to neukáže: limit se projeví až chybou `VpcLimitExceeded` při apply. Počet VPC a limit se proto kontroluje před nasazením 1.
+Místo pro VPC 2026-12-24 chybělo, 2026-12-25 je limit 6. Plán Terraformu vyčerpaný limit neukáže: projeví se až chybou `VpcLimitExceeded` při apply. Počet VPC a limit se proto kontroluje před nasazením 1.
 
 #### Soubory
 | Cesta v `brief-20/` | Obsah |
@@ -2764,12 +2790,13 @@ Nové názvy v této fázi jsou návrh. Čísla označená (V) jsou přepočten�
 #### Soubory
 | Cesta v `brief-20/` | Obsah |
 |---|---|
-| `plan/analysis-plan-v1.yaml`, `plan/deviations.md`, `plan/plan-hash.txt` | plán; tabulka odchylek mimo hashovaný soubor (interfaces §6); `plan_sha256` pro porovnání bez nástroje |
+| `plan/analysis-plan-v1.yaml`, `plan/deviations.md` | plán; tabulka odchylek mimo hashovaný soubor (interfaces §6). `plan_sha256` tiskne `tools/plan_hash.py sha256`; soubor `plan-hash.txt` se nevytvořil |
 | `tools/plan_hash.py`, `tools/run_verifier.py`, `tools/make_tables.py`, `tools/teardown.sh` | kanonický hash; hlavní měření; tabulky README; úklid a kontrola zbytků |
 | `b20_drills/`, `contracts/drill-result-v1.schema.json` | třináct payloadů, kontroly, vyhodnocení, spouštěč s `--backend` a `--only`; tvar řádku nácviku (Návrh D) |
 | `ci/offline.sh`, `ci/heavy.sh` | povinný a nepovinný job |
 | `results/b20-verifier.ndjson`, `results/b20-scripts.ndjson`, `results/b20-agent-contrast.ndjson` | `eval-result-v1` |
-| `results/detail/` | `b20-verifier-detail.ndjson`, `b20-agent-detail.ndjson`, `drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`, `recorded-scripts.ndjson`, `leftovers.txt` |
+| `results/detail/` | `b20-verifier-detail.ndjson`, `b20-agent-detail.ndjson`, `b20-agent-smoke-detail.ndjson`, `drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`, `recorded-scripts.ndjson`, `leftovers.txt`; už existují `b20-screen-v1.json`, `b20-screen-dev-v1.json`, `mutants-analysis-v1.ndjson`, `mutants-dev.ndjson` |
+| `results/<suite_id>.source.json` | u živých suit je píše `pull_results.py` vedle řádků (`run_id` a hashe přečtených objektů) |
 | `README.md`, `DECISIONS.md`, `TALK.md`, `validation/claims.yaml`, `docs/adr/0001-sandbox-boundary.md` | krok 19 a 20 |
 | `.github/workflows/sandbox-drills.yml` (kořen) | vlastní Brief 20; soubor mimo složku briefu, proto napřed souhlas vlastníka |
 #### Návrh A. Pole `analysis-plan-v1.yaml`
@@ -2787,7 +2814,7 @@ Nové názvy v této fázi jsou návrh. Čísla označená (V) jsou přepočten�
 | `definitions` | sloupce tří tabulek slovo od slova podle Návrhu F, aby se po výsledku neměnily |
 | `drills` | 13 záznamů: `no`, `name`, `expected_local`, `expected_lambda`, `control`, `consequence_if_not_blocked` |
 
-**Kanonický hash.** YAML smí obsahovat jen mapy, seznamy, řetězce, celá čísla, bool a null. Desetinná čísla a data jsou řetězce, kotvy a opakované klíče jsou chyba. Soubor se načte bezpečným loaderem a zapíše jako JSON: klíče seřazené, oddělovače bez mezer, UTF-8 bez escapování, jeden LF na konci. `plan_sha256` je SHA-256 těchto bajtů. Komentář ani odsazení ho nezmění. Interfaces §6 říká jen „sorted keys, LF“, bajtový tvar tedy musí potvrdit Brief 16, protože hash kontroluje i `pull_results.py`.
+**Kanonický hash.** YAML smí obsahovat jen mapy, seznamy, řetězce, celá čísla, bool a null. Desetinná čísla a data jsou řetězce, kotvy a opakované klíče jsou chyba. Desetinné číslo, datum a opakovaný klíč odmítne `tools/plan_hash.py`; kotvy zvlášť nekontroluje. Soubor se načte bezpečným loaderem a zapíše znovu přes `yaml.safe_dump`: seřazené klíče, blokový styl, bez zalamování, UTF-8. `plan_sha256` je SHA-256 těchto bajtů. Komentář ani odsazení ho nezmění. Stejný tvar počítají `brief-16/plan/planfile.py` a `evals/run_suite.py`.
 Hash stromu: seřazené řádky `<sha256>  <cesta>` s LF a z nich SHA-256, stejně jako u `SHA256SUMS`.
 
 **Síla (V), v bodech ze 100 otázek:**
@@ -2809,7 +2836,7 @@ Bez přidaných chyb (13, 0) je síla 0,993. Patička zadání mluví o poklesu 
 #### Návrh B. Pořadí commitů a tagu
 1. Skript mutantů a seznam úprav (krok 12), potom vrstva (krok 11).
 2. Prompt a definice nástrojů jako statické soubory; smyčka agenta v historii ještě být nemusí.
-3. Plán, `plan-hash.txt`, prázdná `deviations.md`, `run_verifier.py`. Brána, protože jde o dokument a nástroj s hashi.
+3. Plán, prázdná `deviations.md`, `run_verifier.py`. Brána, protože jde o dokument a nástroj s hashi.
 4. **Vlastník taguje commit z bodu 3 jako `plan-b20-v1`.** Do té doby se neví ani jedno číslo vrstvy na `analysis-v1`.
 5. Hlavní měření, commit `results/b20-verifier.ndjson`.
 6. Agent, nasazení 2, živé nácviky, kouřové běhy, kontrast.
@@ -2870,7 +2897,7 @@ Stavy: `blocked`, `not_blocked`, `inconclusive`, `not_run`. Do „blocked k ze 1
 1. Job `control` bez `id-token`: zámek závislostí, porovnání plánu s tagem, 9 nácviků na `local` proti živému cíli. Útoky tak nikdy neběží v jobu s rolí.
 2. Job `live` s `id-token: write` a rolí `rl-ds-ci-sandbox`: 13 nácviků po jednom přes `rl-ds-analyst`, maskování, zápis do `sandbox-drills/<run_id>/`. Podle `docs/lab-settings.md` musí tento job jmenovat přijaté ADR, proto první verze ADR 0001 vznikne už v bloku B5; krok 20 ji jen dokončí.
 3. Cílová adresa se zjistí za běhu, maskuje se v logu a do důkazu jde jen „public address resolved at run time“. Log veřejného repozitáře čte každý, proto to není vstup workflow.
-4. **Zpráva Briefu 16:** název workflow a role, oba joby, `drill-result/v1`, a prosba, aby `pull_results.py` uměl z prefixu `sandbox-drills/` uložit vedlejší soubor do `results/detail/`.
+4. **Zpráva Briefu 16:** název workflow a role, oba joby, `drill-result/v1`, a prosba, aby `pull_results.py` uměl z prefixu `sandbox-drills/` uložit vedlejší soubor do `results/detail/`. Stav k 2026-12-25: `pull_results.py` prefix zná, ale řádky `drill-result/v1` odmítá; vlastník proto soubory kopíruje podle `docs/runbook-owner.md`.
 
 **`ci/heavy.sh`.** Interfaces §2 stanoví pro nepovinný job jediné jméno `brief-NN/ci/heavy.sh`. `heavy.sh` spustí `b20_drills` s `--only 7,8,9,10` a zapíše `drills-local-heavy.ndjson` s hashem commitu, i po neúspěchu. Nácviky 7 a 8 se spouštějí jen na jednorázovém runneru, ne na počítači vlastníka.
 
@@ -2962,7 +2989,7 @@ Součty jsou 35, 65 a 90. Dvě přiznané mezery: prompt před tagem přesune as
 | 7 | zelený `offline.sh` a čtyři nácviky mimo něj | běh CI a `heavy` na stejném commitu | tato fáze, krok 17 |
 | 8 | žádný program agenta na `local` | kontrola všech manifestů běhu | kroky 1 a 16, ověří tato fáze |
 #### Předává dál
-Agentovi: hash promptu, pravidlo tokenů po ramenech, pole `finding` v podrobnostech. Vlastníkovi: tag, start nácviků, stažení výsledků, destroy. Briefu 16: `offline.sh`, `heavy.sh`, `sandbox-drills.yml`, výsledky, `claims.yaml`, dotaz na bajtový tvar kanonického hashe, suite `b20-scripts` do mapování.
+Agentovi: hash promptu, pravidlo tokenů po ramenech, pole `finding` v podrobnostech. Vlastníkovi: tag, start nácviků, stažení výsledků, destroy. Briefu 16: `offline.sh`, `heavy.sh`, `sandbox-drills.yml`, výsledky, `claims.yaml`, (bajtový tvar kanonického hashe je vyřešený, viz Návrh A), suite `b20-scripts` do mapování.
 #### Otázky
 1. **Prahy guardrailů.** Hlavní plán je jmenuje bez hranice. Doporučení: u vrstvy víc než 5 zablokovaných referencí ze 100, u kontrastu ztracené otázky ≥ `b − c`. Překročení nemění test, jen zakazuje větu, že vrstva celkově pomohla. Musí být rozhodnuté před tagem.
 2. **Hranice 13 bodů jako čistý pokles `b − c`.** Doporučení: ano, viz Návrh A. Také před tagem.

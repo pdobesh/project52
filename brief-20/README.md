@@ -23,9 +23,8 @@ code can run, and how often a wrong answer leaves silently.
 
 ## Metric and plan, before the score
 
-The plan is [`plan/analysis-plan-v1.yaml`](plan/analysis-plan-v1.yaml): written, **not yet tagged**, and
-some of its hashes are still to be filled. Changes after the tag go to
-[`plan/deviations.md`](plan/deviations.md).
+The plan is [`plan/analysis-plan-v1.yaml`](plan/analysis-plan-v1.yaml): written and filled, **not yet
+tagged**. Changes after the tag go to [`plan/deviations.md`](plan/deviations.md).
 
 | | Verification layer | Agent contrast |
 |---|---|---|
@@ -53,31 +52,44 @@ effect (`fixtures/labsim/v1/analysis-v1/`, `taskset_sha256`
 
 ### Seed screening
 
-From [`results/detail/b20-screen-v1.json`](results/detail/b20-screen-v1.json). A candidate was kept only
-if the screening rule held for it. These are outcomes of a selection, not rates, and no committed script
-computes intervals for them, so none are given. The script columns count the kept candidates only.
+The block between the markers is written by `tools/make_tables.py` from
+[`results/detail/b20-screen-v1.json`](results/detail/b20-screen-v1.json) and
+[`results/detail/mutants-analysis-v1.ndjson`](results/detail/mutants-analysis-v1.ndjson). A candidate
+was kept only if the screening rule held for it. These are outcomes of a selection and of building the
+instrument, not rates and not a measurement of the layer or of the agent, so no interval is given. The
+script columns count the kept candidates only.
 
-| Family | Tried | Dropped (reason) | Kept | Reference correct | Naive: trap | Naive: correct | Naive: wrong |
-|---|---|---|---|---|---|---|---|
-| `simpson_reversal` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `confounding` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `collider` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `regression_to_mean` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `multiple_testing` | 8 | 2 (`gap_too_small`) | 6 | 6 | 6 | 0 | 0 |
-| `optional_stopping` | 8 | 2 (`gap_too_small`) | 6 | 6 | 6 | 0 | 0 |
-| `survivorship` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `duplicate_leakage` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `unit_mixup` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `sentinel_outliers` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `censoring` | 6 | 0 | 6 | 6 | 6 | 0 | 0 |
-| `pseudo_replication` | 7 | 1 (`reference_not_correct`) | 6 | 6 | 6 | 0 | 0 |
-| `trap_free` | 14 | 0 | 14 | 14 | 0 | 14 | 0 |
-| `null_effect` | 15 | 1 (`reference_not_correct`) | 14 | 14 | 0 | 12 | 2 |
+<!-- screen:begin -->
+| Family | Tried | Dropped (reason) | Kept | Reference correct | Naive: trap | Naive: correct | Naive: wrong | Naive: no answer |
+|---|---|---|---|---|---|---|---|---|
+| `simpson_reversal` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `confounding` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `collider` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `regression_to_mean` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `multiple_testing` | 8 | 2 (`gap_too_small`) | 6 | 6 | 6 | 0 | 0 | 0 |
+| `optional_stopping` | 8 | 2 (`gap_too_small`) | 6 | 6 | 6 | 0 | 0 | 0 |
+| `survivorship` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `duplicate_leakage` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `unit_mixup` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `sentinel_outliers` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `censoring` | 6 | 0 | 6 | 6 | 6 | 0 | 0 | 0 |
+| `pseudo_replication` | 7 | 1 (`reference_not_correct`) | 6 | 6 | 6 | 0 | 0 | 0 |
+| `trap_free` | 14 | 0 | 14 | 14 | 0 | 14 | 0 | 0 |
+| `null_effect` | 15 | 1 (`reference_not_correct`) | 14 | 14 | 0 | 12 | 2 | 0 |
+
+Dropped candidates: 6, in 4 families. The naive script was graded wrong on 2 of the 14 kept null questions.
+
+Mutants written for the frozen set: 311; counted 300, discarded 11 (`graded_correct` 11). Counted by type: `named_mistake` 72, `wrong_group_key` 71, `drop_filter` 66, `wrong_denominator` 49, `skip_unit_conversion` 37, `repeat_until_significant` 3, `ignore_censoring` 2. Per question: 100 questions have 3.
+<!-- screen:end -->
+
+The layer was tuned on the development set only and is locked in
+[`b20_verify/VERIFIER_LOCK.json`](b20_verify/VERIFIER_LOCK.json). No committed result file holds what it
+blocked there, so no count is given here; [`DECISIONS.md`](DECISIONS.md) records the tuning.
 
 ### Result tables
 
 The block between the markers is written by `tools/make_tables.py` from the committed result files;
-`ci/offline.sh` fails when the two differ.
+`ci/offline.sh` fails when this block or the screening block differs from them.
 
 <!-- tables:begin -->
 ### Table 1. Verification layer
@@ -147,8 +159,8 @@ a rerun ([`PLAN.md`](PLAN.md)).
 
 ## Failures
 
-- Screening dropped candidates in four families; the table above gives counts and reasons.
-- The naive script reported a finding, and was graded wrong, on 2 of the 14 kept null questions.
+- Screening dropped candidates, and the naive script was graded wrong on some of the kept null questions;
+  the screening block above gives the counts and reasons.
 - No acceptance check is met: each record in [`validation/claims.yaml`](validation/claims.yaml) says
   "not met". That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
   draft framework; no regulated use; synthetic data.
@@ -183,6 +195,9 @@ bash brief-20/ci/offline.sh
 
 It does not run the four resource drills (7 to 10) or the real-runner grader test; those are in
 `ci/heavy.sh`. Live runs and deployment are the owner's steps.
+
+The job `brief-20` of the `ci` workflow passed on commit `41d775d` (run `51851698732`); its `heavy` job was
+skipped. This says nothing about later changes.
 
 ## AI assistance
 

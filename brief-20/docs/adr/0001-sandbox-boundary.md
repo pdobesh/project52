@@ -15,7 +15,8 @@ of the lock and the tables of one question, and nothing else.
    with a Deny for calls made by the function code, and lies in a VPC with DNS support off, one local
    route and no gateway, endpoint or security group rule.
 2. The analyst treats the answer as untrusted input: schema, size, its own `exec_id` and code hash,
-   removal of access keys printed whole.
+   removal of access keys printed whole: the access key ID, the session token and a bare secret access key,
+   each by its shape, because the analyst does not know the keys of the sandbox.
 3. The backend `local` is **not** a security boundary. It runs committed scripts only (allowlist of
    hashes) and refuses a program of a model.
 4. The verification layer and the run log are not boundaries. They catch mistakes, not evasion.
@@ -51,8 +52,13 @@ channels were tried.
 
 - The keys of the function role can be read from the environment of the parent process.
 - Standard output and `result_vars` are a channel to the analyst and to the model.
+- Removal of keys works on their shape. An encoded, split or cut key passes, so does one glued to other
+  base64 characters. Any other text of exactly 40 base64 characters with both cases is removed too.
+- A program can report its own invocation as a function error through the runtime API, also as one of the
+  kinds that the analyst takes for a broken sandbox. The caller then does not count the attempt.
 - A warm environment may keep files in `/tmp` and processes; the runner empties and kills what it can.
-- Any process can use the runtime API of Lambda. A well formed answer for its own `exec_id` passes.
+- Any process can use the runtime API of Lambda. A well formed answer for its own `exec_id` passes. Whether
+  a process that answered can then take the event of the next invocation was not tried.
 - The run log is written in the process of the program, which can change it.
 - A wrong number taken from a cell of the data is returned like any other number.
 - Faults and flaws of the Lambda service itself.

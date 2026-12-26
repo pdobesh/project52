@@ -17,6 +17,16 @@ failed=0
 printf '\n== grader test on the committed families\n'
 "$python" -m pytest -q -p no:cacheprovider tests/grade/test_grade_real.py || failed=1
 
+# A drill line gets plan_sha256 only when the plan equals the tagged one, and the checkout of the job has
+# no tags. The repository is public, so the fetch needs no token.
+tag=plan-b20-v1
+printf '\n== tag %s\n' "$tag"
+if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+  echo "already here"
+elif ! GIT_TERMINAL_PROMPT=0 git fetch --no-tags origin "refs/tags/$tag:refs/tags/$tag"; then
+  echo "heavy.sh: NOT fetched: $tag; the drill lines get plan_sha256 null"
+fi
+
 # The lines carry the commit; they are printed also after a failure.
 printf '\n== resource drills\n'
 mkdir -p "$folder"

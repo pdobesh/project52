@@ -231,19 +231,34 @@ class Suite:
             return code
 
 
-def smoke_gate(details: list[dict], planned: int, code: int) -> dict:
+def stored_first_rows(queue: Queue, attempts) -> list[dict]:
+    """The `agent_first` rows of those of the given attempts that the run already holds."""
+    held = set(queue.backend.list_names("attempts/"))
+    names = [attempt.object_name(queue.suite_id) for attempt in attempts]
+    return [row for name in names if name in held
+            for row in map(json.loads, queue.backend.get(name).decode("utf-8").splitlines())
+            if row.get("arm") == rows.ARMS[0]]
+
+
+def smoke_gate(details: list[dict], planned: int, code: int, earlier: list[dict] = ()) -> dict:
     """What the smoke run says about going on. Decision 26 of the owner: a weak model does not stop the
     main run; only a smoke run without a single accepted submission does. The budget, the estimate of time
     and cost and the leak check of the stored records are checked by hand.
+
+    `earlier` are the `agent_first` rows of attempts that an earlier job of a resumed run finished. A row does
+    not say whether a submission was accepted, only an outcome other than `no_answer` shows it, so their count
+    is a lower bound. Declarations, ok runs and discarded attempts are those of this job only.
     """
     done = [d for d in details if "discarded" not in d]
     found = {
-        "complete": code == EXIT_DONE and len(done) == planned,
+        "complete": code == EXIT_DONE and len(done) + len(earlier) == planned,
         "within_six_calls": all(d["n_calls"] <= 6 for d in done),
-        "accepted_submissions": sum(d["accepted_submissions"] > 0 for d in done),
+        "accepted_submissions": (sum(d["accepted_submissions"] > 0 for d in done)
+                                 + sum(row["outcome"] != "no_answer" for row in earlier)),
         "declarations": sum(d["declared"] for d in done),
         "ok_runs": sum(d["ok_runs"] > 0 for d in done),
         "discarded": len(details) - len(done),
+        "from_an_earlier_job": len(earlier),
     }
     found["go"] = found["complete"] and found["within_six_calls"] and found["accepted_submissions"] > 0
     return found
@@ -291,6 +306,8 @@ def main(argv=None) -> int:
             sandbox_package_sha256=ready["packages"]["sandbox"])
         suite = Suite(queue, analyst, ready["taskset"], config, ready["call_cap"],
                       args.detail_dir / DETAIL_FILES[args.suite])
+        smoke = args.suite == "agent-smoke"
+        earlier = stored_first_rows(queue, ready["attempts"]) if smoke else []
         code = suite.run(ready["attempts"])
     except NotReady as error:
         print(f"refused: {error}", file=sys.stderr)
@@ -299,7 +316,8 @@ def main(argv=None) -> int:
         print(f"{type(error).__name__}: {error}", file=sys.stderr)
         return error.exit_code
     if args.suite == "agent-smoke":
-        print("smoke gate:", json.dumps(smoke_gate(suite.details, len(ready["attempts"]), code), sort_keys=True))
+        print("smoke gate:", json.dumps(smoke_gate(suite.details, len(ready["attempts"]), code, earlier),
+                                        sort_keys=True))
     return code
 
 

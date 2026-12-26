@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" font-family="sans-serif">
+<rect x="0" y="0" width="960" height="280" fill="#ffffff" stroke="none"/>
+<text x="20" y="30" font-size="18" text-anchor="start" fill="#1a1a1a">Figure 1. Analyses blocked by the verification layer</text>
+<rect x="20" y="50" width="920" height="180" fill="none" stroke="#999999"/>
+<text x="480" y="130" font-size="40" text-anchor="middle" fill="#999999">not run</text>
+<text x="480" y="170" font-size="14" text-anchor="middle" fill="#555555">mutants and references: full layer beside the generic checks alone</text>
+<text x="480" y="195" font-size="12" text-anchor="middle" fill="#555555">waits for results/b20-verifier.ndjson</text>
+<text x="20" y="260" font-size="12" text-anchor="start" fill="#555555">No value is drawn: the measurement has not happened.</text>
+</svg>

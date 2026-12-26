@@ -337,3 +337,37 @@ def test_claims_point_at_files_that_exist():
         assert all((ROOT / path).is_file() for path in claim["evidence"]), claim["id"]
         assert claim["status"] in ("met", "not met")
         assert claim["status"] == "not met" or claim["evidence"]
+
+
+# --- findings of the review before the tag ------------------------------------
+
+def test_a_question_without_any_row_is_reported_as_left_out():
+    rows = agent_rows({"a": (["correct"] * 3, ["correct"] * 3)})
+    _, dropped = make_tables.complete(rows, ("agent_first", "agent_verified"), 3, {"a": {}, "z": {}})
+    assert dropped == ["z"]
+
+
+def test_other_mutant_evidence_is_refused(tmp_path):
+    (tmp_path / "m.ndjson").write_text("{}\n", encoding="utf-8")
+    with pytest.raises(run_verifier.Refused, match="not the one of the plan"):
+        run_verifier.require_planned_mutants(tmp_path / "m.ndjson")
+    run_verifier.require_planned_mutants(ROOT / "results" / "detail" / "mutants-analysis-v1.ndjson")
+
+
+def test_the_planned_set_stays_protected_under_another_name(tmp_path):
+    real = ROOT / "fixtures" / "labsim" / "v1" / "analysis-v1"
+    (tmp_path / "SHA256SUMS").write_bytes((real / "SHA256SUMS").read_bytes())
+    (tmp_path / "manifest.json").write_text(json.dumps({"taskset_id": "analysis-dev-v1"}))
+    with pytest.raises(run_verifier.Refused):
+        run_verifier.guarded(tmp_path, tmp_path / "out", ["x"])
+
+
+def test_an_exception_of_the_layer_blocks_the_agent_answer(monkeypatch):
+    from evals import agent_wiring
+
+    def broken(*_):
+        raise RecursionError
+
+    monkeypatch.setattr(agent_wiring, "verify", broken)
+    found = agent_wiring._verify({}, None, "full")
+    assert found["verdict"] == "block" and found["findings"][0]["code"] == "LAYER-ERR"

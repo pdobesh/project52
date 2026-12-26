@@ -1,7 +1,10 @@
-"""The three tables of the README, from the committed results only (plan phase 10, design F).
+"""The generated blocks of the README, from the committed results only (plan phase 10, design F).
+
+One block holds the counts of the seed screen and of the mutants (the instrument, not a
+measurement), one the three result tables.
 
     python tools/make_tables.py            print the Markdown
-    python tools/make_tables.py --write    replace the block between the markers of README.md
+    python tools/make_tables.py --write    replace the blocks between the markers of README.md
     python tools/make_tables.py --check    exit 1 when the README differs from the results
 
 A result file that does not exist gives "not run". Mixed plan hashes or sources inside one file are
@@ -13,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +26,7 @@ from b20_drills.spec import DRILLS  # noqa: E402
 from b20_grade.exact import cp_interval, mcnemar_exact_p  # noqa: E402
 
 BEGIN, END = "<!-- tables:begin -->", "<!-- tables:end -->"
+SCREEN_BEGIN, SCREEN_END = "<!-- screen:begin -->", "<!-- screen:end -->"
 NAMED = "named_mistake"
 MAX_BLOCKED_REFERENCES = 5  # guardrail of the layer, decided by the owner
 NET_FALL = 13  # points of b - c, decided by the owner
@@ -160,10 +165,10 @@ def arm_counts(tasks: dict, labels: dict, findings: dict | None, trials: int) ->
     return out
 
 
-def complete(rows, arms, trials) -> tuple[dict, list[str]]:
+def complete(rows, arms, trials, questions=()) -> tuple[dict, list[str]]:
     """Per arm the questions with all trials in both arms, and the IDs that drop out."""
     per_arm = {arm: trials_of(rows, arm) for arm in arms}
-    every = set().union(*per_arm.values())
+    every = set(questions).union(*per_arm.values())  # a question without any row drops out visibly
     keep = {q for q in every
             if all(set(per_arm[a].get(q, {})) == set(range(1, trials + 1)) for a in arms)}
     return ({a: {q: t for q, t in per_arm[a].items() if q in keep} for a in arms},
@@ -208,7 +213,7 @@ def table_2(scripts, agent, labels, detail) -> str:
     result = None
     if agent is not None:
         arms = ("agent_first", "agent_verified")
-        kept, dropped = complete(agent, arms, 3)
+        kept, dropped = complete(agent, arms, 3, labels)
         for arm in arms:
             findings = None
             if detail is not None:
@@ -284,6 +289,59 @@ def table_3(drills: list[dict] | None) -> str:
     return "\n\n".join(parts)
 
 
+# --- the instrument: seed screen and mutants ----------------------------------
+
+def screen_table(path: Path) -> str:
+    """Counts of a selection, not rates: no interval is computed."""
+    if not path.is_file():
+        return "Seed screen: not run."
+    found = json.loads(path.read_text(encoding="utf-8"))
+    rows = found["rows"]
+    if found["purpose"] != "frozen":
+        raise TableError("the screen table of the frozen set is expected")
+    if len({r["family"] for r in rows}) != len(rows):
+        raise TableError("a family appears twice in the screen table")
+    body, dropped_total, dropped_in = [], 0, 0
+    for r in rows:
+        dropped = sum(r["dropped_by_reason"].values())
+        reasons = ", ".join(f"`{k}`" if len(r["dropped_by_reason"]) == 1 else f"{n} `{k}`"
+                            for k, n in sorted(r["dropped_by_reason"].items()))
+        dropped_total += dropped
+        dropped_in += bool(dropped)
+        body.append((f"`{r['family']}`", r["tried"], f"{dropped} ({reasons})" if dropped else 0,
+                     r["kept"], r["reference_correct"], r["naive_trap"], r["naive_correct"],
+                     r["naive_wrong"], r["naive_no_answer"]))
+    text = table(("Family", "Tried", "Dropped (reason)", "Kept", "Reference correct",
+                  "Naive: trap", "Naive: correct", "Naive: wrong", "Naive: no answer"), body)
+    text += f"\n\nDropped candidates: {dropped_total}, in {dropped_in} families."
+    for r in rows:
+        if r["family"] == "null_effect":
+            text += (f" The naive script was graded wrong on {r['naive_wrong']} of the {r['kept']} "
+                     "kept null questions.")
+    return text
+
+
+def mutant_counts(rows: list[dict] | None) -> str:
+    if rows is None:
+        return "Mutants of the frozen set: not run."
+    one_of(rows, "taskset_sha256")
+    counted = [r for r in rows if r["status"] == "counted"]
+    discarded = [r for r in rows if r["status"] != "counted"]
+
+    def listed(items, field):
+        return ", ".join(f"`{k}` {n}" for k, n in
+                         sorted(Counter(r[field] for r in items).items(), key=lambda x: (-x[1], x[0])))
+
+    per_question = Counter(Counter(r["task_id"] for r in counted).values())
+    spread = ", ".join(f"{q} questions have {n}" for n, q in sorted(per_question.items()))
+    text = (f"Mutants written for the frozen set: {len(rows)}; counted {len(counted)}, "
+            f"discarded {len(discarded)}")
+    text += f" ({listed(discarded, 'discard_reason')})." if discarded else "."
+    if counted:
+        text += f" Counted by type: {listed(counted, 'type')}. Per question: {spread}."
+    return text
+
+
 # --- the whole block ----------------------------------------------------------
 
 def labels_of(path: Path) -> dict | None:
@@ -306,11 +364,18 @@ def render(root: Path = ROOT) -> str:
         "### Table 3. Sandbox drills", table_3(drills)]) + "\n"
 
 
-def replace_block(text: str, block: str) -> str:
-    if text.count(BEGIN) != 1 or text.count(END) != 1 or text.index(BEGIN) > text.index(END):
-        raise TableError("the README needs one pair of table markers")
-    head, rest = text.split(BEGIN)
-    return f"{head}{BEGIN}\n{block}{END}{rest.split(END)[1]}"
+def render_screen(root: Path = ROOT) -> str:
+    detail = root / "results" / "detail"
+    return "\n\n".join([
+        screen_table(detail / "b20-screen-v1.json"),
+        mutant_counts(read_ndjson(detail / "mutants-analysis-v1.ndjson"))]) + "\n"
+
+
+def replace_block(text: str, block: str, begin: str = BEGIN, end: str = END) -> str:
+    if text.count(begin) != 1 or text.count(end) != 1 or text.index(begin) > text.index(end):
+        raise TableError(f"the README needs one pair of markers {begin} and {end}")
+    head, rest = text.split(begin)
+    return f"{head}{begin}\n{block}{end}{rest.split(end)[1]}"
 
 
 def main(argv=None) -> int:
@@ -319,16 +384,16 @@ def main(argv=None) -> int:
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    block = render()
+    screen, block = render_screen(), render()
     readme = ROOT / "README.md"
     if not (args.write or args.check):
-        print(block, end="")
+        print(screen + "\n" + block, end="")
         return 0
     if not readme.is_file():
         print("no README.md yet" if args.check else "README.md is missing", file=sys.stderr)
         return 1
     text = readme.read_text(encoding="utf-8")
-    wanted = replace_block(text, block)
+    wanted = replace_block(replace_block(text, screen, SCREEN_BEGIN, SCREEN_END), block)
     if args.write:
         readme.write_bytes(wanted.encode("utf-8"))
         return 0
