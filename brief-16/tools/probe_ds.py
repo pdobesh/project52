@@ -626,8 +626,10 @@ def masked(node, masker):
         return {masker.text(str(k)): masked(v, masker) for k, v in node.items()}
     if isinstance(node, (list, tuple)):
         return [masked(v, masker) for v in node]
-    if node is None or isinstance(node, (bool, int, float)):
+    if node is None or isinstance(node, bool):
         return node
+    if isinstance(node, (int, float)):
+        return masker.number(node)
     return masker.text(str(node))
 
 

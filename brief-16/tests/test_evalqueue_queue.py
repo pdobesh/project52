@@ -113,6 +113,16 @@ def test_a_job_ends_at_its_call_limit_with_75_and_a_resume_finishes(monkeypatch)
     assert backend.budget["calls"] == 8
 
 
+def test_the_call_cap_of_the_brief_is_not_reset_by_a_resume(monkeypatch):
+    monkeypatch.setattr(core_module, "JOB_CALLS", 3)
+    backend = FakeBackend(lambda _: RESPONSE, call_cap=5)
+    assert queue(backend).run(attempts(8), handle) == 75
+    assert backend.budget["calls"] == 3
+    again = FakeBackend(lambda _: RESPONSE, call_cap=5, store=backend.store, budget=backend.budget)
+    assert queue(again, resume=True).run(attempts(8), handle) != 0
+    assert backend.budget["calls"] == 5 and len(backend.requests) + len(again.requests) == 5
+
+
 def test_a_failed_call_stays_counted_and_a_repeat_is_a_new_call():
     answers = iter([ModelCallError("ThrottlingException"), RESPONSE])
 

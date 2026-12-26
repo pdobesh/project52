@@ -1,0 +1,3047 @@
+{
+  "schema": "probe-result/v1",
+  "wave": 1,
+  "region": "eu-north-1",
+  "finished_at": "2026-12-26T11:43:10Z",
+  "results": [
+    {
+      "id": "day0-01-lambda-account",
+      "test": null,
+      "briefs": [
+        "brief-16",
+        "brief-19",
+        "brief-20"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer. Record the concurrency.",
+      "steps": [
+        {
+          "call": "lambda get_account_settings",
+          "answer": {
+            "AccountLimit.ConcurrentExecutions": 400,
+            "AccountLimit.UnreservedConcurrentExecutions": 400,
+            "AccountLimit.CodeSizeUnzipped": 262144000,
+            "AccountLimit.CodeSizeZipped": 52428800,
+            "AccountLimit.TotalCodeSize": "322,122,547,200"
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-02-lambda-quotas",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "service-quotas list_service_quotas",
+          "answer": {
+            "count": 90,
+            "items": [
+              {
+                "QuotaName": "Number of concurrent MicroVM image builds",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of capacity provider write API requests",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of SendDurableExecutionCallbackSuccess API requests",
+                "Value": 3000.0
+              },
+              {
+                "QuotaName": "Maximum active StopDurableExecutionsByFunction jobs",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Max Execution Duration of a MicroVM (in Hours)",
+                "Value": 8.0
+              },
+              {
+                "QuotaName": "Burst rate of ResumeMicrovm API requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Network bandwidth per execution environment",
+                "Value": 625.0
+              },
+              {
+                "QuotaName": "Rate of GetDurableExecutionHistory API requests",
+                "Value": 150.0
+              },
+              {
+                "QuotaName": "Deployment package size (console editor)",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Rate of RunMicrovm API requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Arm vCPUs for all Web Functions",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "Kinesis Queue Event Source Mapping throughput in non-provisioned mode",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "RPS per 16 vCPU MicroVm",
+                "Value": 160.0
+              },
+              {
+                "QuotaName": "Network connectors",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of requests to Web Functions",
+                "Value": 100000.0
+              },
+              {
+                "QuotaName": "Processes and threads",
+                "Value": 1024.0
+              },
+              {
+                "QuotaName": "Max allocated ARM_64 MicroVM memory",
+                "Value": 8.0
+              },
+              {
+                "QuotaName": "Rate of GetDurableExecutionJob API requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of TerminateMicrovm API requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "RPS per 4 vCPU MicroVm",
+                "Value": 40.0
+              },
+              {
+                "QuotaName": "Rate of GetDurableExecution API requests",
+                "Value": 300.0
+              },
+              {
+                "QuotaName": "Rate of ResumeMicrovm API requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Runtime versions per runtime",
+                "Value": 200.0
+              },
+              {
+                "QuotaName": "Burst rate of SuspendMicrovm API requests",
+                "Value": 2.0
+              },
+              {
+                "QuotaName": "Environment variable size",
+                "Value": 4.0
+              },
+              {
+                "QuotaName": "Burst rate of TerminateMicrovm API requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "File descriptors",
+                "Value": 1024.0
+              },
+              {
+                "QuotaName": "Runtimes",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Burst rate of CreateMicrovmShellAuthToken API requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Concurrent connections per 16 vCPU MicroVM",
+                "Value": 128.0
+              },
+              {
+                "QuotaName": "Test events (console editor)",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Asynchronous payload",
+                "Value": 1024.0
+              },
+              {
+                "QuotaName": "Burst rate of RunMicrovm API requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "SQS Event Source Mapping throughput in default mode on Lambda Managed Instances",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of StopDurableExecutionsByFunction API requests",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of GetPolicy API requests",
+                "Value": 15.0
+              },
+              {
+                "QuotaName": "Maximum running durable executions",
+                "Value": 5000000.0
+              },
+              {
+                "QuotaName": "Rate of CreateMicrovmShellAuthToken API requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Synchronous payload",
+                "Value": 6.0
+              },
+              {
+                "QuotaName": "Rate of PauseDurableExecution API requests",
+                "Value": 300.0
+              },
+              {
+                "QuotaName": "Burst rate of CreateMicrovmAuthToken API requests",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "Capacity providers",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Function timeout",
+                "Value": 1800.0
+              },
+              {
+                "QuotaName": "Rate of requests per Web Function Endpoint",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Rate of SendDurableExecutionCallbackFailure API requests",
+                "Value": 3000.0
+              },
+              {
+                "QuotaName": "Kinesis Event Source Mapping throughput on Lambda Managed Instances",
+                "Value": 25.0
+              },
+              {
+                "QuotaName": "Max allocated X86_64 MicroVM memory",
+                "Value": 8.0
+              },
+              {
+                "QuotaName": "Rate of runtime write API requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of SendDurableExecutionCallbackHeartbeat API requests",
+                "Value": 3000.0
+              },
+              {
+                "QuotaName": "Function resource-based policy",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of CheckpointDurableExecution API requests",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Rate of SuspendMicrovm API requests",
+                "Value": 2.0
+              },
+              {
+                "QuotaName": "Deployment package size (unzipped)",
+                "Value": 250.0
+              },
+              {
+                "QuotaName": "Rate of ListDurableExecutionJobs API requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Function versions per capacity provider",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Deployment package size (direct upload)",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "Maximum number of durable operations per durable execution",
+                "Value": 30000.0
+              },
+              {
+                "QuotaName": "Rate of ResumeDurableExecution API requests",
+                "Value": 300.0
+              },
+              {
+                "QuotaName": "Runtime aliases per runtime",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Function invocation rate to initiate durable executions",
+                "Value": 3000.0
+              },
+              {
+                "QuotaName": "Rate of ListDurableExecutionsByFunction API requests",
+                "Value": 150.0
+              },
+              {
+                "QuotaName": "Rate of GetFunction API requests",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Concurrent connections per 2 vCPU MicroVM",
+                "Value": 16.0
+              },
+              {
+                "QuotaName": "Concurrent connections per 1 vCPU MicroVM",
+                "Value": 8.0
+              },
+              {
+                "QuotaName": "Rate of GetDurableExecutionState API requests",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Function layers",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Concurrent executions",
+                "Value": 400.0
+              },
+              {
+                "QuotaName": "Kafka Event Source Mappings in default mode on Lambda Managed Instances",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Rate of CreateMicrovmAuthToken API requests",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "Rate of CancelDurableExecutionJob API requests",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Number of MicroVM images",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Concurrent connections per 4 vCPU MicroVM",
+                "Value": 32.0
+              },
+              {
+                "QuotaName": "Asynchronous invocation request throughput on Lambda Managed Instances",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of capacity provider read API requests",
+                "Value": 15.0
+              },
+              {
+                "QuotaName": "Kafka Stream Event Source Mapping throughput in non-provisioned mode",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of control plane API requests (excludes invocation, GetFunction, and GetPolicy requests)",
+                "Value": 15.0
+              },
+              {
+                "QuotaName": "Rate of DeleteDurableExecution API requests",
+                "Value": 300.0
+              },
+              {
+                "QuotaName": "Concurrent connections per 8 vCPU MicroVM",
+                "Value": 64.0
+              },
+              {
+                "QuotaName": "DynamoDB Event Source Mapping throughput on Lambda Managed Instances",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of runtime read API requests",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Durable execution storage written in megabytes",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Revisions per Web Function",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "Rate of GetMicrovm API requests",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Maximum duration of a StopDurableExecutionsByFunction job",
+                "Value": 43200.0
+              },
+              {
+                "QuotaName": "Endpoints per Web Function",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Versions per MicroVM Image",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "Function and layer storage",
+                "Value": 300.0
+              },
+              {
+                "QuotaName": "Burst rate of GetMicrovm API requests",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Concurrency scaling rate",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of StopDurableExecution API requests",
+                "Value": 300.0
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-03-vpcs",
+      "test": null,
+      "briefs": [
+        "brief-16",
+        "brief-20"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "ec2 describe_vpcs",
+          "answer": {
+            "count": 6
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-04-models",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "The list holds amazon.nova-lite-v1:0.",
+      "steps": [
+        {
+          "call": "bedrock list_foundation_models",
+          "answer": {
+            "count": 20,
+            "items": [
+              {
+                "modelId": "qwen.qwen3-235b-a22b-2507-v1:0"
+              },
+              {
+                "modelId": "moonshotai.kimi-k2.5"
+              },
+              {
+                "modelId": "openai.gpt-oss-120b-1:0"
+              },
+              {
+                "modelId": "deepseek.v3.2"
+              },
+              {
+                "modelId": "zai.glm-4.7-flash"
+              },
+              {
+                "modelId": "minimax.minimax-m2.5"
+              },
+              {
+                "modelId": "amazon.nova-2-sonic-v1:0"
+              },
+              {
+                "modelId": "mistral.devstral-2-123b"
+              },
+              {
+                "modelId": "minimax.minimax-m2.1"
+              },
+              {
+                "modelId": "nvidia.nemotron-super-3-120b"
+              },
+              {
+                "modelId": "qwen.qwen3-32b-v1:0"
+              },
+              {
+                "modelId": "zai.glm-5"
+              },
+              {
+                "modelId": "openai.gpt-oss-20b-1:0"
+              },
+              {
+                "modelId": "zai.glm-4.7"
+              },
+              {
+                "modelId": "qwen.qwen3-coder-480b-a35b-v1:0"
+              },
+              {
+                "modelId": "deepseek.v3-v1:0"
+              },
+              {
+                "modelId": "amazon.nova-2-5-sonic"
+              },
+              {
+                "modelId": "qwen.qwen3-coder-30b-a3b-v1:0"
+              },
+              {
+                "modelId": "amazon.titan-embed-text-v2:0"
+              },
+              {
+                "modelId": "amazon.nova-lite-v1:0"
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-05-anomaly-detectors",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "cloudwatch describe_anomaly_detectors",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-06-sagemaker-quotas",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer. The saved list holds only quotas above 0.",
+      "steps": [
+        {
+          "call": "service-quotas list_service_quotas",
+          "answer": {
+            "count": 255,
+            "items": [
+              {
+                "QuotaName": "RSessionGateway Apps running on ml.m5.2xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-09249843"
+              },
+              {
+                "QuotaName": "ml.g6.16xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-913947FA"
+              },
+              {
+                "QuotaName": "ml.c7i.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-D98C40FA"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.m7i.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-06EAD8FD"
+              },
+              {
+                "QuotaName": "ml.t3.2xlarge for notebook instance usage",
+                "Value": 6.0,
+                "QuotaCode": "L-FB715320"
+              },
+              {
+                "QuotaName": "Number of instances across active endpoints",
+                "Value": 100.0,
+                "QuotaCode": "L-7A3DF611"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.c6i.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-9421DC3A"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.c5.large instances",
+                "Value": 1.0,
+                "QuotaCode": "L-C623FF97"
+              },
+              {
+                "QuotaName": "Rate of DeleteNotebookInstance requests",
+                "Value": 1.0,
+                "QuotaCode": "L-E20CA2A9"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g5.16xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-1B49FD35"
+              },
+              {
+                "QuotaName": "ml.t3.xlarge for cluster spot instance usage",
+                "Value": 2.0,
+                "QuotaCode": "L-124C7910"
+              },
+              {
+                "QuotaName": "ml.r5.24xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-B03C553E"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.m6i.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-0B2C2B96"
+              },
+              {
+                "QuotaName": "Rate of CreateMlflowApp requests",
+                "Value": 1.0,
+                "QuotaCode": "L-E7C1EDE0"
+              },
+              {
+                "QuotaName": "ml.r6g.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-B8A3B4CE"
+              },
+              {
+                "QuotaName": "ml.g5.2xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-822C5A39"
+              },
+              {
+                "QuotaName": "ml.g6.2xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-BC684567"
+              },
+              {
+                "QuotaName": "Total EBS volume size in GB across all Studio Spaces",
+                "Value": 10000.0,
+                "QuotaCode": "L-A37B67B0"
+              },
+              {
+                "QuotaName": "ml.c5.18xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-409A03CD"
+              },
+              {
+                "QuotaName": "ml.g6e.8xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-72017957"
+              },
+              {
+                "QuotaName": "ml.r5.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-B156D5EC"
+              },
+              {
+                "QuotaName": "Rate of CreateNotebookInstance requests",
+                "Value": 1.0,
+                "QuotaCode": "L-C1A208ED"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.r6i.large instances",
+                "Value": 1.0,
+                "QuotaCode": "L-66425F2A"
+              },
+              {
+                "QuotaName": "ml.m6g.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-9D10CA98"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g5.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-F73C7DB9"
+              },
+              {
+                "QuotaName": "ml.g7.12xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-040D0B77"
+              },
+              {
+                "QuotaName": "ml.g7.4xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-7090EA49"
+              },
+              {
+                "QuotaName": "Rate of DeleteNotebookInstanceLifecycleConfig requests",
+                "Value": 1.0,
+                "QuotaCode": "L-C98EE842"
+              },
+              {
+                "QuotaName": "ml.c7i.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-9FCA2A26"
+              },
+              {
+                "QuotaName": "ml.c7i.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-41DD34AF"
+              },
+              {
+                "QuotaName": "ml.c6g.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-B87A968D"
+              },
+              {
+                "QuotaName": "ml.r7i.2xlarge for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-86FD5133"
+              },
+              {
+                "QuotaName": "ml.c7i.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-9A5FC4CF"
+              },
+              {
+                "QuotaName": "ml.g6.8xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-B0F91871"
+              },
+              {
+                "QuotaName": "Rate of CreateTrainingJob requests",
+                "Value": 1.0,
+                "QuotaCode": "L-21A1652A"
+              },
+              {
+                "QuotaName": "ml.r6i.2xlarge for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-72530F39"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.r6i.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-46345DE5"
+              },
+              {
+                "QuotaName": "Total EBS volume size in GB across all notebook instances",
+                "Value": 102400.0,
+                "QuotaCode": "L-E4B12EA2"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.r7i.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-15BF0640"
+              },
+              {
+                "QuotaName": "ml.c5d.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-529E971B"
+              },
+              {
+                "QuotaName": "ml.m5.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-2F737F8D"
+              },
+              {
+                "QuotaName": "ml.g7.16xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-93E556F5"
+              },
+              {
+                "QuotaName": "Studio KernelGateway Apps running on ml.m5d.large instance",
+                "Value": 1.0,
+                "QuotaCode": "L-32F895F6"
+              },
+              {
+                "QuotaName": "Rate of CreateEndpoint requests",
+                "Value": 1.0,
+                "QuotaCode": "L-56A14E33"
+              },
+              {
+                "QuotaName": "ml.r8g.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-81CDC86A"
+              },
+              {
+                "QuotaName": "ml.g7.12xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-E3DBCF21"
+              },
+              {
+                "QuotaName": "Rate of UpdateTrainingJob requests",
+                "Value": 1.0,
+                "QuotaCode": "L-5C11C23E"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.t3.2xlarge instances",
+                "Value": 6.0,
+                "QuotaCode": "L-E5FD58AB"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.r6i.large instances",
+                "Value": 1.0,
+                "QuotaCode": "L-75EB91B4"
+              },
+              {
+                "QuotaName": "RSessionGateway Apps running on ml.t3.medium instance",
+                "Value": 2.0,
+                "QuotaCode": "L-7A45086A"
+              },
+              {
+                "QuotaName": "ml.m6gd.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-1630284B"
+              },
+              {
+                "QuotaName": "ml.r5d.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-283CDA96"
+              },
+              {
+                "QuotaName": "ml.g6.2xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-A1025C0C"
+              },
+              {
+                "QuotaName": "Maximum total concurrency that can be allocated across all serverless endpoints",
+                "Value": 10.0,
+                "QuotaCode": "L-96300102"
+              },
+              {
+                "QuotaName": "ml.g6.16xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-73EC964F"
+              },
+              {
+                "QuotaName": "ml.g6e.xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-B0729CB4"
+              },
+              {
+                "QuotaName": "ml.c5.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-E9EE5599"
+              },
+              {
+                "QuotaName": "Studio KernelGateway Apps running on ml.m5.4xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-0132CA88"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g5.12xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-8D2ED7BF"
+              },
+              {
+                "QuotaName": "ml.g7e.2xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-6BC20E76"
+              },
+              {
+                "QuotaName": "ml.c5.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-FEF755D6"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.m5d.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-9CE6464D"
+              },
+              {
+                "QuotaName": "ml.m6gd.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-B25B9B93"
+              },
+              {
+                "QuotaName": "Rate of UpdateMonitoringAlert requests",
+                "Value": 1.0,
+                "QuotaCode": "L-1A647398"
+              },
+              {
+                "QuotaName": "ml.m7i.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-80F387A8"
+              },
+              {
+                "QuotaName": "Size of EBS volume for a transform job instance",
+                "Value": 1024.0,
+                "QuotaCode": "L-DDA1AAD8"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.m5.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-3D2A1F33"
+              },
+              {
+                "QuotaName": "Rate of ListMonitoringAlerts requests",
+                "Value": 2.0,
+                "QuotaCode": "L-4E8CFCC7"
+              },
+              {
+                "QuotaName": "ml.t3.large for processing job usage",
+                "Value": 4.0,
+                "QuotaCode": "L-C076FA77"
+              },
+              {
+                "QuotaName": "ml.m8g.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-909CDAD7"
+              },
+              {
+                "QuotaName": "ml.m5d.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-B7AC53F5"
+              },
+              {
+                "QuotaName": "ml.r7i.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-F43F60C3"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6e.8xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-C252BCE1"
+              },
+              {
+                "QuotaName": "Maximum number of parameters allowed per pipeline",
+                "Value": 200.0,
+                "QuotaCode": "L-CED6A634"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.g6e.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-09E63FAF"
+              },
+              {
+                "QuotaName": "ml.c7i.8xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-DD693DF2"
+              },
+              {
+                "QuotaName": "ml.m7i.8xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-AE505887"
+              },
+              {
+                "QuotaName": "ml.t2.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-20700136"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.c6i.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-BF717A6B"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.c7i.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-047DF2B4"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.g6e.4xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-7FC7DB15"
+              },
+              {
+                "QuotaName": "ml.c5.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-E091038E"
+              },
+              {
+                "QuotaName": "ml.c8g.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-4422BF16"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.c5.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-20DF4E8E"
+              },
+              {
+                "QuotaName": "Rate of ListNotebookInstances requests",
+                "Value": 2.0,
+                "QuotaCode": "L-1743E120"
+              },
+              {
+                "QuotaName": "ml.g6e.2xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-2E2B5B49"
+              },
+              {
+                "QuotaName": "ml.g6e.12xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-C1031CE4"
+              },
+              {
+                "QuotaName": "Studio KernelGateway Apps running on ml.m5.2xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-D4D7435A"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.g6.16xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-0EA47E2A"
+              },
+              {
+                "QuotaName": "ml.g5.12xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-03E19172"
+              },
+              {
+                "QuotaName": "Maximum number of SageMaker Model Package allowed per account",
+                "Value": 10000.0,
+                "QuotaCode": "L-9A82FBCA"
+              },
+              {
+                "QuotaName": "Maximum number of concurrent AutoML Jobs",
+                "Value": 1.0,
+                "QuotaCode": "L-CFC2D5B6"
+              },
+              {
+                "QuotaName": "Large-sized MLflow Tracking Server usage",
+                "Value": 1.0,
+                "QuotaCode": "L-6FF806F0"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.m6i.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-2FA5A219"
+              },
+              {
+                "QuotaName": "ml.g7e.8xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-E555FB1E"
+              },
+              {
+                "QuotaName": "ml.c6gd.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-EDFF07E7"
+              },
+              {
+                "QuotaName": "ml.c8g.24xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-866A1DFA"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.t3.large instances",
+                "Value": 6.0,
+                "QuotaCode": "L-656A17FA"
+              },
+              {
+                "QuotaName": "ml.c8g.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-EBB53C25"
+              },
+              {
+                "QuotaName": "ml.m6g.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-AF1BC9E1"
+              },
+              {
+                "QuotaName": "ml.g6e.12xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-F70A2467"
+              },
+              {
+                "QuotaName": "ml.c8g.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-82BF4638"
+              },
+              {
+                "QuotaName": "ml.g6.4xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-07B51BA0"
+              },
+              {
+                "QuotaName": "Rate of CreateProcessingJob requests",
+                "Value": 1.0,
+                "QuotaCode": "L-7F7B1DBF"
+              },
+              {
+                "QuotaName": "Total number of trial components allowed from a SageMaker context, excluding those automatically created by SageMaker",
+                "Value": 20000.0,
+                "QuotaCode": "L-D62610A9"
+              },
+              {
+                "QuotaName": "The maximum number of MLflow Apps that can be created.",
+                "Value": 3.0,
+                "QuotaCode": "L-F369E3CA"
+              },
+              {
+                "QuotaName": "ml.t3.medium for notebook instance usage",
+                "Value": 6.0,
+                "QuotaCode": "L-E17566B7"
+              },
+              {
+                "QuotaName": "ml.c6gn.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-DA37C575"
+              },
+              {
+                "QuotaName": "ml.c6gd.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-FD9E9507"
+              },
+              {
+                "QuotaName": "ml.t3.large for cluster usage",
+                "Value": 4.0,
+                "QuotaCode": "L-7B131A59"
+              },
+              {
+                "QuotaName": "ml.g5.xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-B6D80D9C"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.t3.xlarge instances",
+                "Value": 6.0,
+                "QuotaCode": "L-61F9C762"
+              },
+              {
+                "QuotaName": "Maximum number Spot instances allowed per SageMaker Cluster",
+                "Value": 20.0,
+                "QuotaCode": "L-41BFBF41"
+              },
+              {
+                "QuotaName": "ml.m7i.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-0AFA3D20"
+              },
+              {
+                "QuotaName": "RSessionGateway Apps running on ml.c5.xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-F3F4F82A"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6.4xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-692B8304"
+              },
+              {
+                "QuotaName": "Maximum number of SageMaker Model Package Groups allowed per account",
+                "Value": 500.0,
+                "QuotaCode": "L-BC8DC54C"
+              },
+              {
+                "QuotaName": "Maximum number instances allowed per SageMaker Cluster",
+                "Value": 20.0,
+                "QuotaCode": "L-2CE978FC"
+              },
+              {
+                "QuotaName": "ml.r6gd.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-6995701D"
+              },
+              {
+                "QuotaName": "Number of instances across all training jobs",
+                "Value": 4.0,
+                "QuotaCode": "L-00C91CB5"
+              },
+              {
+                "QuotaName": "Maximum number of Studio user profiles allowed per account",
+                "Value": 50.0,
+                "QuotaCode": "L-AC46C40F"
+              },
+              {
+                "QuotaName": "Maximum number of instances per processing job",
+                "Value": 20.0,
+                "QuotaCode": "L-A5D63399"
+              },
+              {
+                "QuotaName": "ml.c6gd.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-018036DB"
+              },
+              {
+                "QuotaName": "ml.r5d.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-37CA4776"
+              },
+              {
+                "QuotaName": "ml.t3.medium for processing job usage",
+                "Value": 4.0,
+                "QuotaCode": "L-0CE343FE"
+              },
+              {
+                "QuotaName": "ml.g7e.4xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-C5957AE3"
+              },
+              {
+                "QuotaName": "ml.t2.medium for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-29C181D7"
+              },
+              {
+                "QuotaName": "ml.m5d.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-98F45D48"
+              },
+              {
+                "QuotaName": "Rate of StopNotebookInstance requests",
+                "Value": 1.0,
+                "QuotaCode": "L-01341C09"
+              },
+              {
+                "QuotaName": "RSessionGateway Apps running on ml.m5.large instance",
+                "Value": 1.0,
+                "QuotaCode": "L-BDDC56AF"
+              },
+              {
+                "QuotaName": "Maximum number of SageMakerImage images allowed per account",
+                "Value": 500.0,
+                "QuotaCode": "L-DDDC1D15"
+              },
+              {
+                "QuotaName": "ml.m5d.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-3E65B286"
+              },
+              {
+                "QuotaName": "RSessionGateway Apps running on ml.m5d.4xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-53138E1F"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6.12xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-962247BA"
+              },
+              {
+                "QuotaName": "Maximum number of inference routers",
+                "Value": 5.0,
+                "QuotaCode": "L-EDAFAD0E"
+              },
+              {
+                "QuotaName": "Total number of trials a single trial component can be associated to",
+                "Value": 500.0,
+                "QuotaCode": "L-67A4559B"
+              },
+              {
+                "QuotaName": "ml.g5.12xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-C6383286"
+              },
+              {
+                "QuotaName": "ml.r8g.8xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-8728B705"
+              },
+              {
+                "QuotaName": "ml.g6e.16xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-C1AEC017"
+              },
+              {
+                "QuotaName": "Rate of DescribeTrainingJob requests",
+                "Value": 5.0,
+                "QuotaCode": "L-96E3A68C"
+              },
+              {
+                "QuotaName": "ml.r5.large for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-8BED04E5"
+              },
+              {
+                "QuotaName": "Size of EBS volume for a training job instance",
+                "Value": 1024.0,
+                "QuotaCode": "L-C5A266EB"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.t3.2xlarge instances",
+                "Value": 6.0,
+                "QuotaCode": "L-B039EA8F"
+              },
+              {
+                "QuotaName": "ml.g7e.2xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-4BCBE0A9"
+              },
+              {
+                "QuotaName": "ml.g6e.12xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-F88734E1"
+              },
+              {
+                "QuotaName": "ml.m6gd.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-CCA2CA42"
+              },
+              {
+                "QuotaName": "ml.r8g.24xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-04956A25"
+              },
+              {
+                "QuotaName": "Maximum number of instances per training job",
+                "Value": 20.0,
+                "QuotaCode": "L-622CFD70"
+              },
+              {
+                "QuotaName": "ml.g7.8xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-6A1D833C"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.r5.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-8A9BC23B"
+              },
+              {
+                "QuotaName": "Rate of CreatePresignedNotebookInstanceUrl requests",
+                "Value": 1.0,
+                "QuotaCode": "L-704CC035"
+              },
+              {
+                "QuotaName": "ml.m5d.24xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-24B12C23"
+              },
+              {
+                "QuotaName": "ml.r8g.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-3BBC35A9"
+              },
+              {
+                "QuotaName": "ml.t3.xlarge for notebook instance usage",
+                "Value": 6.0,
+                "QuotaCode": "L-E5884D25"
+              },
+              {
+                "QuotaName": "ml.c5d.9xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-50755EC1"
+              },
+              {
+                "QuotaName": "ml.g7e.12xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-99850E94"
+              },
+              {
+                "QuotaName": "ml.c6gn.12xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-78B3DA25"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6e.4xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-86B65D1A"
+              },
+              {
+                "QuotaName": "Rate of DeleteModel requests",
+                "Value": 1.0,
+                "QuotaCode": "L-E2274DDA"
+              },
+              {
+                "QuotaName": "ml.m5.4xlarge for cluster usage",
+                "Value": 2.0,
+                "QuotaCode": "L-24520F3F"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.m5.large instances",
+                "Value": 1.0,
+                "QuotaCode": "L-3BDCD216"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.c7i.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-589CE341"
+              },
+              {
+                "QuotaName": "ml.g6e.xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-BEAEADC8"
+              },
+              {
+                "QuotaName": "Rate of ListNotebookInstanceLifecycleConfigs requests",
+                "Value": 2.0,
+                "QuotaCode": "L-A3AA2757"
+              },
+              {
+                "QuotaName": "ml.g6e.xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-1E3225F6"
+              },
+              {
+                "QuotaName": "Rate of DeleteStudioLifecycleConfig requests",
+                "Value": 1.0,
+                "QuotaCode": "L-3D52557B"
+              },
+              {
+                "QuotaName": "ml.r5d.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-A40ED4BA"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6e.12xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-D36E23E0"
+              },
+              {
+                "QuotaName": "ml.g5.4xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-FE869B40"
+              },
+              {
+                "QuotaName": "Maximum number of concurrently running model card export jobs allowed per account.",
+                "Value": 20.0,
+                "QuotaCode": "L-860ED60D"
+              },
+              {
+                "QuotaName": "ml.c6i.large for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-252AB1C1"
+              },
+              {
+                "QuotaName": "ml.g5.8xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-065D610E"
+              },
+              {
+                "QuotaName": "ml.g7e.12xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-545CE6C9"
+              },
+              {
+                "QuotaName": "Maximum number of instances per endpoint",
+                "Value": 50.0,
+                "QuotaCode": "L-ED8DEE9B"
+              },
+              {
+                "QuotaName": "ml.r6gd.8xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-593EF138"
+              },
+              {
+                "QuotaName": "Rate of DescribeNotebookInstanceLifecycleConfig requests",
+                "Value": 5.0,
+                "QuotaCode": "L-B1CE7499"
+              },
+              {
+                "QuotaName": "Rate of UpdateEndpointWeightsAndCapacities requests",
+                "Value": 1.0,
+                "QuotaCode": "L-AD9316E0"
+              },
+              {
+                "QuotaName": "Studio KernelGateway Apps running on ml.r5.xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-CC73B658"
+              },
+              {
+                "QuotaName": "ml.g6.4xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-DFB10FDE"
+              },
+              {
+                "QuotaName": "ml.g6e.16xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-2930A179"
+              },
+              {
+                "QuotaName": "ml.c7i.2xlarge for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-16553FE9"
+              },
+              {
+                "QuotaName": "Rate of StopTrainingJob requests",
+                "Value": 1.0,
+                "QuotaCode": "L-B57580F5"
+              },
+              {
+                "QuotaName": "ml.g6.8xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-CDC3B509"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6.16xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-B984C7D5"
+              },
+              {
+                "QuotaName": "ml.g7.12xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-2EB460CE"
+              },
+              {
+                "QuotaName": "ml.g7e.8xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-F614EEE4"
+              },
+              {
+                "QuotaName": "Maximum number of parallel compilation jobs",
+                "Value": 10.0,
+                "QuotaCode": "L-F0067944"
+              },
+              {
+                "QuotaName": "Rate of DeleteEndpointConfig requests",
+                "Value": 1.0,
+                "QuotaCode": "L-C4717561"
+              },
+              {
+                "QuotaName": "ml.t3.large for notebook instance usage",
+                "Value": 6.0,
+                "QuotaCode": "L-8E454C05"
+              },
+              {
+                "QuotaName": "ml.m8g.medium for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-B6BF3EB3"
+              },
+              {
+                "QuotaName": "ml.g7e.12xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-023C70AC"
+              },
+              {
+                "QuotaName": "ml.c6i.xlarge for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-9AD5A106"
+              },
+              {
+                "QuotaName": "ml.g5.4xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-88E48241"
+              },
+              {
+                "QuotaName": "ml.m7i.xlarge for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-8BACBF19"
+              },
+              {
+                "QuotaName": "ml.m5.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-C88C8F13"
+              },
+              {
+                "QuotaName": "Maximum number of training jobs that each hyperparameter tuning job with Random search strategy can create",
+                "Value": 500.0,
+                "QuotaCode": "L-52DB9D33"
+              },
+              {
+                "QuotaName": "ml.g7.8xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-21A0C1CA"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.c5.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-D8CDAD21"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-AABA5942"
+              },
+              {
+                "QuotaName": "Maximum dataset size AutoML job can be run on",
+                "Value": 100.0,
+                "QuotaCode": "L-A663541C"
+              },
+              {
+                "QuotaName": "ml.g6.xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-A886A53A"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.g6.4xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-05D004A9"
+              },
+              {
+                "QuotaName": "Longest run time for a processing job",
+                "Value": 432000.0,
+                "QuotaCode": "L-EA47BDD3"
+              },
+              {
+                "QuotaName": "Rate of InvokeEndpoint requests",
+                "Value": 10000.0,
+                "QuotaCode": "L-612DD414"
+              },
+              {
+                "QuotaName": "ml.r6g.4xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-713F6743"
+              },
+              {
+                "QuotaName": "ml.c5d.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-919688C1"
+              },
+              {
+                "QuotaName": "ml.g6e.2xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-29512C0F"
+              },
+              {
+                "QuotaName": "ml.r6gd.xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-660E0683"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.t3.xlarge instances",
+                "Value": 6.0,
+                "QuotaCode": "L-69AC3D57"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.c7i.large instances",
+                "Value": 1.0,
+                "QuotaCode": "L-F975D5F5"
+              },
+              {
+                "QuotaName": "ml.c6g.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-60986E7E"
+              },
+              {
+                "QuotaName": "Studio KernelGateway Apps running on ml.r5.4xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-D5D3B1E5"
+              },
+              {
+                "QuotaName": "ml.g6.xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-56AE9D73"
+              },
+              {
+                "QuotaName": "ml.g6e.8xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-812CA1D8"
+              },
+              {
+                "QuotaName": "ml.g6.12xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-50B5B169"
+              },
+              {
+                "QuotaName": "ml.r7i.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-E1AF5362"
+              },
+              {
+                "QuotaName": "Maximum number of cluster scheduler config versions allowed per account in each region.",
+                "Value": 1000.0,
+                "QuotaCode": "L-77076358"
+              },
+              {
+                "QuotaName": "Rate of ListEndpoints requests",
+                "Value": 2.0,
+                "QuotaCode": "L-35C54F5F"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.g6e.2xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-014DC4EC"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.t3.medium instances",
+                "Value": 6.0,
+                "QuotaCode": "L-FCEDEAC6"
+              },
+              {
+                "QuotaName": "ml.c6gn.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-941884ED"
+              },
+              {
+                "QuotaName": "ml.g6e.16xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-68515813"
+              },
+              {
+                "QuotaName": "ml.c6gn.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-E9BB87E2"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.m5d.large instances",
+                "Value": 1.0,
+                "QuotaCode": "L-BA8ED5F7"
+              },
+              {
+                "QuotaName": "Rate of StopTransformJob requests",
+                "Value": 1.0,
+                "QuotaCode": "L-9EB87FF0"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.g5.16xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-E3646D22"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.g6.8xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-6362B48D"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.m5d.large instances",
+                "Value": 1.0,
+                "QuotaCode": "L-588F9D8D"
+              },
+              {
+                "QuotaName": "ml.c5d.2xlarge for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-FF78806F"
+              },
+              {
+                "QuotaName": "ml.r6gd.large for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-7432A529"
+              },
+              {
+                "QuotaName": "Maximum number of SageMaker Projects allowed per account",
+                "Value": 500.0,
+                "QuotaCode": "L-5CED4195"
+              },
+              {
+                "QuotaName": "Studio JupyterLab Apps running on ml.m5.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-77B8159A"
+              },
+              {
+                "QuotaName": "Studio CodeEditor Apps running on ml.r7i.xlarge instances",
+                "Value": 1.0,
+                "QuotaCode": "L-56E181D2"
+              },
+              {
+                "QuotaName": "ml.g7e.2xlarge for endpoint usage",
+                "Value": 1.0,
+                "QuotaCode": "L-5AA715AC"
+              },
+              {
+                "QuotaName": "Rate of DeleteTrainingJob requests",
+                "Value": 1.0,
+                "QuotaCode": "L-3449BF8C"
+              },
+              {
+                "QuotaName": "ml.r6g.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-862299A2"
+              },
+              {
+                "QuotaName": "Studio KernelGateway Apps running on ml.r5.large instance",
+                "Value": 1.0,
+                "QuotaCode": "L-59F3BE31"
+              },
+              {
+                "QuotaName": "ml.c5d.18xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-6A6E4B44"
+              },
+              {
+                "QuotaName": "ml.c8g.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-882F7F72"
+              },
+              {
+                "QuotaName": "Rate of DescribeEndpointConfig requests",
+                "Value": 5.0,
+                "QuotaCode": "L-B50E4FC3"
+              },
+              {
+                "QuotaName": "Maximum number of training jobs that each hyperparameter tuning job can create",
+                "Value": 750.0,
+                "QuotaCode": "L-EAC49F53"
+              },
+              {
+                "QuotaName": "Studio KernelGateway Apps running on ml.m5d.2xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-4A8D754D"
+              },
+              {
+                "QuotaName": "Medium-sized MLflow Tracking Server usage",
+                "Value": 5.0,
+                "QuotaCode": "L-97AC1A59"
+              },
+              {
+                "QuotaName": "ml.r5d.24xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-D71E726A"
+              },
+              {
+                "QuotaName": "RSessionGateway Apps running on ml.r5.xlarge instance",
+                "Value": 1.0,
+                "QuotaCode": "L-C720D775"
+              },
+              {
+                "QuotaName": "ml.m5.2xlarge for cluster spot instance usage",
+                "Value": 4.0,
+                "QuotaCode": "L-9C2C5056"
+              },
+              {
+                "QuotaName": "ml.g7e.12xlarge for spot training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-13147793"
+              },
+              {
+                "QuotaName": "ml.m8g.16xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-663B74F3"
+              },
+              {
+                "QuotaName": "RSessionGateway Apps running on ml.r5.large instance",
+                "Value": 1.0,
+                "QuotaCode": "L-FEEC5811"
+              },
+              {
+                "QuotaName": "ml.m6i.xlarge for notebook instance usage",
+                "Value": 1.0,
+                "QuotaCode": "L-DD1D4232"
+              },
+              {
+                "QuotaName": "ml.g5.16xlarge for training job usage",
+                "Value": 1.0,
+                "QuotaCode": "L-9FAC65F7"
+              },
+              {
+                "QuotaName": "Maximum number of training plans",
+                "Value": 25.0,
+                "QuotaCode": "L-867702E6"
+              },
+              {
+                "QuotaName": "ml.g5.12xlarge for training warm pool usage",
+                "Value": 1.0,
+                "QuotaCode": "L-29508C65"
+              },
+              {
+                "QuotaName": "ml.m5.large for cluster spot instance usage",
+                "Value": 4.0,
+                "QuotaCode": "L-5F6138EA"
+              },
+              {
+                "QuotaName": "ml.r8g.2xlarge for endpoint usage",
+                "Value": 16.0,
+                "QuotaCode": "L-FDD27A76"
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-07-sagemaker-processing",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer. Processing on ml.t3.medium; the reports disagree between 4 and 0.",
+      "steps": [
+        {
+          "call": "service-quotas get_service_quota",
+          "answer": {
+            "Quota.QuotaName": "ml.t3.medium for processing job usage",
+            "Quota.Value": 4.0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-08-sagemaker-m5",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer. The quota for ml.m5.large jobs is expected to be 0.",
+      "steps": [
+        {
+          "call": "service-quotas get_service_quota",
+          "answer": {
+            "Quota.QuotaName": "ml.m5.large for training job usage",
+            "Quota.Value": 0.0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-09-model-package-groups",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "sagemaker list_model_package_groups",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-10-mlflow-apps",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "sagemaker list_mlflow_apps",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-11-monitoring-schedules",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "sagemaker list_monitoring_schedules",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-12-ecr",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "ecr describe_repositories",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-13-codedeploy",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "codedeploy list_applications",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-14-signer",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "The list holds a platform for Lambda.",
+      "steps": [
+        {
+          "call": "signer list_signing_platforms",
+          "answer": {
+            "count": 5,
+            "items": [
+              {
+                "platformId": "AWSIoTDeviceManagement-SHA256-ECDSA"
+              },
+              {
+                "platformId": "Notation-OCI-SHA384-ECDSA"
+              },
+              {
+                "platformId": "AWSLambda-SHA384-ECDSA"
+              },
+              {
+                "platformId": "AmazonFreeRTOS-TI-CC3220SF"
+              },
+              {
+                "platformId": "AmazonFreeRTOS-Default"
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-15-code-signing",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "lambda list_code_signing_configs",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-16-appconfig",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "appconfig list_applications",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-17-code-interpreters",
+      "test": null,
+      "briefs": [
+        "brief-16",
+        "brief-20"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "bedrock-agentcore-control list_code_interpreters",
+          "answer": {
+            "count": 0
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-18-evaluators",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "bedrock-agentcore-control list_evaluators",
+          "answer": {
+            "count": 32
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "day0-19-agentcore-quotas",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "An answer.",
+      "steps": [
+        {
+          "call": "service-quotas list_service_quotas",
+          "answer": {
+            "count": 214,
+            "items": [
+              {
+                "QuotaName": "Rate of DeletePaymentConnector requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of DeletePolicy requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of ConnectBrowserAutomationStream requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Gateway target inline schema definition size",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of BatchUpdateMemoryRecords requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of DeletePaymentManager requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of ListWorkloadIdentities requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "[Evaluation] Datasets per account",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Memory strategies per memory",
+                "Value": 4.0
+              },
+              {
+                "QuotaName": "Rate of UpdatePaymentManager requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of GetBrowserSession requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of StopCodeInterpreterSession requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Maximum Browser Extensions per browser session",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Request timeout (in Minutes)",
+                "Value": 15.0
+              },
+              {
+                "QuotaName": "Rate of UpdateApiKeyCredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetPaymentManager requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Policies per Policy Engine",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "WebSocket frame size (in KB)",
+                "Value": 32.0
+              },
+              {
+                "QuotaName": "Rate of GetGateway requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of ListPolicyEngines requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of CreateMemory requests",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Rate of DeleteGateway requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "[Evaluation] Versions per dataset",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Rate of search-based tool-call requests",
+                "Value": 25.0
+              },
+              {
+                "QuotaName": "Rate of CreateEvent requests per actor per session including conversational payloads",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Tool-call/tool-list concurrent connections",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Rate of GetWorkloadAccessTokenForUserId requests",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "Rate of IngestData requests per actor per session including conversational payloads",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of Runtime control plane List APIs",
+                "Value": 25.0
+              },
+              {
+                "QuotaName": "Rate of new Runtime session creation",
+                "Value": 25.0
+              },
+              {
+                "QuotaName": "Rate of UpdateGatewayTarget requests for PrivateEndpoint",
+                "Value": 0.125
+              },
+              {
+                "QuotaName": "[Evaluation and Optimization] Rate of data plane mutation APIs",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Total number of concurrent active code interpreter sessions  per account",
+                "Value": 200.0
+              },
+              {
+                "QuotaName": "Rate of ListPaymentSessions requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "[Evaluation] Active batch evaluations per account",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Rate of UpdateWorkloadIdentity requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Message size",
+                "Value": 9.0
+              },
+              {
+                "QuotaName": "Rate of ListCodeInterpreterSessions requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of UpdateGatewayRateLimit requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Built-in user preferences strategy types per memory",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of BatchPutGatewayRateLimits requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of CreatePaymentSession requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of StopBrowserSession requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of tool-call/tool-list requests",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "[Evaluation] Size of all spans in a sampled session (in MB)",
+                "Value": 200.0
+              },
+              {
+                "QuotaName": "Rate of UpdateGateway requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "[Optimization] Maximum configuration bundle payload size (in MB)",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of Runtime data plane APIs",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of Runtime control plane mutation APIs",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "Rate of CreateGatewayTarget requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of CreateGatewayTarget/UpdateGatewayTarget/DeleteGatewayTarget requests per gateway",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Gateway target S3 schema definition payload size",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of DeleteOauth2CredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of ListEvents requests",
+                "Value": 200.0
+              },
+              {
+                "QuotaName": "[Evaluation] Evaluations per minute for built-in evaluators",
+                "Value": 1200.0
+              },
+              {
+                "QuotaName": "Rate of CreateEvent requests per actor per session not including conversational payloads",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of GetCodeInterpreterSession requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of ListPolicyGenerationAssets requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Entries per rate limit",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of ListApiKeyCredentialProviders requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetBrowser requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Total number of Code Interpreter tool configurations per account",
+                "Value": 250.0
+              },
+              {
+                "QuotaName": "Rate of StartBrowserSession requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of ConnectBrowserLiveViewStream requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of CreatePaymentManager requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "[Optimization] Active A/B tests per account",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetPaymentSession requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of IngestData requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of CreateGatewayRateLimit requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "[Evaluation] Sessions per batch evaluation",
+                "Value": 500.0
+              },
+              {
+                "QuotaName": "Max payload Size (in MB)",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Rate of GetWorkloadIdentity requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of ListPaymentConnectors requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of DeleteApiKeyCredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Live view stream limit per session",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of CreatePolicy requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Request timeout (in Minutes)",
+                "Value": 15.0
+              },
+              {
+                "QuotaName": "Policy Engines per Region",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of DeleteGatewayTarget requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate ListBrowsers requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Workload identities",
+                "Value": 11000.0
+              },
+              {
+                "QuotaName": "Rate of ListOauth2CredentialProviders requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of DeleteMemory requests",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Total number of concurrent active browser sessions  per account",
+                "Value": 200.0
+              },
+              {
+                "QuotaName": "Memory strategies per account",
+                "Value": 80.0
+              },
+              {
+                "QuotaName": "Rate of UpdatePaymentSession requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of ListGatewayTargets requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "[Evaluation] Active dataset generation jobs per account",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Tokens per minute for long-term memory extraction",
+                "Value": 150000.0
+              },
+              {
+                "QuotaName": "Total Browser profiles per Account",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Rate of GetGatewayRateLimit requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Asynchronous job maximum duration (in Hours)",
+                "Value": 8.0
+              },
+              {
+                "QuotaName": "Rate of tool-call/tool-list requests per gateway",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "Maximum file size per browser extension",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of ListPaymentManagers requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Tools per target",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of CreateBrowser requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Messages per event",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Rate of ListEvents requests per actor per session",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of ProcessPayment requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Asynchronous job maximum duration (in Hours)",
+                "Value": 8.0
+              },
+              {
+                "QuotaName": "Rate of InvokeCodeInterpreter requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of DeletePolicyEngine requests",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of DeleteMemoryRecord requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "[Evaluation and Optimization] Rate of control plane mutation APIs",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Rate of GetMemoryRecord requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of CreateWorkloadIdentity requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Gateways per Region",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Maximum size (in MB) for a direct code deployment package (uncompressed)",
+                "Value": 750.0
+              },
+              {
+                "QuotaName": "Rate of CreatePolicyEngine requests",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of GetResourceApiKey requests",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "[Evaluation] Custom evaluators per account",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Rate of ListPolicyGenerations requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "WebSocket frame rate: per second",
+                "Value": 250.0
+              },
+              {
+                "QuotaName": "[Evaluation and Optimization] Rate of data plane read APIs",
+                "Value": 60.0
+              },
+              {
+                "QuotaName": "[Optimization] Versions per configuration bundle",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Generated Policies (7 day rolling window) per Policy Engine",
+                "Value": 50000.0
+              },
+              {
+                "QuotaName": "Maximum size (in MB) for a Docker image in an AgentCore Runtime",
+                "Value": 2048.0
+              },
+              {
+                "QuotaName": "Resource OAuth2 credential providers",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "PaymentManagers per account",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Maximum payload size (in MB)",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Rate of GetPolicy requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of CreatePaymentConnector requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of DeleteEvent requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of CreateEvent requests",
+                "Value": 200.0
+              },
+              {
+                "QuotaName": "Tool name character limit",
+                "Value": 256.0
+              },
+              {
+                "QuotaName": "Rate of UpdateMemory requests",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Tool-call/tool-list/tool-search payload size",
+                "Value": 6.0
+              },
+              {
+                "QuotaName": "[Evaluation] Input tokens per minute for on-demand built-in evaluators",
+                "Value": 200000.0
+              },
+              {
+                "QuotaName": "Maximum Disk Size (in GB) per code interpreter session",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Event size",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Temporal Operators per Policy",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "PaymentConnectors per PaymentManager",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of DeleteBrowser requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Resource API key credential providers",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "[Evaluation and Optimization] Maximum input payload size (in MB)",
+                "Value": 200.0
+              },
+              {
+                "QuotaName": "Rate of DeleteCodeInterpreter requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Asynchronous job maximum duration (in Hours)",
+                "Value": 8.0
+              },
+              {
+                "QuotaName": "Rate of GetPolicyGeneration requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of DeleteEvent requests per actor per session",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of UpdateGatewayTarget requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of ListBrowserSessions requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of GetResourceOauth2Token requests",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "Streaming maximum duration (in Minutes)",
+                "Value": 60.0
+              },
+              {
+                "QuotaName": "Rate of SynchronizeGatewayTargets requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Tool-call/tool-list concurrent connections per gateway",
+                "Value": 10000.0
+              },
+              {
+                "QuotaName": "Total Browser tool configurations per Account",
+                "Value": 250.0
+              },
+              {
+                "QuotaName": "Rate of GetPaymentInstrument requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Maximum Disk Size (in GB) per browser session",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of BatchCreateMemoryRecords requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of IngestData requests per actor per session not including conversational payloads",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "[Optimization] Active recommendations per account",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Maximum size (in MB) for a direct code deployment package (compressed)",
+                "Value": 250.0
+              },
+              {
+                "QuotaName": "Rate of DeleteGatewayTarget requests for PrivateEndpoint",
+                "Value": 0.25
+              },
+              {
+                "QuotaName": "Rate of CreateGateway requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Streaming chunk size (in MB)",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Targets per gateway",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Temporal Policies per Policy Engine",
+                "Value": 25.0
+              },
+              {
+                "QuotaName": "Cedar Schema Size",
+                "Value": 400.0
+              },
+              {
+                "QuotaName": "Rate of DeleteWorkloadIdentity requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of ListMemoryRecords requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of UpdateOauth2CredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetOauth2CredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetPolicyEngine requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Connection timeout for a gateway in minutes",
+                "Value": 15.0
+              },
+              {
+                "QuotaName": "Total Agents per Account",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Rate of RetrieveMemoryRecords requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of ListGateways requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Built-in summary strategy types per memory",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Endpoints per Agent",
+                "Value": 3.0
+              },
+              {
+                "QuotaName": "Rate of ListPaymentInstruments requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate limits per gateway",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "[Optimization] Rate of GetConfigBundleVersion requests",
+                "Value": 500.0
+              },
+              {
+                "QuotaName": "Rate of CreateCodeInterpreter requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of ListActors requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of UpdatePaymentConnector requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of GetCodeInterpreter requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "[Evaluation and Optimization] Rate of control plane read APIs",
+                "Value": 60.0
+              },
+              {
+                "QuotaName": "Rate of ListSessions requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetEvent requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of UpdatePolicy requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of ListCodeInterpreters requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of UpdateBrowserStream requests",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of GetGatewayTarget requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of DeleteGatewayRateLimit requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Memories",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of CreateOauth2CredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetEvent requests per actor per session",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of GetMemory requests",
+                "Value": 50.0
+              },
+              {
+                "QuotaName": "Rate of GetPaymentConnector requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "[Evaluation] Active dataset generation jobs per dataset",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of StartCodeInterpreterSession requests.",
+                "Value": 30.0
+              },
+              {
+                "QuotaName": "Rate of StartPolicyGeneration requests",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Tokens per minute for episodic long-term memory extraction per session",
+                "Value": 50000.0
+              },
+              {
+                "QuotaName": "Rate of GetApiKeyCredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of ListPolicies requests",
+                "Value": 5.0
+              },
+              {
+                "QuotaName": "Rate of CreateApiKeyCredentialProvider requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Rate of CreateGatewayTarget requests for PrivateEndpoint",
+                "Value": 0.25
+              },
+              {
+                "QuotaName": "[Optimization] Configuration bundles per account",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of CreatePaymentInstrument requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Active Session Workloads per Account",
+                "Value": 2500.0
+              },
+              {
+                "QuotaName": "Rate of ListGatewayRateLimits requests",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "[Evaluation] Online evaluation configs per account",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Versions per Agent",
+                "Value": 1000.0
+              },
+              {
+                "QuotaName": "Rate of GetWorkloadAccessToken requests",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "Rate of GetWorkloadAccessTokenForJWT requests",
+                "Value": 2000.0
+              },
+              {
+                "QuotaName": "Dimension keys per rate limit",
+                "Value": 10.0
+              },
+              {
+                "QuotaName": "Rate of UpdatePolicyEngine requests",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of BatchDeleteMemoryRecords requests",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Automation stream limit per session",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of Runtime control plane Get APIs",
+                "Value": 150.0
+              },
+              {
+                "QuotaName": "Built-in semantic strategy types per memory",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "Rate of CompleteResourceTokenAuth requests",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Rate of ListMemories requests",
+                "Value": 5.0
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "bedrock-quotas",
+      "test": null,
+      "briefs": [
+        "brief-16"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "On-demand requests per minute for Nova Lite are at least 10.",
+      "steps": [
+        {
+          "call": "service-quotas list_service_quotas",
+          "answer": {
+            "count": 13,
+            "items": [
+              {
+                "QuotaName": "Cross-region model inference requests per minute for Amazon Nova Lite",
+                "Value": 20.0
+              },
+              {
+                "QuotaName": "Model units per provisioned model for the 300k context length variant for Amazon Nova Lite",
+                "Value": 0.0
+              },
+              {
+                "QuotaName": "Records per batch inference job for Nova Lite V1",
+                "Value": 100000.0
+              },
+              {
+                "QuotaName": "Sum of in-progress and submitted batch inference jobs using a base model for Nova Lite V1",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Minimum number of records per batch inference job for Nova Lite V1",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "On-demand model inference tokens per minute for Amazon Nova Lite",
+                "Value": 200000.0
+              },
+              {
+                "QuotaName": "Records per input file per batch inference job for Nova Lite V1",
+                "Value": 100000.0
+              },
+              {
+                "QuotaName": "Batch inference job size (in GB) for Nova Lite V1",
+                "Value": 100.0
+              },
+              {
+                "QuotaName": "Model invocation max tokens per day for Amazon Nova Lite (doubled for cross-region calls)",
+                "Value": 564480001.0
+              },
+              {
+                "QuotaName": "Model units per provisioned model for the 24k context length variant for Amazon Nova Lite ",
+                "Value": 0.0
+              },
+              {
+                "QuotaName": "Cross-region model inference tokens per minute for Amazon Nova Lite",
+                "Value": 400000.0
+              },
+              {
+                "QuotaName": "Batch inference input file size (in GB) for Nova Lite V1",
+                "Value": 1.0
+              },
+              {
+                "QuotaName": "On-demand model inference requests per minute for Amazon Nova Lite",
+                "Value": 10.0
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "b20-vpc-limit",
+      "test": null,
+      "briefs": [
+        "brief-20"
+      ],
+      "wave": 1,
+      "result": "go",
+      "go_means": "A number. A refused call means unknown, not no-go.",
+      "steps": [
+        {
+          "call": "service-quotas get_service_quota",
+          "answer": {
+            "Quota.Value": 6.0
+          }
+        }
+      ],
+      "leftovers": []
+    }
+  ]
+}

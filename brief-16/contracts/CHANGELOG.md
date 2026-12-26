@@ -2,6 +2,11 @@
 
 One entry per version of `ds-interfaces-v1.md`. The file name stays; the title carries the version.
 
+## 1.3 (2026-12-26, approved by the owner)
+
+- `rl-ds-ci-train` also reads `models/triage-clf/*`, and the operator part of Brief 17 invokes `rl-ds-model:live`
+  (question 13 of the plan of Brief 17).
+
 ## 1.2 (2026-12-24, approved by the owner)
 
 - New runtime role `rl-ds-fn-probe` for the test functions of the probe.

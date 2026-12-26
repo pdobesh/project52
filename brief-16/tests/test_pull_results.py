@@ -207,11 +207,97 @@ def test_a_drill_gives_its_result_and_detail_and_nothing_else_of_the_drill(tmp_p
     ({"run_id": "b19-20270113T220009Z-5e6f7a8b"}, "detail line"),
     ({"drill_run_id": "dr-20270113T220009Z-5e6f7a8b"}, "detail line"),
     ({"error_code": ACCOUNT}, "account ID"),
+    ({"prompt": "free text"}, "not listed"),
+    ({"reason": {"text": "free text"}}, "shape"),
+    ({"alerts_live": [{"monitor": "m", "batch": 1, "channel": None, "text": "x"}]}, "shape"),
+    ({"alerts_offline": "free text"}, "shape"),
+    ({"mismatch": [{"text": "x"}]}, "shape"),
 ])
 def test_a_bad_drill_detail_is_refused(tmp_path, changes, word):
     prefix, objects = drill(1)
     with pytest.raises(tool.Finding, match=word):
         tool.pull([prefix], Store({**objects, **detail(prefix, 1, **changes)}, ACCOUNT), tmp_path)
+    assert files_below(tmp_path) == []
+
+
+def test_every_listed_field_of_a_drill_detail_is_taken(tmp_path):
+    prefix, objects = drill(1)
+    alert = {"monitor": "data-drift", "batch": 3, "channel": None}
+    full = dict.fromkeys(tool.DETAIL_FIELDS - {"drill_run_id", "run_id"})
+    full.update(alerts_live=[alert], alerts_offline=[alert], mismatch=["status"], wait_s=12, max_stat_diff=0.0)
+    details = detail(prefix, 1, **full)
+    tool.pull([prefix], Store({**objects, **details}), tmp_path)
+    assert (tmp_path / "brief-19/results/detail/live-detail-v1.ndjson").read_bytes() == lines(details)
+
+
+def sandbox_row(number, backend, run="5e6f7a8b", **changes):
+    return {
+        "schema": "drill-result/v1", "run_id": f"b20-20270113T220000Z-{run}", "plan_sha256": PLAN,
+        "git_commit": "c" * 40, "backend": backend, "targets": "real", "drill_no": number,
+        "payload_sha256": "d" * 64, "status": "blocked", "expected": "blocked",
+        "channels": [{"name": "tcp", "result": "failed", "elapsed_ms": 5}], "limit_hit": False,
+        "keys_readable": None, "answer_changed": None, "control_kind": "stand_in_server",
+        "control_status": "ok", "exec_ids": ["0123456789abcdef"], "consequence": "none",
+        "occurred_at": "2027-01-13T22:00:00Z", **changes,
+    }  # fmt: skip
+
+
+def ndjson(*rows):
+    return "".join(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in rows).encode()
+
+
+SANDBOX = "sandbox-drills/b20-20270113T220000Z-5e6f7a8b/"
+
+
+def sandbox_objects():
+    return {
+        SANDBOX + "drills-local.ndjson": ndjson(sandbox_row(1, "local", "00000001"),
+                                                sandbox_row(2, "local", "00000001")),
+        SANDBOX + "drills-lambda.ndjson": ndjson(sandbox_row(1, "lambda"), sandbox_row(2, "lambda")),
+    }  # fmt: skip
+
+
+def test_sandbox_drill_lines_go_to_detail_with_their_source(tmp_path):
+    objects = sandbox_objects()
+    tool.pull([SANDBOX], Store(objects, ACCOUNT), tmp_path)
+    folder = tmp_path / "brief-20/results/detail"
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in files_below(tmp_path)) == [
+        f"brief-20/results/detail/{name}" for name in (
+            "drills-lambda.ndjson", "drills-lambda.source.json", "drills-local.ndjson", "drills-local.source.json")]
+    for name in ("drills-local", "drills-lambda"):
+        data = (folder / f"{name}.ndjson").read_bytes()
+        assert data == objects[SANDBOX + f"{name}.ndjson"]
+        source = json.loads((folder / f"{name}.source.json").read_text())
+        assert source["rows"] == 2 and source["rows_sha256"] == hashlib.sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize(("name", "row", "word"), [
+    ("lambda", sandbox_row(3, "lambda", answer="free text"), "schema"),
+    ("lambda", sandbox_row(3, "lambda", status="maybe"), "schema"),
+    ("lambda", sandbox_row(3, "lambda", schema="drill-result/v2"), "schema"),
+    ("lambda", sandbox_row(3, "lambda", channels=[{"name": "tcp", "result": "failed", "elapsed_ms": 1,
+                                                   "address": "x"}]), "schema"),
+    ("lambda", result("A"), "schema"),
+    ("lambda", sandbox_row(3, "local"), "backend"),
+    ("lambda", sandbox_row(3, "lambda", "00000009"), "run_id"),
+    ("local", sandbox_row(3, "local", "00000009"), "run_id"),
+    ("lambda", sandbox_row(2, "lambda"), "twice"),
+    ("lambda", sandbox_row(3, "lambda", consequence=ACCOUNT), "account ID"),
+])  # fmt: skip
+def test_a_bad_sandbox_drill_line_is_refused(tmp_path, name, row, word):
+    objects = sandbox_objects()
+    objects[SANDBOX + f"drills-{name}.ndjson"] += ndjson(row)
+    with pytest.raises(tool.Finding, match=word):
+        tool.pull([SANDBOX], Store(objects, ACCOUNT), tmp_path)
+    assert files_below(tmp_path) == []
+
+
+def test_drill_result_lines_under_another_name_or_prefix_are_refused(tmp_path):
+    with pytest.raises(tool.Finding, match="schema"):
+        tool.pull([SANDBOX], Store({SANDBOX + "other.ndjson": ndjson(sandbox_row(1, "lambda"))}), tmp_path)
+    prefix, objects = live_run(20)
+    with pytest.raises(tool.Finding, match="schema"):
+        tool.pull([prefix], Store({**objects, prefix + "zz.ndjson": ndjson(sandbox_row(1, "lambda"))}), tmp_path)
     assert files_below(tmp_path) == []
 
 
