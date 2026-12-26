@@ -1,5 +1,7 @@
-# PROPOSAL for .github/workflows/drift-drills.yml (Brief 19, plan steps 12 and 15). Not active here.
-# Copying it needs the owner's approval, ADR 0002 accepted and the security gate. See handover/README.md.
+# Live drills of Brief 19 (plan steps 12 and 15). The copy in brief-19/handover/ is the proposal and is not
+# active; the active file is .github/workflows/drift-drills.yml. Copying it needs the owner's approval, the
+# row of this job in brief-16/docs/adr/0002-oidc-jobs.md, brief-19/docs/adr/0002 accepted and the security
+# gate. See brief-19/handover/README.md.
 name: drift-drills
 
 on:
@@ -71,7 +73,7 @@ jobs:
     timeout-minutes: 85
     permissions:
       contents: read
-      id-token: write # brief-19/docs/adr/0002, to be accepted
+      id-token: write # needs a row in brief-16/docs/adr/0002-oidc-jobs.md before this file is copied
     strategy:
       max-parallel: 1
       fail-fast: false

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. Date of acceptance by the owner: none. Not reviewed yet; question 6 of `PLAN.md` is open.
+Accepted. Date of acceptance by the owner: 2026-12-26. It answers question 6 of `PLAN.md`.
 
 ## Context
 

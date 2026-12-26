@@ -3,6 +3,13 @@
 # Before wave 2 the owner builds the zip of P5 and uploads it under rl-ds-operator to
 # rl-ds-registry, key probe/19-monitor/probe.zip: probe_ds cannot send a built file. After P5 the owner deletes
 # every version of that object; probe_ds accepts no key with a subfolder.
+# Build and upload, WSL bash at the root of the checkout (PYTHON: any Python 3.12 that has pip):
+#   bash brief-19/tools/build_probe_package.sh brief-19/build
+#   account=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity \
+#     --query Account --output text | tr -d '\r')
+#   WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3api put-object --region eu-north-1 \
+#     --bucket "rl-ds-registry-$account-eu-north-1" --key probe/19-monitor/probe.zip --body brief-19/build/probe.zip
+# probe_ds records no answer of the function: probe_handler.py raises when a limit of P5 is missed.
 
 version: 1
 brief: brief-19
