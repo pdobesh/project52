@@ -78,7 +78,7 @@ class ReadmeTest(unittest.TestCase):
             self.assertIn("for one call it is 0.0000", table)
             (Path(folder) / "b17-scoreboard-offline.ndjson").write_text(
                 "".join(json.dumps(r) + "\n" for r in rows[:4]), encoding="utf-8")
-            self.assertIn("the rules fail on 2 of 4 test tasks", build_readme.baseline(Path(folder)))
+            self.assertIn("the rules fail on 2 of 4 test tasks", build_readme.baseline(Path(folder), PLAN))
             (Path(folder) / "b17-scoreboard-offline.ndjson").unlink()
             path.write_text(json.dumps({**rows[0], "plan_sha256": hashlib.sha256(b"x").hexdigest()}) + "\n",
                             encoding="utf-8")

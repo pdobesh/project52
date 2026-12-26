@@ -1,6 +1,7 @@
 """Writes the result files of the drill from a downloaded copy of the release log. No AWS.
 
     python tools/write_drill_results.py <release-log/run_id folder> ... [--release <folder>]
+    python tools/write_drill_results.py --stopped <folder of a drill that did not finish>
 
 Give every run folder of one drill set (a resumed drill has several). --release names the folder of
 the release run that was promoted. Writes under results/:
@@ -8,6 +9,7 @@ the release run that was promoted. Writes under results/:
     detail/b17-drill.json      where each run stopped, the alarm, the times
     detail/b17-rebuild.json    from rebuild.json of the first run folder
     detail/b17-release.json    with --release: the released version, which a drill starts from
+    detail/b17-drill-stopped-<run_id>.json  with --stopped: a drill that stays in the README as stopped
 An existing file with other bytes is never overwritten.
 """
 import argparse
@@ -77,6 +79,21 @@ def drill_files(folders):
                                                 "builds": summary["n"]})}
 
 
+def stopped_file(folder):
+    header = json.loads(read(folder / "drill.json"))
+    if header["run_id"] != folder.name:
+        raise Refused("a folder is not named after its run ID")
+    lines = [json.loads(read(p)) for p in sorted(folder.glob("dr-*.ndjson"))]
+    finished = len(lines)
+    if finished >= RUNS:
+        raise Refused("every run has a result: this drill finished")
+    aborted = [json.loads(read(p)) for p in sorted(folder.glob("dr-*.aborted.json"))]
+    record = {"run_id": folder.name, "finished": finished, "scheduled": RUNS,
+              "wrong": sum(not line["is_correct"] for line in lines),
+              "aborted": [{"index": a["index"], "error": a["error"]} for a in aborted]}
+    return {f"detail/b17-drill-stopped-{folder.name}.json": as_json(record)}
+
+
 def release_file(folder):
     record = json.loads(read(folder / "release.json"))
     if record.get("outcome") != "promoted":
@@ -97,13 +114,16 @@ def main(argv=None, results=ROOT / "results"):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folders", nargs="*", type=Path)
     parser.add_argument("--release", type=Path)
+    parser.add_argument("--stopped", type=Path, action="append", default=[])
     args = parser.parse_args(argv)
     try:
-        if not args.folders and not args.release:
+        if not args.folders and not args.release and not args.stopped:
             raise Refused("no folder given")
         files = drill_files(args.folders) if args.folders else {}
         if args.release:
             files.update(release_file(args.release))
+        for folder in args.stopped:
+            files.update(stopped_file(folder))
         write(files, results)
     except (Refused, OSError, ValueError, KeyError) as error:
         print(mask(f"write_drill_results: {type(error).__name__}: {error}"), file=sys.stderr)

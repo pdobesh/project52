@@ -216,7 +216,9 @@ gh.exe workflow run model-release.yml --ref main -f mode=drill
 
 Resuming is switched off: the job refuses `drill_set` and `resume_from`, because `resume_from` is not
 checked against the stored results. After a stop, start a new drill. The stopped one stays in
-`release-log/` and is named in the README. Download the run folder as in step 7 (`RUN=...`), then:
+`release-log/`. Download it too and record it, so that the README names it:
+`python3 brief-17/tools/write_drill_results.py --stopped ../b17-release-log/<run_id>`.
+Download the run folder of the finished drill as in step 7 (`RUN=...`), then:
 
 ```bash
 python3 brief-17/tools/write_drill_results.py ../b17-release-log/<run_id> [../b17-release-log/<run_id> ...]

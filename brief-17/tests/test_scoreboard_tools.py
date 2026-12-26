@@ -107,3 +107,14 @@ def test_cost_from_measured_use(tmp_path):
     assert found["usd_per_release"] == f"{800 * (0.1 * 0.0000166667 + 2e-7):.6f}"
     assert found["usd_per_idle_day"] == f"{(0.2 + 0.3) / 30:.6f}"
     assert "USD (estimate" in build_readme.measured_rows(tmp_path / "results")
+
+
+def test_detectable_differences_and_paired_interval():
+    plan = planfile.load_plan()
+    assert "4.5 to 6.0 points on 1,000 tasks" in build_readme.detectable_line(plan)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert build_readme.replace_detectable(readme, plan) == readme
+    plan["scoreboard"]["detectable_difference_points"]["n_200"] = [1, 2, 3]
+    with pytest.raises(ValueError):
+        build_readme.detectable_line(plan)
+    assert build_readme.paired_points([1, 0, 0, -1]).startswith("95 % t interval -")
