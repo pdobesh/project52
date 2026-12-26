@@ -30,6 +30,8 @@ Only these jobs have `id-token: write`. Every one of them sets it on the job; th
 |`terraform.yml`|`destroy-plan-20-sandbox`|`rl-ds-ci-plan`|`ref:refs/heads/main`|plans the removal of the stack `20-sandbox` and keeps the plan, started by hand only|
 |`terraform.yml`|`destroy-20-sandbox`|`rl-ds-ci-apply`|`environment:ds`|removes what that saved plan names, after the approval; no other stack|
 |`evals-live.yml`|`evals-live`|`rl-ds-ci-eval`|`ref:refs/heads/main`|calls Nova Lite, holds the lease, counts the budget, writes `runs/`|
+|`model-release.yml`|`train`|`rl-ds-ci-train`|`ref:refs/heads/main`|writes snapshots, models and version items, started by hand only|
+|`model-release.yml`|`release`|`rl-ds-ci-release`|`environment:ds-release`|publishes a version and moves the alias, after the approval|
 
 Rules that go with the table:
 
@@ -42,7 +44,9 @@ Rules that go with the table:
   `workflow_call`.
 - The apply jobs, `destroy-20-sandbox` and `claims-ds` run in the environment `ds`: the owner approves, only `main`, no admin bypass.
 
-`model-release.yml` (17), `holdout-score.yml` (18), `drift-drills.yml` (19) and `sandbox-drills.yml` (20) are not in
+The two rows of `model-release.yml` (17) were accepted by the owner on 2026-12-26.
+
+`holdout-score.yml` (18), `drift-drills.yml` (19) and `sandbox-drills.yml` (20) are not in
 the table yet, because their jobs do not exist. The brief that writes one of them asks the Brief 16 session for its
 rows, and the owner accepts the change of this ADR before the first run.
 

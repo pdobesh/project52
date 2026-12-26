@@ -132,6 +132,7 @@
   },
   "managed_policies": [
     "rl-ds-operator-brief-16",
+    "rl-ds-operator-brief-17",
     "rl-ds-operator-brief-18",
     "rl-ds-operator-brief-19",
     "rl-ds-operator-brief-20",

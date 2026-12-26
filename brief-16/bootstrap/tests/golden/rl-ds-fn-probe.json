@@ -1,0 +1,41 @@
+{
+  "exclusive_inline": [
+    "rl-ds-fn-probe"
+  ],
+  "inline_policies": {
+    "rl-ds-fn-probe": {
+      "Statement": [
+        {
+          "Action": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-probe-lambda:*",
+            "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-probe-alarm:*"
+          ],
+          "Sid": "WriteProbeLogs"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRole",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": "lambda.amazonaws.com"
+        },
+        "Sid": "LambdaService"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}
