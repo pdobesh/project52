@@ -1,10 +1,9 @@
 # The roles of Brief 16 under /rl/ds/. The format is in policies/README.md.
 #
-# UNCONFIRMED: the values below follow docs/lab-settings.md and ds-interfaces-v1.md, section 3. Nobody has seen a real
-# token of this repository yet. terraform.yml prints its claims on its first runs (from main, from a pull request,
-# with the environment ds). Compare them with tests/golden/, correct what differs, and only then set the flag to true.
-# The owner's apply tool refuses this module while it is false.
-trust_confirmed: false
+# The values below follow docs/lab-settings.md and ds-interfaces-v1.md, section 3. Compared on 2026-12-27 with the claims
+# of real tokens: terraform.yml from main, from a pull request and with the environment ds, and evals-live.yml from main.
+# No token of ds-release or ds-holdout has been seen. The owner's apply tool refuses this module while the flag is false.
+trust_confirmed: true
 
 roles:
   rl-ds-ci-plan:
