@@ -1,0 +1,115 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadModels",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-registry-${account_id}-${region}/models/triage-clf/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "WriteReleases",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-registry-${account_id}-${region}/releases/triage-clf/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "WriteLabelsAndReleaseLog",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::rl-ds-runs-${account_id}-${region}/labels/*",
+        "arn:aws:s3:::rl-ds-runs-${account_id}-${region}/release-log/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": "${account_id}"
+        }
+      }
+    },
+    {
+      "Sid": "ReleaseModelFunction",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:PublishVersion",
+        "lambda:UpdateFunctionCode"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model"
+      ]
+    },
+    {
+      "Sid": "ReadAndMoveAlias",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetAlias",
+        "lambda:UpdateAlias"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model"
+      ]
+    },
+    {
+      "Sid": "ReadCodeHashAndInvoke",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:GetFunctionConfiguration",
+        "lambda:InvokeFunction"
+      ],
+      "Resource": [
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model",
+        "arn:aws:lambda:${region}:${account_id}:function:rl-ds-model:*"
+      ]
+    },
+    {
+      "Sid": "AliasItem",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:${region}:${account_id}:table/rl-ds-registry"
+      ],
+      "Condition": {
+        "ForAllValues:StringEquals": {
+          "dynamodb:LeadingKeys": [
+            "triage-clf"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadAlarmState",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarmHistory",
+        "cloudwatch:DescribeAlarms"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:rl-ds-model-errors",
+        "arn:aws:cloudwatch:${region}:${account_id}:alarm:rl-ds-model-duration"
+      ]
+    }
+  ]
+}

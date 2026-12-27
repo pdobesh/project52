@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model-manifest-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model_id",
+    "artefact_sha256",
+    "canonical_sha256",
+    "format",
+    "files",
+    "git_commit",
+    "workflow_ref",
+    "snapshot_id",
+    "taskset_sha256",
+    "train_config_sha256",
+    "lock_sha256",
+    "seeds",
+    "metrics",
+    "parity",
+    "attestation_sha256",
+    "created_at"
+  ],
+  "properties": {
+    "model_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "artefact_sha256": {
+      "$ref": "#/$defs/h"
+    },
+    "canonical_sha256": {
+      "$ref": "#/$defs/h"
+    },
+    "format": {
+      "const": "onnx"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "$ref": "#/$defs/h"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "workflow_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "taskset_sha256": {
+      "$ref": "#/$defs/h"
+    },
+    "train_config_sha256": {
+      "$ref": "#/$defs/h"
+    },
+    "lock_sha256": {
+      "$ref": "#/$defs/h"
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "oof_correct",
+        "oof_n",
+        "rules_correct",
+        "rules_n"
+      ],
+      "properties": {
+        "oof_correct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "oof_n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rules_correct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rules_n": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "parity": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "attestation_sha256": {
+      "$ref": "#/$defs/h"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    }
+  },
+  "$defs": {
+    "h": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

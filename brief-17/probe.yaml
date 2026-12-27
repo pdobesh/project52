@@ -1,0 +1,231 @@
+# What Brief 17 asks the shared probe to call. Format: brief-16/probe.yaml. PROPOSAL until Brief 16 fixes it.
+# Only the owner runs it. Permissions of a3-1, a3-3 and a3-5: bootstrap/policies/rl-ds-operator.brief-17.json.tftpl.
+# Tests a3-1 and a3-5 need brief-17/tools/probe_handler.py, a handler(event, context) that prints the event.
+
+version: 1
+brief: brief-17
+
+tests:
+  - id: b17-lambda-limits
+    test: a3-1
+    title: A function of 2,048 MB and 900 s, two versions, a weighted alias, 50 invocations
+    wave: 2
+    writes: true
+    costs: true
+    steps:
+      - service: lambda
+        operation: create_function
+        parameters:
+          FunctionName: rl-ds-probe-lambda
+          Role: arn:aws:iam::${account_id}:role/rl/ds/rl-ds-fn-probe
+          Runtime: python3.12
+          Architectures: [x86_64]
+          Handler: probe_handler.handler
+          MemorySize: 2048
+          Timeout: 900
+          Publish: true
+          Code: {ZipFile: {zip_of: [brief-17/tools/probe_handler.py]}}
+        retry: {codes: [InvalidParameterValueException], times: 10, seconds: 3}
+      - service: lambda
+        operation: update_function_code
+        parameters:
+          FunctionName: rl-ds-probe-lambda
+          Publish: true
+          # The second file only changes the package, so that a second version exists.
+          ZipFile: {zip_of: [brief-17/tools/probe_handler.py, brief-17/probe.yaml]}
+        retry: {codes: [ResourceConflictException], times: 20, seconds: 3}
+      - service: lambda
+        operation: create_alias
+        parameters:
+          FunctionName: rl-ds-probe-lambda
+          Name: live
+          FunctionVersion: "1"
+          RoutingConfig: {AdditionalVersionWeights: {"2": 0.5}}
+        retry: {codes: [ResourceConflictException], times: 20, seconds: 3}
+      - service: lambda
+        operation: invoke
+        parameters: {FunctionName: rl-ds-probe-lambda, Qualifier: live, Payload: "{}"}
+        repeat: 50
+        retry: {codes: [ResourceConflictException], times: 20, seconds: 3}
+        record: {tally: ExecutedVersion}
+    cleanup:
+      - service: lambda
+        operation: delete_function
+        parameters: {FunctionName: rl-ds-probe-lambda}
+      - service: logs
+        operation: delete_log_group
+        parameters: {logGroupName: /aws/lambda/rl-ds-probe-lambda}
+    go: Both versions answer and the response names the executed version.
+    decides: The canary on a weighted alias of Brief 17 (plan steps 7 and 14).
+
+  # Apart from a3-1: the probe cannot take both an answer and a refusal as good.
+  - id: b17-reserved-concurrency
+    title: The answer to reserved concurrency 1
+    wave: 2
+    writes: true
+    costs: true
+    steps:
+      - service: lambda
+        operation: create_function
+        parameters:
+          FunctionName: rl-ds-probe-lambda
+          Role: arn:aws:iam::${account_id}:role/rl/ds/rl-ds-fn-probe
+          Runtime: python3.12
+          Handler: probe_handler.handler
+          Code: {ZipFile: {zip_of: [brief-17/tools/probe_handler.py]}}
+        retry: {codes: [InvalidParameterValueException, ResourceConflictException], times: 10, seconds: 3}
+      - service: lambda
+        operation: put_function_concurrency
+        parameters: {FunctionName: rl-ds-probe-lambda, ReservedConcurrentExecutions: 1}
+        expect: [InvalidParameterValueException]
+        retry: {codes: [ResourceConflictException], times: 20, seconds: 3}
+    cleanup:
+      - service: lambda
+        operation: delete_function
+        parameters: {FunctionName: rl-ds-probe-lambda}
+      - service: logs
+        operation: delete_log_group
+        parameters: {logGroupName: /aws/lambda/rl-ds-probe-lambda}
+    go: A refusal is expected. "no-go" here only means that AWS accepted it; it does not gate anything.
+    decides: Whether a function may reserve concurrency. No stack of Brief 17 does.
+
+  - id: b17-if-none-match
+    test: a3-3
+    title: The second put-object with If-None-Match on one key is refused
+    wave: 2
+    writes: true
+    costs: true
+    steps:
+      - service: s3
+        operation: put_object
+        parameters: &object
+          Bucket: rl-ds-registry-${account_id}-${region}
+          Key: probe/b17-if-none-match
+          Body: probe
+          IfNoneMatch: "*"
+      - service: s3
+        operation: put_object
+        parameters: *object
+        expect: [PreconditionFailed, ConditionalRequestConflict]
+    cleanup:
+      # The bucket has versioning: every version of the key goes.
+      - service: s3
+        operation: delete_all_versions
+        parameters: {Bucket: "rl-ds-registry-${account_id}-${region}", Key: probe/b17-if-none-match}
+    go: The second call is refused (412 or 409).
+    decides: Write-once snapshots and models (plan step 5).
+
+  - id: b17-dynamodb-conditional-write
+    test: a3-4
+    runs_in: brief-16
+
+  - id: b17-alarm-to-function
+    test: a3-5
+    title: set-alarm-state on an alarm wired through EventBridge to a function
+    wave: 2
+    writes: true
+    costs: true
+    steps:
+      - service: lambda
+        operation: create_function
+        parameters:
+          FunctionName: rl-ds-probe-alarm
+          Role: arn:aws:iam::${account_id}:role/rl/ds/rl-ds-fn-probe
+          Runtime: python3.12
+          Handler: probe_handler.handler
+          Code: {ZipFile: {zip_of: [brief-17/tools/probe_handler.py]}}
+        retry: {codes: [InvalidParameterValueException], times: 10, seconds: 3}
+      - service: events
+        operation: put_rule
+        parameters:
+          Name: rl-ds-probe-alarm
+          EventPattern: '{"source":["aws.cloudwatch"],"detail-type":["CloudWatch Alarm State Change"],"detail":{"alarmName":["rl-ds-probe-alarm"],"state":{"value":["ALARM"]}}}'
+      - service: lambda
+        operation: add_permission
+        parameters:
+          FunctionName: rl-ds-probe-alarm
+          StatementId: rl-ds-probe-alarm
+          Action: lambda:InvokeFunction
+          Principal: events.amazonaws.com
+          SourceArn: arn:aws:events:${region}:${account_id}:rule/rl-ds-probe-alarm
+        retry: {codes: [ResourceConflictException], times: 20, seconds: 3}
+      - service: events
+        operation: put_targets
+        parameters:
+          Rule: rl-ds-probe-alarm
+          Targets: [{Id: probe, Arn: "arn:aws:lambda:${region}:${account_id}:function:rl-ds-probe-alarm"}]
+      - service: cloudwatch
+        operation: put_metric_alarm
+        parameters:
+          AlarmName: rl-ds-probe-alarm
+          Namespace: AWS/Lambda
+          MetricName: Errors
+          Dimensions: [{Name: FunctionName, Value: rl-ds-probe-alarm}]
+          Statistic: Sum
+          Period: 60
+          EvaluationPeriods: 1
+          Threshold: 1
+          ComparisonOperator: GreaterThanOrEqualToThreshold
+          TreatMissingData: notBreaching
+      - service: cloudwatch
+        operation: set_alarm_state
+        parameters: {AlarmName: rl-ds-probe-alarm, StateValue: ALARM, StateReason: probe}
+      - service: logs
+        operation: filter_log_events
+        parameters: {logGroupName: /aws/lambda/rl-ds-probe-alarm, filterPattern: '"CloudWatch Alarm State Change"'}
+        retry: {codes: [ResourceNotFoundException], until: events, times: 30, seconds: 6}
+        record: {list: events, keep: [message]}
+    cleanup:
+      - service: events
+        operation: remove_targets
+        parameters: {Rule: rl-ds-probe-alarm, Ids: [probe]}
+      - service: events
+        operation: delete_rule
+        parameters: {Name: rl-ds-probe-alarm}
+      - service: cloudwatch
+        operation: delete_alarms
+        parameters: {AlarmNames: [rl-ds-probe-alarm]}
+      - service: lambda
+        operation: delete_function
+        parameters: {FunctionName: rl-ds-probe-alarm}
+      - service: logs
+        operation: delete_log_group
+        parameters: {logGroupName: /aws/lambda/rl-ds-probe-alarm}
+    go: The target function logs the event. Its shape is saved, masked.
+    decides: The rollback trigger (plan steps 7 and 9).
+
+  # Test 7: the claims of Brief 16's workflows are its own. The token of model-release.yml and the attestation
+  # are checked in the first demo run of that workflow (plan step 8).
+  - id: b17-oidc-claims
+    test: a3-7
+    runs_in: brief-16
+
+  - id: b17-signer
+    test: a3-8
+    title: A Lambda signing profile; Lambda refuses an unsigned zip
+    should: true
+    writes: true
+    costs: true
+    manual: not written yet; only when the SHOULD item starts, with its permissions
+    go: Lambda refuses the unsigned zip.
+    decides: SHOULD item of Brief 17.
+
+  - id: b17-codedeploy
+    test: a3-9
+    title: One Lambda deployment with LambdaCanary10Percent5Minutes
+    should: true
+    writes: true
+    costs: true
+    manual: not written yet; only when the SHOULD item starts, with its permissions
+    go: The deployment finishes; a fee, if any, is noted.
+    decides: SHOULD item of Brief 17.
+
+  - id: b17-model-registry
+    test: a3-10-registry
+    title: A model package group, a version without InferenceSpecification, Approved, delete; serverless quotas
+    should: true
+    writes: true
+    costs: true
+    manual: not written yet; only when the SHOULD item starts, with its permissions
+    go: Each call succeeds; quotas above 0.
+    decides: SHOULD item of Brief 17.

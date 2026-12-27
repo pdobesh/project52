@@ -1,0 +1,225 @@
+name: model-release
+
+# Release path of Brief 17 (brief-17/PLAN.md step 8). Only the owner starts it, one run at a time: a third
+# run would replace the waiting one. The one workflow that may assume rl-ds-ci-train and rl-ds-ci-release.
+# It may reach main only after ADR 0001 is accepted and the environment ds-release exists with a required
+# reviewer (GitHub would create a missing environment without one), and needs tools/oidc_env.sh and
+# tools/mask.py of Brief 16 on main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: demo (stub), release (triage-v1) or drill
+        required: true
+        type: choice
+        options: [demo, release, drill]
+      drill_set:
+        description: Drill only, to go on after a stop - run ID of the first start
+        required: false
+        default: ""
+        type: string
+      resume_from:
+        description: Drill only, with drill_set - first unfinished run, 0 to 15
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  MODE: ${{ inputs.mode }}
+
+jobs:
+  train:
+    name: train
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write # brief-17/docs/adr/0001-release-path.md
+      attestations: write
+    outputs:
+      train_output: ${{ steps.publish.outputs.train_output }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the job compares the release plan with its tag
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: install (pinned, hashed)
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-17/requirements.txt
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-17/requirements-jobs.txt
+          echo "WORK_DIR=$RUNNER_TEMP/b17" >> "$GITHUB_ENV"
+
+      - name: snapshot and models
+        working-directory: brief-17
+        run: python -m b17_train.jobs train
+
+      - name: attest the models
+        id: attest-model
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.WORK_DIR }}/models/*/model.onnx
+
+      - name: put the attestation hash into the manifests
+        working-directory: brief-17
+        env:
+          MODEL_BUNDLE: ${{ steps.attest-model.outputs.bundle-path }}
+        run: python -m b17_train.jobs seal
+
+      - name: attest the manifests
+        id: attest-manifest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.WORK_DIR }}/models/*/manifest.json
+
+      - name: AWS credentials through OIDC
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-train
+
+      - name: publish to the registry
+        id: publish
+        working-directory: brief-17
+        env:
+          MODEL_BUNDLE: ${{ steps.attest-model.outputs.bundle-path }}
+          MANIFEST_BUNDLE: ${{ steps.attest-manifest.outputs.bundle-path }}
+          REGISTRY_BUCKET: rl-ds-registry-${{ secrets.ACCOUNT_ID }}-eu-north-1
+        run: python -m b17_train.jobs publish
+
+  rebuild:
+    name: rebuild
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'drill'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5]
+    # One output name per leg, so that the five results do not overwrite each other.
+    outputs:
+      r1: ${{ steps.rebuild.outputs.r1 }}
+      r2: ${{ steps.rebuild.outputs.r2 }}
+      r3: ${{ steps.rebuild.outputs.r3 }}
+      r4: ${{ steps.rebuild.outputs.r4 }}
+      r5: ${{ steps.rebuild.outputs.r5 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: install (pinned, hashed)
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-17/requirements.txt
+          echo "WORK_DIR=$RUNNER_TEMP/b17" >> "$GITHUB_ENV"
+
+      - name: one more build of the same commit
+        id: rebuild
+        working-directory: brief-17
+        env:
+          LEG: ${{ matrix.n }}
+        run: |
+          GITHUB_OUTPUT="$RUNNER_TEMP/rebuild.out" python -m b17_train.jobs rebuild
+          sed "s/^rebuild=/r$LEG=/" "$RUNNER_TEMP/rebuild.out" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: release
+    needs: [train, rebuild]
+    # rebuild is skipped outside a drill; anything but success or skipped stops the job.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && needs.train.result == 'success' &&
+      (needs.rebuild.result == 'success' || (needs.rebuild.result == 'skipped' && inputs.mode != 'drill'))
+    runs-on: ubuntu-24.04
+    environment: ds-release
+    timeout-minutes: ${{ inputs.mode == 'drill' && 240 || 45 }}
+    permissions:
+      contents: read
+      id-token: write # brief-17/docs/adr/0001-release-path.md
+      attestations: read
+    steps:
+      - name: time of the approval
+        run: echo "JOB_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: install (pinned, hashed)
+        timeout-minutes: 5
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-17/requirements-serve.txt
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r brief-17/requirements-jobs.txt
+          echo "WORK_DIR=$RUNNER_TEMP/b17" >> "$GITHUB_ENV"
+
+      - name: package without a model, from this commit
+        timeout-minutes: 5
+        run: |
+          bash brief-17/tools/build_package.sh "$WORK_DIR/base"
+          echo "BASE_PACKAGE=$WORK_DIR/base/rl-ds-model.zip" >> "$GITHUB_ENV"
+
+      - name: AWS credentials through OIDC
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-release
+
+      # Shorter than the job, so that the clean-up below still has time.
+      - name: verify and release
+        timeout-minutes: ${{ inputs.mode == 'drill' && 215 || 25 }}
+        working-directory: brief-17
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }} # a drill takes new credentials before every run
+          GH_TOKEN: ${{ github.token }} # gh attestation verify
+          REGISTRY_BUCKET: rl-ds-registry-${{ secrets.ACCOUNT_ID }}-eu-north-1
+          RUNS_BUCKET: rl-ds-runs-${{ secrets.ACCOUNT_ID }}-eu-north-1
+          TRAIN_OUTPUT: ${{ needs.train.outputs.train_output }}
+          REBUILDS: >-
+            [${{ needs.rebuild.outputs.r1 }},${{ needs.rebuild.outputs.r2 }},${{ needs.rebuild.outputs.r3 }},
+            ${{ needs.rebuild.outputs.r4 }},${{ needs.rebuild.outputs.r5 }}]
+          DRILL_SET: ${{ inputs.drill_set }}
+          RESUME_FROM: ${{ inputs.resume_from }}
+        run: python -m b17_release.jobs "$MODE"
+
+      - name: new credentials for the clean-up
+        if: always()
+        timeout-minutes: 2
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-release
+
+      - name: clean-up
+        if: always()
+        timeout-minutes: 5
+        working-directory: brief-17
+        env:
+          REGISTRY_BUCKET: rl-ds-registry-${{ secrets.ACCOUNT_ID }}-eu-north-1
+          RUNS_BUCKET: rl-ds-runs-${{ secrets.ACCOUNT_ID }}-eu-north-1
+        run: python -m b17_release.jobs cleanup

@@ -1,0 +1,239 @@
+{
+  "attached_to": [
+    "rl-ds-operator"
+  ],
+  "path": "/rl/ds/",
+  "policy": {
+    "Statement": [
+      {
+        "Action": [
+          "lambda:CreateFunction",
+          "lambda:DeleteFunction"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-lambda",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-alarm"
+        ],
+        "Sid": "ProbeFunctions"
+      },
+      {
+        "Action": [
+          "lambda:GetFunctionConfiguration"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-lambda",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-alarm"
+        ],
+        "Sid": "ProbeAskBeforeCreate"
+      },
+      {
+        "Action": [
+          "lambda:CreateAlias",
+          "lambda:PublishVersion",
+          "lambda:PutFunctionConcurrency",
+          "lambda:UpdateFunctionCode"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-lambda"
+        ],
+        "Sid": "ProbeVersionsAndAlias"
+      },
+      {
+        "Action": [
+          "lambda:InvokeFunction"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-lambda",
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-lambda:*"
+        ],
+        "Sid": "ProbeInvoke"
+      },
+      {
+        "Action": [
+          "lambda:AddPermission"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "lambda:Principal": "events.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-probe-alarm"
+        ],
+        "Sid": "ProbePermission"
+      },
+      {
+        "Action": [
+          "cloudwatch:DeleteAlarms",
+          "cloudwatch:DescribeAlarms",
+          "cloudwatch:PutMetricAlarm",
+          "cloudwatch:SetAlarmState"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-probe-alarm"
+        ],
+        "Sid": "ProbeAlarm"
+      },
+      {
+        "Action": [
+          "events:DeleteRule",
+          "events:DescribeRule",
+          "events:PutRule",
+          "events:PutTargets",
+          "events:RemoveTargets"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:events:eu-north-1:<ACCT>:rule/rl-ds-probe-alarm"
+        ],
+        "Sid": "ProbeRule"
+      },
+      {
+        "Action": [
+          "logs:DeleteLogGroup",
+          "logs:FilterLogEvents"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-probe-lambda:*",
+          "arn:aws:logs:eu-north-1:<ACCT>:log-group:/aws/lambda/rl-ds-probe-alarm:*"
+        ],
+        "Sid": "ProbeLogs"
+      },
+      {
+        "Action": [
+          "s3:DeleteObject",
+          "s3:DeleteObjectVersion",
+          "s3:PutObject"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/probe/*"
+        ],
+        "Sid": "ProbeObjects"
+      },
+      {
+        "Action": [
+          "s3:ListBucketVersions"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          },
+          "StringLike": {
+            "s3:prefix": "probe/*"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1"
+        ],
+        "Sid": "ProbeListVersions"
+      },
+      {
+        "Action": [
+          "ssm:PutParameter"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:ssm:eu-north-1:<ACCT>:parameter/rl/ds/model/enabled"
+        ],
+        "Sid": "ModelSwitch"
+      },
+      {
+        "Action": [
+          "lambda:InvokeFunction"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model:live"
+        ],
+        "Sid": "SwitchDrillInvoke"
+      },
+      {
+        "Action": [
+          "s3:ListBucketVersions"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          },
+          "StringLike": {
+            "s3:prefix": [
+              "snapshots/*",
+              "models/*",
+              "releases/*",
+              "packages/17-serve/*"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1"
+        ],
+        "Sid": "LeftoverRegistryVersions"
+      },
+      {
+        "Action": [
+          "s3:ListBucketVersions"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "s3:ResourceAccount": "<ACCT>"
+          },
+          "StringLike": {
+            "s3:prefix": [
+              "inference-log/*",
+              "labels/*",
+              "release-log/*"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1"
+        ],
+        "Sid": "LeftoverRunVersions"
+      },
+      {
+        "Action": [
+          "cloudwatch:DescribeAlarms"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-errors",
+          "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-duration"
+        ],
+        "Sid": "LeftoverAlarms"
+      },
+      {
+        "Action": [
+          "logs:DescribeLogGroups",
+          "ssm:DescribeParameters"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:RequestedRegion": "eu-north-1"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "*"
+        ],
+        "Sid": "LeftoverFindLogGroupsAndParameters"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

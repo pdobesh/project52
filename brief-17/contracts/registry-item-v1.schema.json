@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "registry-item-v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/version_item"
+    },
+    {
+      "$ref": "#/$defs/alias_item"
+    }
+  ],
+  "$defs": {
+    "h": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "version_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "artefact_sha256",
+        "canonical_sha256",
+        "snapshot_id",
+        "manifest_key",
+        "git_commit",
+        "status",
+        "created_at"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "artefact_sha256": {
+          "$ref": "#/$defs/h"
+        },
+        "canonical_sha256": {
+          "$ref": "#/$defs/h"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "manifest_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "git_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "status": {
+          "const": "candidate"
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        }
+      }
+    },
+    "alias_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "artefact_sha256",
+        "version",
+        "previous_artefact_sha256",
+        "previous_version",
+        "state",
+        "run_id",
+        "updated_at",
+        "revision",
+        "alarm_at",
+        "rolled_back_at"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "artefact_sha256": {
+          "$ref": "#/$defs/h"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "previous_artefact_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/h"
+            }
+          ]
+        },
+        "previous_version": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "canary",
+            "live",
+            "rolled_back"
+          ]
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^b[0-9]{2}-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$"
+        },
+        "updated_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alarm_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+            }
+          ]
+        },
+        "rolled_back_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "const": ""
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

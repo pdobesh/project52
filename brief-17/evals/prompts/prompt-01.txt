@@ -1,0 +1,7 @@
+Classify one incident of a cloud service into exactly one fault class.
+Report the class with the tool report_fault_class. Do not answer in text.
+
+The fields x_01 to x_10 are robust z-scores: 0 is normal, a large positive value is unusual.
+
+Incident:
+{{TASK}}

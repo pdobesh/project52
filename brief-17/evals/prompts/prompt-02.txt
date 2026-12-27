@@ -1,0 +1,9 @@
+Classify one incident of a cloud service into exactly one fault class.
+Report the class with the tool report_fault_class. Do not answer in text.
+
+The fields are robust z-scores: 0 is normal, a large positive value is unusual.
+x_01 CPU, x_02 memory, x_03 restarts, x_04 errors, x_05 latency, x_06 queue lag.
+x_07 to x_10 have no stated meaning.
+
+Incident:
+{{TASK}}

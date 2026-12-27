@@ -109,6 +109,7 @@
   },
   "managed_policies": [
     "rl-ds-ci-plan-brief-16",
+    "rl-ds-ci-plan-brief-17",
     "rl-ds-ci-plan-brief-18",
     "rl-ds-ci-plan-brief-19",
     "rl-ds-ci-plan-brief-20"

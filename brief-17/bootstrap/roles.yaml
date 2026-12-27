@@ -1,0 +1,32 @@
+# The roles of Brief 17 under /rl/ds/. PROPOSAL: Brief 16 has not fixed the format yet; this follows
+# brief-16/bootstrap/roles.yaml. Trust is built by Brief 16 from these entries (StringEquals only).
+#
+# Plan question 13, approved by the owner on 2026-12-26: rl-ds-ci-train reads models/ (rerun after a complete
+# upload) and rl-ds-operator invokes the alias rl-ds-model:live (switch drill). ds-interfaces-v1.md section 3
+# says so.
+#
+# logs:DescribeLogGroups and ssm:DescribeParameters (no resource name in AWS) are not in the parts for
+# rl-ds-ci-plan and rl-ds-ci-apply: the base of Brief 16 gives them. It does not give them to rl-ds-operator, so
+# the operator part holds them for tools/check_leftovers.py.
+
+roles:
+  rl-ds-ci-train:
+    description: "Brief 17: model-release.yml, job train. Writes snapshots, models and version items."
+    trust:
+      - github: {ref: refs/heads/main, workflow_file: model-release.yml}
+  rl-ds-ci-release:
+    description: "Brief 17: model-release.yml, job release, after approval. Publishes versions and moves the alias live."
+    trust:
+      - github: {environment: ds-release, workflow_file: model-release.yml}
+  rl-ds-fn-model:
+    description: "Brief 17: the serving function rl-ds-model."
+    trust:
+      - service: lambda.amazonaws.com
+  rl-ds-fn-model-rollback:
+    description: "Brief 17: the function that moves the alias back after an alarm."
+    trust:
+      - service: lambda.amazonaws.com
+  rl-ds-fn-probe:
+    description: "Briefs 16 to 20: the test functions of the probe. Writes only their log groups."
+    trust:
+      - service: lambda.amazonaws.com

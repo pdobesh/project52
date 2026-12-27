@@ -1,0 +1,146 @@
+{
+  "exclusive_inline": [
+    "rl-ds-ci-release"
+  ],
+  "inline_policies": {
+    "rl-ds-ci-release": {
+      "Statement": [
+        {
+          "Action": [
+            "s3:GetObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/models/triage-clf/*"
+          ],
+          "Sid": "ReadModels"
+        },
+        {
+          "Action": [
+            "s3:PutObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-registry-<ACCT>-eu-north-1/releases/triage-clf/*"
+          ],
+          "Sid": "WriteReleases"
+        },
+        {
+          "Action": [
+            "s3:PutObject"
+          ],
+          "Condition": {
+            "StringEquals": {
+              "s3:ResourceAccount": "<ACCT>"
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/labels/*",
+            "arn:aws:s3:::rl-ds-runs-<ACCT>-eu-north-1/release-log/*"
+          ],
+          "Sid": "WriteLabelsAndReleaseLog"
+        },
+        {
+          "Action": [
+            "lambda:PublishVersion",
+            "lambda:UpdateFunctionCode"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model"
+          ],
+          "Sid": "ReleaseModelFunction"
+        },
+        {
+          "Action": [
+            "lambda:GetAlias",
+            "lambda:UpdateAlias"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model"
+          ],
+          "Sid": "ReadAndMoveAlias"
+        },
+        {
+          "Action": [
+            "lambda:GetFunctionConfiguration",
+            "lambda:InvokeFunction"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model",
+            "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-model:*"
+          ],
+          "Sid": "ReadCodeHashAndInvoke"
+        },
+        {
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:PutItem"
+          ],
+          "Condition": {
+            "ForAllValues:StringEquals": {
+              "dynamodb:LeadingKeys": [
+                "triage-clf"
+              ]
+            }
+          },
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:dynamodb:eu-north-1:<ACCT>:table/rl-ds-registry"
+          ],
+          "Sid": "AliasItem"
+        },
+        {
+          "Action": [
+            "cloudwatch:DescribeAlarmHistory",
+            "cloudwatch:DescribeAlarms"
+          ],
+          "Effect": "Allow",
+          "Resource": [
+            "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-errors",
+            "arn:aws:cloudwatch:eu-north-1:<ACCT>:alarm:rl-ds-model-duration"
+          ],
+          "Sid": "ReadAlarmState"
+        }
+      ],
+      "Version": "2012-10-17"
+    }
+  },
+  "managed_policies": [],
+  "max_session_duration": 3600,
+  "path": "/rl/ds/",
+  "trust_policy": {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:job_workflow_ref": "pdobesh/project52/.github/workflows/model-release.yml@refs/heads/main",
+            "token.actions.githubusercontent.com:ref": "refs/heads/main",
+            "token.actions.githubusercontent.com:sub": "repo:pdobesh@354404008/project52@1509984513:environment:ds-release"
+          }
+        },
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::<ACCT>:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Sid": "GitHubEnvironment"
+      }
+    ],
+    "Version": "2012-10-17"
+  }
+}

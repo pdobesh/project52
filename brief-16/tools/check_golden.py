@@ -85,7 +85,8 @@ CASES = [
     (APPLY, "lambda:AddPermission", FUNCTION + "rl-ds-model", {"lambda:Principal": "lambda.alarms.cloudwatch.amazonaws.com"}, DENIED),
     (APPLY, "lambda:AddPermission", FUNCTION + "rl-ds-model", {"lambda:Principal": "events.amazonaws.com"}, NO),  # needs a part
     (APPLY, "ssm:PutParameter", PARAMETER + "/rl/ds/bedrock/rpm_cap", {}, YES),
-    (APPLY, "ssm:PutParameter", PARAMETER + "/rl/ds/model/enabled", {}, NO),
+    (APPLY, "ssm:PutParameter", PARAMETER + "/rl/ds/model/enabled", {}, YES),  # the part of Brief 17
+    (APPLY, "ssm:PutParameter", PARAMETER + "/rl/ds/model/other", {}, NO),
     # the plan role reads
     (PLAN, "s3:GetObject", STATE + "brief-20/20-sandbox/terraform.tfstate", OWN, YES),
     (PLAN, "s3:PutObject", STATE + "brief-20/20-sandbox/terraform.tfstate", OWN, DENIED),
@@ -120,7 +121,8 @@ CASES = [
     # the operator reads, and the part of Brief 16 adds one item
     (OPERATOR, "s3:GetObject", RUNS + "/runs/brief-16/x/attempts/y.ndjson", OWN, YES),
     (OPERATOR, "s3:PutObject", RUNS + "/runs/brief-16/x/attempts/y.ndjson", OWN, NO),
-    (OPERATOR, "s3:PutObject", REGISTRY + "/probe/x", OWN, NO),  # test 3 is the part of Brief 17
+    (OPERATOR, "s3:PutObject", REGISTRY + "/probe/x", OWN, YES),  # probe test 3, the part of Brief 17
+    (OPERATOR, "s3:PutObject", REGISTRY + "/models/x", OWN, NO),
     (OPERATOR, "s3:GetObject", HOLDOUT + "/labsim/triage-v1/labels.holdout.ndjson", OWN, DENIED),
     (OPERATOR, "s3:GetObject", STATE + "brief-16/16-base/terraform.tfstate", OWN, DENIED),
     (OPERATOR, "dynamodb:PutItem", TABLE + "rl-ds-locks", item("probe"), YES),
