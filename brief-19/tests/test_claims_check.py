@@ -1,6 +1,7 @@
 """claims_check: the committed claims pass, planted faults fail."""
 
 import copy
+import json
 
 import pytest
 import yaml
@@ -112,3 +113,54 @@ def test_missing_file_fails(tmp_path):
 
 def test_an_argument_is_refused():
     assert claims_check.main(["x"]) == 2
+
+
+TAGGED = "2026-01-02T00:00:00Z"
+CONTROL = claims_check.DATED[0][0]
+
+
+def dated(root, name, field, *times, plan="p"):
+    (root / name).parent.mkdir(parents=True, exist_ok=True)
+    (root / name).write_text("".join(json.dumps({field: t, "plan_sha256": plan}) + "\n" for t in times),
+                             encoding="utf-8")
+
+
+def tag(root):
+    (root / claims_check.TAG_RECORD).write_text(json.dumps({"tagged_at": TAGGED, "plan_sha256": "p"}),
+                                                encoding="utf-8")
+
+
+def test_rows_newer_than_the_tag_pass(root):
+    write(root, sound())
+    tag(root)
+    for name, field in claims_check.DATED:
+        dated(root, name, field, "2026-01-02T00:00:01Z")
+    assert claims_check.faults(root) == []
+
+
+@pytest.mark.parametrize("name, field", claims_check.DATED)
+@pytest.mark.parametrize("when, plan, message", [
+    (TAGGED, "p", "1 of 2 lines not newer"),
+    ("2026-01-01T23:59:59Z", "p", "1 of 2 lines not newer"),
+    ("2026-01-03T00:00:00Z", "q", "another plan hash"),
+    ("2026-01-03T00:00:00", "p", "without a readable"),
+    (None, "p", "without a readable"),
+])
+def test_bad_row_fails(root, name, field, when, plan, message):
+    write(root, sound())
+    tag(root)
+    dated(root, name, field, "2026-01-03T00:00:00Z")
+    first = (root / name).read_text(encoding="utf-8")
+    dated(root, name, field, when, plan=plan)
+    (root / name).write_text(first + (root / name).read_text(encoding="utf-8"), encoding="utf-8")
+    assert any(message in f and f.startswith(f"C19-05: {name}") for f in claims_check.faults(root))
+    assert claims_check.main(root=root) == 1
+
+
+@pytest.mark.parametrize("record", [None, "{}", "a", '{"tagged_at": "x", "plan_sha256": "p"}'])
+def test_results_without_a_tag_record_fail(root, record):
+    write(root, sound())
+    if record is not None:
+        (root / claims_check.TAG_RECORD).write_text(record, encoding="utf-8")
+    dated(root, CONTROL, "occurred_at", "2026-01-03T00:00:00Z")
+    assert any("cannot be read" in f for f in claims_check.faults(root))

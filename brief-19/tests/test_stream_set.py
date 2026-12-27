@@ -20,11 +20,15 @@ def manifest_of(folder):
     return json.loads((folder / "manifest.json").read_bytes())
 
 
+@pytest.fixture(scope="module")
+def template(tmp_path_factory):
+    """The committed stub, read from the working tree once (slow on a Windows mount). Never changed."""
+    return Path(shutil.copytree(STUB, tmp_path_factory.mktemp("template") / "stub"))
+
+
 @pytest.fixture
-def copy(tmp_path):
-    folder = tmp_path / "stub"
-    shutil.copytree(STUB, folder)
-    return folder
+def copy(tmp_path, template):
+    return Path(shutil.copytree(template, tmp_path / "stub"))
 
 
 def rehash(folder):
@@ -76,9 +80,9 @@ def test_swapped_streams_and_edited_onset_fail(copy):
     assert any(e.startswith("injections.ndjson") for e in cli.check(copy))
 
 
-def test_another_seed_fails(monkeypatch):
+def test_another_seed_fails(monkeypatch, template):
     monkeypatch.setattr(layout, "ROOT_SEED", layout.ROOT_SEED + 1)
-    assert cli.check(STUB) != []
+    assert cli.check(template) != []
 
 
 def test_partial_build_and_jobs_give_the_same_bytes(tmp_path):

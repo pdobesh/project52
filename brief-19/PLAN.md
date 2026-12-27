@@ -337,7 +337,7 @@ Jen ze zbylého času, podle zadání.
 Session A žádná neblokuje. Seřazené podle toho, co blokují. Výchozí volba není rozhodnutí. Čísla uzavřených otázek se znovu nepoužívají.
 
 ### Před Bránou 1 a Session B
-6. **Souhlas s `drift-drills.yml`** jako změnou mimo `brief-19/` a přijetí ADR 0002. `docs/lab-settings.md` povoluje `id-token: write` jen v jobu, který jmenuje přijaté ADR. **Výchozí volba:** obojí ano.
+6. **Souhlas s `drift-drills.yml`** jako změnou mimo `brief-19/` a přijetí ADR 0002. `docs/lab-settings.md` povoluje `id-token: write` jen v jobu, který jmenuje přijaté ADR. **Výchozí volba:** obojí ano. **Rozhodnuto 2026-12-26:** obojí ano.
 8. **Názvy mimo interfaces:** `b19-standin` a jména souborů v `results/detail/`. `deviations.md`, `results/detail/`, tvar suite a `rl-ds-probe-<name>` už jsou v interfaces 1.2. **Výchozí volba:** schválit najednou.
 
 ### Může počkat
@@ -357,17 +357,17 @@ Session A žádná neblokuje. Seřazené podle toho, co blokují. Výchozí volb
 
 ## Otevřené nálezy z kontrol 2026-12-26 (zapsané, neopravené)
 
-Vlastník ukončil kontroly a přešel k nasazení. Opravené chyby jsou v Gitu, zbytek je zde.
+Vlastník ukončil kontroly a přešel k nasazení. Opravené chyby jsou v Gitu, zbytek je zde. Stav některých bodů doplněn 27. 12. 2026.
 
-- Sonda `p5-lambda-package` nejde spustit: `tools/probe_handler.py` a `tools/build_probe_package.sh` nevznikly. Paměť a timeout funkce zůstávají neověřené.
+- Sonda `p5-lambda-package`: `tools/probe_handler.py` a `tools/build_probe_package.sh` už existují (`87a4679`). Sonda ale neproběhla a potřebuje roli `rl-ds-fn-probe` (Brief 17); paměť a timeout funkce zůstávají neověřené.
 - Stack `19-monitor` nejde zrušit přes `terraform.yml` (rozhodnutí D).
 - CI job `heavy` potřebuje `fetch-depth: 0` a tagy, jinak `score --verify` selže (soubor Briefu 16).
 - Devátý drill: běh zůstává zpracovatelný 3 hodiny, dřívější zapnutí přepínače ho zpracuje.
-- Vypnutí nebo pád mezi metrikou a `result.json` může metriky poslat dvakrát.
+- Vypnutí nebo pád mezi metrikou a `result.json` může metriky poslat dvakrát. Prověřeno a ponecháno jako přijaté doručení „alespoň jednou“: výsledek drillu to změnit nemůže (`tools/drill.py` porovnává jen `result.json` a `alerts.ndjson`), ovlivnit to může jen časování nebo historii alarmů a oprava se zápisem předem by při pádu metriky ztratila. `b19_monitor/handler.py` se neměnil.
 - Úplná kontrola zmrazené sady z `/mnt/c` trvá asi 1 615 s; data se čtou dvakrát. Podmnožina v CI nezachytí změnu generátoru, která se dotkne jen ostatních proudů (to pokrývá `ci/heavy.sh`).
-- Zrychlení testů (schéma v `test_scorer.py`, naivní reference v `test_detectors.py`) není provedené.
-- `claims.yaml` C19-05 nekontroluje, že řádky výsledků jsou novější než tag. Nevznikl nástroj pro `validation/evidence/ci-run.json`.
-- Obrázky z `b19_score/figures.py` nikdo vizuálně neprohlédl; `TALK.md` je ještě neuvádí.
+- Vyřešeno: nejpomalejší testy zrychleny bez změny případů a kontrol (`test_scorer`, `test_detectors`, `test_demo`, `test_stream_set`, `test_leak`).
+- Vyřešeno: `claims_check` u C19-05 žádá, aby řádky výsledků byly novější než tag v záznamu `validation/plan-tag-v1.json` a nesly hash plánu; záznam CI zapisuje `tools/ci_run.py`. Zelenost zaznamenaného běhu `claims_check` nekontroluje.
+- Vyřešeno: `TALK.md` uvádí všechny tři obrázky z `b19_score/figures.py` a session Briefu 19 je 26. 12. 2026 prohlédla v prohlížeči (hlášení session, v Gitu o prohlídce záznam není). Kontrola vlastníka zapsaná není.
 - Plán říká u `named_channel` bez meze, tabulka tiskne popisnou dolní mez.
 - `check_clean_tree` nezahrnuje `contracts/` a `requirements.txt`.
 

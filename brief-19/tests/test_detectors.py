@@ -108,10 +108,12 @@ def test_cusum_equals_naive_implementation():
     for _ in range(1000):
         series = rng.standard_normal(30) + rng.normal()
         pair = (0.0, 0.0)
+        # Plain floats: the same sums over every suffix, without numpy scalar arithmetic.
+        up, down = (series - 0.5).tolist(), (-series - 0.5).tolist()
         for i, value in enumerate(series):
             pair = detectors.cusum_step(*pair, float(value), 0.5)
-            upper = max([0.0] + [sum(series[j : i + 1] - 0.5) for j in range(i + 1)])
-            lower = max([0.0] + [sum(-series[j : i + 1] - 0.5) for j in range(i + 1)])
+            upper = max([0.0] + [sum(up[j : i + 1]) for j in range(i + 1)])
+            lower = max([0.0] + [sum(down[j : i + 1]) for j in range(i + 1)])
             assert pair == pytest.approx((upper, lower), abs=1e-9)
 
 

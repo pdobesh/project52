@@ -9,11 +9,15 @@ A claim holds `id`, `acceptance`, `requirement`, `risk`, `test`, `evidence`, `ev
 test), or `manual: <what is done>` for a check of the owner. `evidence` is a list of files or folders.
 A claim with any evidence path that is missing or empty must be `not met`.
 
-The check reads files only. It does not run the named tests, and it does not read the plan tag.
+The check reads files only and does not run the named tests. Once a gated result file or the scoring log
+exists, every result row and scoring run must be newer than the time in validation/plan-tag-v1.json and carry
+its plan hash (claim C19-05). That record is read, not the Git tag itself.
 """
 
+import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 import yaml
@@ -29,6 +33,10 @@ TEXT = ("id", "acceptance", "requirement", "risk")
 REQUIRED = (*TEXT, "test", "evidence", "evidence_ids", "status", "confirmed_by")
 OPTIONAL = ("note",)
 MANUAL = "manual:"
+TAG_RECORD = "validation/plan-tag-v1.json"
+# The files the plan tag gates (control_b and drift), with the field that dates each line.
+DATED = (("results/b19-control.ndjson", "occurred_at"), ("results/b19-drift.ndjson", "occurred_at"),
+         ("results/detail/scoring-runs-v1.ndjson", "started_at"))
 
 
 class _Loader(yaml.SafeLoader):
@@ -119,6 +127,44 @@ def _claim_faults(root, claim):
     return faults
 
 
+def _time(text):
+    """An ISO time with a zone; anything else raises."""
+    value = datetime.fromisoformat(text)
+    if value.tzinfo is None:
+        raise ValueError("no time zone")
+    return value
+
+
+def _tag_faults(root):
+    files = [(name, field) for name, field in DATED if (root / name).is_file()]
+    if not files:
+        return []
+    try:
+        record = json.loads((root / TAG_RECORD).read_text(encoding="utf-8"))
+        tagged_at, plan = _time(record["tagged_at"]), record["plan_sha256"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return [f"C19-05: results exist, but {TAG_RECORD} cannot be read: {type(error).__name__}"]
+    found = []
+    for name, field in files:
+        old = other = bad = 0
+        try:
+            lines = (root / name).read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError) as error:
+            found.append(f"C19-05: {name} cannot be read: {type(error).__name__}")
+            continue
+        for text in lines:
+            try:
+                row = json.loads(text)
+                old += _time(row[field]) <= tagged_at
+                other += row["plan_sha256"] != plan
+            except (ValueError, KeyError, TypeError):
+                bad += 1
+        counts = ((old, "not newer than the plan tag"), (other, "with another plan hash than the tag record"),
+                  (bad, f"without a readable {field} and plan_sha256"))
+        found += [f"C19-05: {name}: {n} of {len(lines)} lines {what}" for n, what in counts if n]
+    return found
+
+
 def load(root=ROOT):
     return yaml.load((Path(root) / CLAIMS).read_text(encoding="utf-8"), Loader=_Loader)
 
@@ -140,7 +186,7 @@ def faults(root=ROOT):
     found += [f"{i}: the claim is missing" for i in IDS if i not in ids]
     covered = {str(c.get("acceptance")) for c in claims}
     found += [f"acceptance check {a} of BRIEF.md has no claim" for a in ACCEPTANCE if a not in covered]
-    return found
+    return found + _tag_faults(root)
 
 
 def main(argv=(), root=ROOT):

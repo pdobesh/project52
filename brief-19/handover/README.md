@@ -22,9 +22,9 @@ Check again before you act: `git.exe ls-remote origin refs/heads/main` and
 
 | # | Gap | Blocks | Who |
 |---|---|---|---|
-| 1 | `ci` on `main` is red in the job `brief-16` | steps 8 and 9 | Brief 16; then the owner pushes |
+| 1 | Closed: `ci` on `main` passed on `d1299fa` and `8d0f192` (run list read 2026-12-27) | - | - |
 | 2 | `brief-16/ci/guards.py` accepts `id-token: write` only for jobs in the table of `brief-16/docs/adr/0002-oidc-jobs.md`. It needs the row below, or the required check fails | step 8 | Brief 16, owner approves |
-| 3 | Probe test `p5-lambda-package`: `tools/probe_handler.py` and `tools/build_probe_package.sh` are written but were not committed on 2026-12-26. It also needs the role `rl-ds-fn-probe` of Brief 17 | part of wave 2 | Brief 19 (commit), Brief 17 (role) |
+| 3 | Probe test `p5-lambda-package`: `tools/probe_handler.py` and `tools/build_probe_package.sh` are committed (`87a4679`); the test was not run. It needs the role `rl-ds-fn-probe` of Brief 17 | part of wave 2 | Brief 17 (role) |
 | 4 | `19-monitor` has no way to be destroyed (decision D, step 14) | step 14 | owner, Brief 16 |
 
 The row for gap 2:
@@ -65,12 +65,10 @@ The commit is done. Open: `validation/evidence/ci-run.json`, from a **green** ru
 
 ```bash
 cd /mnt/c/pokusy/project52
-mkdir -p brief-19/validation/evidence
 RUN=$(gh.exe run list --repo pdobesh/project52 --workflow ci.yml --branch main --limit 1 \
   --json databaseId --jq '.[0].databaseId' | tr -d '\r')
-gh.exe run view "$RUN" --repo pdobesh/project52 --json databaseId,headSha,conclusion,jobs \
-  --jq '{run:.databaseId,commit:.headSha,conclusion,jobs:[.jobs[]|{name,conclusion}]}' \
-  | tr -d '\r' > brief-19/validation/evidence/ci-run.json
+gh.exe run view "$RUN" --repo pdobesh/project52 --json databaseId,headSha,conclusion,workflowName,jobs \
+  | python3 brief-19/tools/ci_run.py
 cat brief-19/validation/evidence/ci-run.json
 ```
 
@@ -80,8 +78,8 @@ Check: `"conclusion":"success"`, the job `brief-19` included.
 
 1. Brief 16 adds the row of gap 2 to `brief-16/docs/adr/0002-oidc-jobs.md` and is told: file
    `drift-drills.yml`, job `drill`, role `rl-ds-ci-drill`, concurrency group `drift-drills`.
-2. `brief-19/docs/adr/0002-eventbridge-rule-and-drill-job.md` is marked accepted (2026-12-26; not yet
-   committed on that day). It is another file than the ADR 0002 of Brief 16.
+2. `brief-19/docs/adr/0002-eventbridge-rule-and-drill-job.md` is marked accepted (2026-12-26,
+   `87a4679`). It is another file than the ADR 0002 of Brief 16.
 3. The owner approves the copy, which lies outside `brief-19/`:
 
 ```bash
@@ -267,6 +265,21 @@ export PYTHONPATH=.
 Check: the table says "k of 8" with "missing 0". The session updates `validation/claims.yaml` to the
 evidence, runs the gate and commits by explicit path (`validation/`, `results/`, `README.md`). Push or pull
 request on the owner's word. The switch stays `false`.
+
+**The results site.** `brief-16/site/build.py` builds `docs/site/index.html` from `brief-NN/results/*.ndjson`,
+and `brief-16/ci/offline.sh` runs it with `--check`. Once `results/b19-live.ndjson` is committed, the check
+fails, and with it the job `brief-16`, until the page is regenerated. `docs/site/` belongs to Brief 16: send
+that session a message before the push, so that the new page reaches `main` together with the results. It
+needs the owner's approval, as every change outside the `brief-NN/` folders. Its command, from the root, with
+the Python environment of Brief 16:
+
+```bash
+cd /mnt/c/pokusy/project52
+PYTHONPATH=brief-16 python brief-16/site/build.py
+PYTHONPATH=brief-16 python brief-16/site/build.py --check
+```
+
+Check: "docs/site/index.html is current".
 
 ### 14. Teardown (owner), before `16-base`
 

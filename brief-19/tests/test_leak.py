@@ -13,9 +13,13 @@ import copy
 import datetime
 import importlib
 import json
+import multiprocessing
+import os
 import re
 import sys
 import zipfile
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -118,12 +122,18 @@ def package_names(script):
     return names
 
 
+@lru_cache(maxsize=None)
+def body_of(name):
+    """Read each packaged file once for the five zips of test_L2."""
+    source = ROOT / name
+    # plan/*.json are calibration outputs; only their names matter here.
+    return source.read_bytes() if source.is_file() else b"{}"
+
+
 def make_zip(path, names, extra=None):
     with zipfile.ZipFile(path, "w") as archive:
         for name in names:
-            source = ROOT / name
-            # plan/*.json are calibration outputs; only their names matter here.
-            archive.writestr(name, source.read_bytes() if source.is_file() else b"{}")
+            archive.writestr(name, body_of(name))
         for name, body in (extra or {}).items():
             archive.writestr(name, body)
     return path
@@ -263,14 +273,23 @@ class FakeS3:
         raise self.Missing()
 
 
+def rebuilt_files(s, model):
+    """The batch and label files of one stream; runs in a worker process."""
+    return drill_tool().rebuild(s, model)[1:]
+
+
 @pytest.fixture(scope="module")
 def packages(stub):
     """{stream index: every object run_drill writes for that stream}, through the real drill code."""
     drill = drill_tool()
     layout = need("b19_stream.layout")
+    streams = (CONTROL,) + DRIFT
+    # The streams are independent and take most of the time of this module, so they are rebuilt side by side.
+    with ProcessPoolExecutor(min(len(streams), os.cpu_count() or 1),
+                             mp_context=multiprocessing.get_context("spawn")) as pool:
+        files = list(pool.map(rebuilt_files, streams, [stub["model"]] * len(streams)))
     out = {}
-    for s in (CONTROL,) + DRIFT:
-        _, batches, labels = drill.rebuild(s, stub["model"])
+    for s, (batches, labels) in zip(streams, files, strict=True):
         clock = [datetime.datetime(2027, 2, 1, tzinfo=datetime.timezone.utc)]
 
         def sleep(seconds):
@@ -403,18 +422,20 @@ def shape_of(package):
     """Everything that has to be the same in a control and in a drift package."""
     objects = visible(package)
     index = json.loads(objects["index.json"])
+    batch_rows = rows_of(package, "batches")
     return {
         "keys": sorted(objects),
         "lines": {k: v.count(b"\n") for k, v in objects.items() if k != "index.json"},
-        "times": [r["occurred_at"] for r in rows_of(package, "batches")],
+        "times": [r["occurred_at"] for r in batch_rows],
         "label_times": [r["labelled_at"] for r in rows_of(package, "labels")],
-        "constant": sorted({json.dumps([r[f] for f in CONSTANT_FIELDS]) for r in rows_of(package, "batches")}),
+        "constant": sorted({json.dumps([r[f] for f in CONSTANT_FIELDS]) for r in batch_rows}),
         "index": {k: index[k] for k in INDEX_FIELDS - {"drill_run_id", "created_at", "objects"}},
     }
 
 
-def check_alike(control, other, ids):
-    want, got = shape_of(control), shape_of(other)
+def check_alike(want, other, ids):
+    """``want`` is the shape of the control package, computed once by the caller."""
+    got = shape_of(other)
     for name in want:
         assert got[name] == want[name], f"L8: {name} differs from the control package"
     blob = b"".join(visible(other).values())
@@ -424,7 +445,7 @@ def check_alike(control, other, ids):
 
 def test_L8_control_and_drift_look_alike(packages):
     ids = stream_ids()
-    control = packages[CONTROL]
+    control = shape_of(packages[CONTROL])
     for s in DRIFT:
         check_alike(control, packages[s], ids)
     objects = packages[DRIFT[0]]["objects"]

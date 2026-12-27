@@ -23,14 +23,15 @@ Proposed from the counts of table 1 (the owner has not decided):
 
 - rely on data drift for the injected input changes (`covariate_shift`, `gradual_ramp`,
   `broken_feature`), on prediction drift for `class_mix`, and on accuracy for `concept_swap`, which the
-  two label-free monitors did not show;
+  two label-free monitors did not show (data drift 1 of 20 streams, prediction drift 0 of 20; accuracy
+  20 of 20);
 - `unseen_class` was detected in 20 of 20 streams by all three;
 - do not use the data-drift channel name alone as the root cause of a broken feature: it named the
   zero-share channel, and the broken feature itself in 0 of 20 streams (table 1, "strict").
 
 The claim is limited to the injected sizes on simulated streams. The design choices are in
 [ADR 0001](docs/adr/0001-budget-first-and-hand-written-detectors.md) and
-[ADR 0002](docs/adr/0002-eventbridge-rule-and-drill-job.md), both Proposed.
+[ADR 0002](docs/adr/0002-eventbridge-rule-and-drill-job.md), ADR 0001 Proposed and ADR 0002 Accepted (2026-12-26).
 
 ## 3. Metric and plan, before the score
 
@@ -50,6 +51,8 @@ accuracy regression (its labelled error rate, with labels 3 batches late).
   first live drill.
 
 ### Frozen set
+
+The two tables below describe simulated data (source `sim`); they hold no measurement.
 
 <!-- b19:set:begin -->
 Frozen set `stream-v1`: 2,180,000 synthetic rows, seed 20270101, batches of 200 rows, 60 batches in a stream. The rows are not in Git; their hashes are in [`SHA256SUMS`](fixtures/labsim/v1/stream-v1/SHA256SUMS).
@@ -104,6 +107,11 @@ Source `measured`: the detectors ran on the simulated streams of `control_a`. Th
 Two rules without calibration run on the same streams and their false alarms are counted the same way:
 `static-limit` (a batch mean below the lowest or above the highest reference batch mean) and `psi`
 (population stability index above the usual limit of one fifth). They are rows of table 1.
+
+In table 1 (source `measured`, simulated streams) `psi` alarmed on 1 of 1,800 `control_b` batches
+(upper 0.0026) and detected 20 of 20 streams (lower 0.861) on each of `covariate_shift`,
+`gradual_ramp`, `broken_feature` and `unseen_class`, 17 of 20 on `class_mix` and 0 of 20 on
+`concept_swap`. `static-limit` alarmed on 338 of 1,800 batches (upper 0.2036).
 
 Two further controls are cells of the same table. A method that must fail: data drift and prediction
 drift on `concept_swap`, where the inputs keep their distribution (`not expected`). A positive control
@@ -216,6 +224,9 @@ AWS cost: offline work USD 0 (no AWS); live drills not measured yet. Package siz
 Live model calls: not measured yet (planned: none).
 <!-- b19:cost:end -->
 
+The brief plans about USD 0.5 for the stack and the drills (an estimate, not a measurement), with a cap
+of USD 2.
+
 ## 7. Failures
 
 <!-- b19:failures:begin -->
@@ -223,6 +234,9 @@ No expected cell is below 18 of 20 detected streams, and every monitor is within
 
 Live runs: not measured yet. This block does not list failed rebuilds, deviations from the plan or acceptance checks.
 <!-- b19:failures:end -->
+
+Seen in the score: data drift named the broken feature itself in 0 of 20 `broken_feature` streams; it
+named the zero-share channel (table 1, "strict").
 
 Found before any scoring:
 

@@ -4,7 +4,9 @@
 
 **Abstract**
 
-A drift monitor is usually trusted because it is running, not because anyone measured it. This lab treats the monitor as an instrument. A false-alarm budget is fixed first, limits are set on one group of simulated control streams and checked on another, and the plan is hashed and tagged before scoring. Six kinds of seeded drift then estimate how often each monitor alarms in time, how late, and whether it names the right input. A concept swap leaves the inputs unchanged, so only late labels can show it. A few live drills check the wiring, not the rates.
+A drift monitor is trusted because it runs, not because anyone measured it. This lab measures it: a false-alarm budget is fixed first, limits are set on simulated control streams and checked on others, and the plan is tagged before scoring. Six seeded drift types estimate how often each monitor alarms in time, how late, and what it names. Every monitor kept its budget, and every expected cell detected 20 of 20 streams (lower bound 0.86). A concept swap was shown by late labels, not by the inputs. No live drill was run.
+
+**Result behind the abstract**
 
 Results (source `measured`, simulated streams, run `b19-20261226T114601Z-f29147a9`): every monitor is
 within its budget on `control_b` and every expected cell detected 20 of 20 streams. No live drill was run.

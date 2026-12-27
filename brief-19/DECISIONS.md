@@ -9,6 +9,14 @@
 | Generator, monitor, scoring, stack, drill tool, offline checks, closing documents | `38fdf17` |
 | Step 13 checks, verify mode, detail schema | `227a67f` |
 | Frozen `stream-v1`, stamped stub set, method tables | `db57714` |
+| Fixes before the tag, result and live tables, claims and README checks, more tests | `aa715d2` |
+| Calibration on `control_a`, filled analysis plan, demo output | `223fd26` |
+| Renamed leak test, record of the owner's decisions A to C | `67e3a9e`, `94fe927` |
+| Fixes of the scored stream range, the live drill and the switch-off | `cb78854` |
+| Record of the plan tag | `97c8040` |
+| Scored results of `control_b` and `drift`, figures and tables | `1ded01c` |
+| Probe handler and its package script, drill rehearsal, runbook update | `87a4679` |
+| Claim notes updated after the tag and the scoring | `0dab524` |
 
 The assignment `BRIEF.md` is kept unchanged.
 
@@ -28,7 +36,9 @@ the plan and settings.
 | 2026-12-24 | Shape of the commands written for the owner | WSL bash, profile for one command |
 | 2026-12-24 | Whether to implement the phases | implement them |
 | 2026-12-25 | Questions A, B and C of `PLAN.md` (below), asked before the tag | keep the defaults |
-| - | Code, tests, `stream-v1`, method tables, `README.md`, `DECISIONS.md`, `TALK.md`, ADR 0001 and 0002, `validation/claims.yaml` | not reviewed yet |
+| 2026-12-26 | Tag `plan-b19-v1` | created and pushed by the owner, who asked the session to score |
+| 2026-12-26 | ADR 0002 (question 6 of `PLAN.md`) | accepted (date recorded in the ADR) |
+| - | Code, tests, `stream-v1`, method tables, `README.md`, `DECISIONS.md`, `TALK.md`, ADR 0001, `validation/claims.yaml` | not reviewed yet |
 
 Decided by the owner on 2026-12-25 (defaults of `PLAN.md`, table "Rozhodnutí před tagem"):
 
@@ -41,7 +51,7 @@ Still open:
 
 - D. How `19-monitor` is destroyed after the drills: not programmed until the owner approves a way.
 
-The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open too. ADR 0002 stays Proposed.
+Questions 8 and 9 of `PLAN.md` ("Otevřené otázky") are open too. Question 6 is answered by the accepted ADR 0002.
 
 ## Data and results so far
 
@@ -62,6 +72,10 @@ The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open t
 | One budget rule over pooled batches | the unit is the stream; both rules must hold |
 | The per-test level of the brief beside the CUSUM | the monitor would exceed its calibration target |
 | `river` detectors in the required part | optional baselines only (SHOULD) |
+| Invoking the monitor from the drill workflow | does not test the schedule and needs one more permission (ADR 0002) |
+| Reading metrics with `GetMetricData` | always charged (ADR 0002) |
+| A GitHub environment with an approval for every drill run | listed as rejected in ADR 0002 |
+| Writing the result before sending the metrics | a crash in between would lose the metrics; at-least-once delivery is accepted |
 
 ## Errors found in the plan and how they were fixed
 
@@ -93,11 +107,12 @@ The other open questions of `PLAN.md` ("Otevřené otázky": 6, 8, 9) are open t
 
 - Probe, apply of `19-monitor`, live drills, teardown: not run (owner steps).
 - Cost: not measured.
-- `ci/offline.sh` as a whole: passed on 2026-12-26 in a copy on the WSL disk (519 tests, 477 s); not yet on GitHub.
+- `ci/offline.sh` as a whole: passed on 2026-12-26 in a copy on the WSL disk (519 tests, 477 s). On GitHub the job
+  `brief-19` passed for `1ded01c`, while the `ci` run as a whole failed (`handover/README.md`).
 
 ## Deviations
 
-Changes after the tag go to `plan/deviations.md`. No plan is tagged yet, so that table is empty. Intended
+Changes of the plan after the tag `plan-b19-v1` go to `plan/deviations.md`; that table has no row. Intended
 differences from the brief are listed in `PLAN.md`. Known deviations before the tag:
 
 - **Model hash mismatch fails closed.** `CLAUDE.md` says that the rules answer when a model digest differs

@@ -51,13 +51,20 @@ def inputs(tmp_path_factory):
     return folder
 
 
-@pytest.fixture
-def copy(tmp_path, inputs):
-    root = tmp_path / "copy"
+@pytest.fixture(scope="module")
+def template(tmp_path_factory, inputs):
+    """The files of a copy, read from the working tree once (slow on a Windows mount)."""
+    root = tmp_path_factory.mktemp("template")
     shutil.copytree(ROOT / "b19_monitor", root / "b19_monitor", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(ROOT / "fixtures" / "stub", root / "fixtures" / "stub")
     shutil.copytree(inputs, root / "plan")
     return root
+
+
+@pytest.fixture
+def copy(tmp_path, template):
+    """A fresh copy for each test, which the test may change."""
+    return Path(shutil.copytree(template, tmp_path / "copy"))
 
 
 def run(root):

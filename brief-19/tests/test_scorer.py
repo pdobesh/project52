@@ -59,8 +59,12 @@ def test_lines_follow_the_contract():
     loaded = model()
     lines = scorer.score_tasks(loaded, tasks, TASKSET)
     contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    # One validator for all lines: jsonschema.validate would check the schema again for each of them.
+    cls = jsonschema.validators.validator_for(contract)
+    cls.check_schema(contract)
+    validator = cls(contract)
     for line in lines:
-        jsonschema.validate(line, contract)
+        validator.validate(line)
     first = lines[0]
     assert first["request_id"] == hashlib.sha256(
         f"{TASKSET}/request/{tasks[0]['task_id']}".encode()
@@ -72,7 +76,7 @@ def test_lines_follow_the_contract():
     assert len({line["request_id"] for line in lines}) == len(lines)
     for bad in ({"split": "drift"}, {"p_max": 1.2}, {"request_id": "0" * 15}, {"source": "sim"}):
         with pytest.raises(jsonschema.ValidationError):
-            jsonschema.validate(dict(first, **bad), contract)
+            validator.validate(dict(first, **bad))
 
 
 def test_missing_feature_is_an_error():
