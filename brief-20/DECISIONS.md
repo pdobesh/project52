@@ -100,3 +100,15 @@ hashed by the plan changed (`plan_sha256` is the same). Open findings are listed
 
 **Stopped.** The owner stopped further checks; the acceptance audit, the live dry run and the replay record were
 not finished.
+
+## 2026-12-26: guards before a live run, plan hashes, drills
+
+**Written by the coding agent** (subagents of one session, not reviewed by the owner). Both live suites refuse an
+unfilled plan, a missing tag or a plan other than the tagged one. The plan hashes now bind `b20_exec/contract.py`
+and the measurement code, and `tools/plan_hash.py fill` writes them. `tools/freeze_agent.py` writes and checks the
+agent freeze file. A drill run first asks the analyst to run a harmless program and writes no line if it cannot.
+`tools/teardown.sh` accepts that the drills workflow is not installed yet. The runbook gives single steps with an
+expected result and a stop condition.
+
+**Owner.** Asked whether `handover/sandbox-drills.yml` may become `.github/workflows/sandbox-drills.yml`, the owner
+answered "Ano, smí". The workflow waits for the ADR 0002 row of Brief 16 and is not created yet.

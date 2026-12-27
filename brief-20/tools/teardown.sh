@@ -30,11 +30,18 @@ else
     bad "the switch is not readable"
 fi
 
-if running=$("$gh" run list --workflow sandbox-drills.yml --json status \
-    --jq '[.[] | select(.status != "completed")] | length' 2> /dev/null); then
-    [ "${running//$'\r'/}" = 0 ] || bad "sandbox-drills.yml is running"
+# While the workflow is only a draft in handover/, GitHub does not know it and has no run of it to list.
+if workflows=$("$gh" workflow list --all --limit 200 --json path --jq '.[].path' 2> /dev/null); then
+    if ! grep -qxF .github/workflows/sandbox-drills.yml <<< "${workflows//$'\r'/}"; then
+        echo "note: sandbox-drills.yml is not installed on GitHub, so there is no run of it to check"
+    elif running=$("$gh" run list --workflow sandbox-drills.yml --json status \
+        --jq '[.[] | select(.status != "completed")] | length' 2> /dev/null); then
+        [ "${running//$'\r'/}" = 0 ] || bad "sandbox-drills.yml is running"
+    else
+        bad "the runs of sandbox-drills.yml are not readable"
+    fi
 else
-    bad "the runs of sandbox-drills.yml are not readable"
+    bad "the workflows on GitHub are not readable"
 fi
 
 # The evidence must be in Git before the functions that made it are gone.

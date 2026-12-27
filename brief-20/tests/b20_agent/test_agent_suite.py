@@ -4,6 +4,7 @@ call. No AWS, no model, no program is executed.
 
 import hashlib
 import json
+import subprocess
 
 import pytest
 
@@ -304,3 +305,55 @@ def test_the_written_freeze_passes_its_own_check(tmp_path):
     path.write_text(json.dumps(freeze_agent.freeze(CONFIG, {"agent-smoke": "1" * 64}, packages, "abc1234")),
                     "utf-8")
     assert run_suite.check_freeze(path, CONFIG, "agent-smoke", "1" * 64)[1] == packages
+
+
+# The plan and its tag
+
+PLAN = run_suite.PLAN_PATH
+
+
+def fake_git(tagged: str | None):
+    def git(*args):
+        if tagged is None:
+            raise subprocess.CalledProcessError(128, "git")
+        return tagged if args[0] == "show" else ""
+    return git
+
+
+def test_the_tag_must_exist_and_name_the_same_plan():
+    text = PLAN.read_text("utf-8")
+    plan = run_suite.check_tag(PLAN, git=fake_git(text))
+    assert plan["tag"] == "plan-b20-v1"
+    for tagged, words in ((None, "is missing"), (text.replace("alpha: \"0.05\"", "alpha: \"0.10\""), "differs")):
+        with pytest.raises(run_suite.NotReady, match=words):
+            run_suite.check_tag(PLAN, git=fake_git(tagged))
+
+
+def test_an_unfilled_field_is_refused(tmp_path):
+    path = tmp_path / "analysis-plan-v1.yaml"
+    path.write_text(PLAN.read_text("utf-8").replace("source: measured", "source: TO_FILL later"), "utf-8")
+    with pytest.raises(run_suite.NotReady, match="not filled: source"):
+        run_suite.check_tag(path, git=fake_git(path.read_text("utf-8")))
+
+
+def test_the_contrast_refuses_a_plan_that_differs_from_the_files():
+    plan = run_suite.check_tag(PLAN, git=fake_git(PLAN.read_text("utf-8")))
+    taskset = run_suite.file_sha256(BRIEF / CONFIG["suites"]["agent-contrast"]["taskset"] / "SHA256SUMS")
+    run_suite.check_plan_inputs(plan, CONFIG, "agent-contrast", taskset)
+    for name, change in (("inputs.taskset_sha256", {"taskset": "1" * 64}),
+                         ("agent.inference", {"config": {**CONFIG, "temperature": 0.4}}),
+                         ("analyses.contrast.trials", {"config": {**CONFIG, "suites": {"agent-contrast": {
+                             **CONFIG["suites"]["agent-contrast"], "trials": 1}}}})):
+        with pytest.raises(run_suite.NotReady, match=name):
+            run_suite.check_plan_inputs(plan, change.get("config", CONFIG), "agent-contrast",
+                                        change.get("taskset", taskset))
+    wrong = {**plan, "code": {**plan["code"], "grader_tree_sha256": "0" * 64}}
+    with pytest.raises(run_suite.NotReady, match="code.grader_tree_sha256"):
+        run_suite.check_plan_inputs(wrong, CONFIG, "agent-contrast", taskset)
+
+
+def test_the_side_records_are_kept_with_the_run(world):
+    suite, fake, attempts = start(*world)
+    assert suite.run(attempts) == 0
+    kept = [json.loads(body) for name, body in fake.store.items() if name.startswith("side/")]
+    assert len(kept) == len(attempts) and {d["run_id"] for d in kept} == {RUN_ID}

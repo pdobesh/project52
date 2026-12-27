@@ -79,19 +79,126 @@ A later change is a new plan version and a row in `plan/deviations.md`.
 
 ## 3. Deploy `20-sandbox` (manual test 2: go)
 
-Deployment 1 needs: a "go" of manual test 2, room for the VPC (check above), the bootstrap, `16-base`, the frozen set.
-Deployment 2 comes after the tag and changes the analyst only. Any further one is a deviation in
-`DECISIONS.md`. A merge to `main` starts `terraform.yml`:
+**What deployment 1 needs:** the room for one more VPC (check above), the bootstrap (step 1), `16-base` applied
+and the profile `rl-ds-operator` (`brief-16/docs/runbook-first-push.md`, step 10).
+The frozen set is already on `main`. The stack folder is on `main` too, so
+**every run of `terraform.yml` after `16-base` offers to apply it**; reject until these conditions hold.
+
+**Cost** (estimates; unit prices not checked against the price list):
+
+|What|USD|
+|---|---|
+|Stack with no calls, per month|about 0.01: two zips in S3 (about 86 MB for each build that was applied) and logs. VPC, subnet, security group, idle functions and a standard parameter have no hourly price|
+|Steps 3.4 to 3.6, once|below 0.01|
+|All sandbox runs of the brief (7,560 of them, 2.5 GB billed)|1.6 at 5 s each, 3.2 at 10 s, 9.4 at 30 s. Plan about 5, cap 7|
+
+Do the steps one at a time. If a stop condition holds, do not go on; tell the session what you saw.
+
+### 3.1 Start the run
 
 ```bash
 cd /mnt/c/pokusy/project52
+gh.exe workflow run terraform.yml --ref main
 gh.exe run list --workflow terraform.yml --limit 3
 gh.exe run view <run id> --web
 ```
 
-Read the masked plan of `plan-20-sandbox` (created, changed, destroyed) and the monthly cost estimate. Approve
-the environment `ds` in the browser only if they match what the session told you. Note the measured run time of
-one sandbox call from the demo (PLAN step 9): the estimate of the live run depends on it.
+Expected: the job `build` is green (about 5 minutes for the two zips of this brief, built twice) and prints one
+SHA-256 for `analyst` and one for `sandbox`. **Write both down.** Then `plan-20-sandbox` runs; it may first wait
+until you have approved or rejected the earlier stacks, one at a time.
+**Stop** when `build` fails (no stack of any brief can be planned then) or `plan-20-sandbox` fails.
+
+### 3.2 Read the plan of `plan-20-sandbox`
+
+Expected: **8 to add, 0 to change, 0 to destroy**: `aws_vpc`, `aws_subnet`, `aws_security_group`, two
+`aws_cloudwatch_log_group`, two `aws_lambda_function` (`rl-ds-sandbox`, `rl-ds-analyst`) and
+`aws_ssm_parameter` with the value `false`.
+**Stop** (reject) on any change or destroy, on an internet or NAT gateway, endpoint, route, security group rule,
+IAM resource, function URL or permission, when `rl-ds-sandbox` has no `vpc_config` or has environment variables,
+or when an account ID is visible in the log. If one is visible, delete the logs of that run on its page in GitHub
+(the log is public) before anything else.
+
+### 3.3 Approve `ds` for `apply-20-sandbox` only
+
+Expected: the job is green; it uploads the two zips to `packages/20-sandbox/` and applies the saved plan.
+**Stop** when it fails. Do not clean up by hand: what was created stays in the state and the next run goes on.
+`VpcLimitExceeded` means no room for the VPC. To give up, destroy the stack (step 8).
+
+### 3.4 Check what stands (read only)
+
+```bash
+cd /mnt/c/pokusy/project52
+ro() { WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe --region eu-north-1 --output text "$@" | tr -d '\r'; }
+ro lambda get-function-configuration --function-name rl-ds-sandbox \
+  --query "[State, MemorySize, Timeout, length(VpcConfig.SubnetIds)]"
+ro lambda get-function-configuration --function-name rl-ds-analyst --query "[State, MemorySize, Timeout]"
+ro ec2 describe-security-groups --filters Name=tag:ManagedBy,Values=20-sandbox \
+  --query "SecurityGroups[].[length(IpPermissions), length(IpPermissionsEgress)]"
+vpc=$(ro ec2 describe-vpcs --filters Name=tag:ManagedBy,Values=20-sandbox --query "Vpcs[0].VpcId")
+ro ec2 describe-route-tables --filters "Name=vpc-id,Values=$vpc" --query "RouteTables[].Routes[].GatewayId"
+ro ssm get-parameter --name /rl/ds/agent/enabled --query Parameter.Value
+```
+
+Expected, line by line: `Active 2048 60 1`; `Active 512 90`; `0 0`; `local`; `false`.
+**Stop** on anything else and leave the switch `false`.
+
+### 3.5 The call with the switch off is refused
+
+Run the demo from the commit that was deployed (`git.exe log -1 --oneline origin/main`); another executor
+contract is refused. The question is the first of `analysis-v1`.
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+demo() { WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator ../.venv/Scripts/python.exe -m b20_exec.run \
+  --backend lambda --question 0374c2245620c4c2 --script reference "$@"; echo "exit=$?"; }
+demo
+```
+
+Expected: `refused: switch_off` and `exit=3`.
+**Stop** on any other output; `exit=4` means a missing profile, role or function.
+
+### 3.6 One real call, then switch off again
+
+First the same question on `local` (no AWS):
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+PYTHONPATH=$HOME/.venvs/project52-site:.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 \
+  python3 -m b20_exec.run --backend local --question 0374c2245620c4c2 --script reference
+```
+
+Expected: `exit_status: ok` and a line `result_vars_sha256: <hash>`. A `timeout` here means a busy machine: run it
+again when nothing else runs. Then, with that hash (`demo` is the function of step 3.5):
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+sw() { WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
+  --name /rl/ds/agent/enabled --value "$1" --overwrite; }
+sw true
+sleep 15
+demo --expect <hash> --repeat 5 --timing results/detail/demo-timing-lambda.json
+sw false
+```
+
+Expected: `exit_status: ok`, `exit=0` and the same hash as on `local`. **Run `sw false` also after a failure.**
+**Stop** on `exit=1` (the program did not end `ok`), `4` (AWS), `5` (manifest) or `6` (the backends differ). The
+timing file holds the run times. A median `duration_ms` above 15,000 needs your decision before the live run
+(Lambda alone would cost about 4.7 USD of the cap of 7).
+
+### 3.7 Deployment 2, after the tag
+
+The zips of deployment 1 already hold the whole analyst, the `dev` set included (the `dev_fresh` sets are for
+`local` only and are not packed). So deployment 2 changes something only when the code, contracts or sets of the
+package changed after deployment 1. Start a run as in 3.1 with the switch `false` and no drill or queue running.
+
+- `plan-20-sandbox` shows no changes: there is no deployment 2. Note that in `DECISIONS.md`.
+- It changes **only** `rl-ds-analyst` (1 to change): approve, then repeat 3.4 to 3.6.
+- **Stop** (reject) when it changes `rl-ds-sandbox` or anything else. The `sandbox` hash then differs from the one
+  of deployment 1: a changed source, or a new runner image with another `strip` or `zlib`. Applying it needs a
+  row in `DECISIONS.md` and a new demo.
+
+Every further deployment is a deviation in `DECISIONS.md`. Relations, `replay` and a refused contract cannot be
+called with the demo command; on Lambda they stay unverified until the drills and the live run.
 
 ## 4. Drills
 

@@ -1,7 +1,10 @@
 """The live suites of Brief 20: agent-smoke and agent-contrast. Every model call goes through evalqueue.
 
 Before the first call the hashes of the prompt and of the configuration are compared with
-`agent-freeze-v1.json`, the task set with its SHA256SUMS. Nothing of a question, an answer or a score is
+`agent-freeze-v1.json`, the task set with its SHA256SUMS. A live suite needs a filled plan that equals the one at its tag
+(`plan-b20-v1`), so the checkout needs tags and history; `agent-contrast` also needs every input of the plan
+to equal the files. `agent-smoke` runs on development questions, which the inputs of the plan do not name.
+Nothing of a question, an answer or a score is
 printed: the log of the job is public.
 
 `--dry-run` does every check that needs no AWS and calls nothing.
@@ -10,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -18,7 +23,7 @@ from pathlib import Path
 import evalqueue
 from evalqueue import EXIT_CAP, EXIT_DONE, EXIT_REFUSED, Attempt, ModelCallError, Queue, QueueError
 
-from b20_agent import loop, rows, view
+from b20_agent import loop, rows, tools, view
 from b20_agent.analyst import Analyst, AnalystRefused, LambdaTransport
 from evals import agent_wiring
 
@@ -106,6 +111,82 @@ def plan_sha256(path: Path) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _plan_tool():
+    """tools/plan_hash.py, loaded by path: the job of evals-live.yml has no tools/ of this brief on its path."""
+    spec = importlib.util.spec_from_file_location("b20_plan_hash", BRIEF / "tools" / "plan_hash.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def git_output(*args) -> str:
+    return subprocess.run(["git", *args], cwd=BRIEF, capture_output=True, check=True,
+                          timeout=120).stdout.decode("utf-8")
+
+
+def check_tag(path: Path, git=git_output) -> dict:
+    """The plan is filled and is the one at its tag, which the checked out commit contains."""
+    if not path.is_file():
+        raise NotReady("the analysis plan is missing")
+    tool = _plan_tool()
+    try:
+        plan = tool.load_plan(path)
+    except tool.PlanError as error:
+        raise NotReady(f"the analysis plan cannot be read: {error}") from None
+    missing = tool.unfilled(plan)
+    if missing:
+        raise NotReady("the plan is not filled: " + ", ".join(missing))
+    tag = f"plan-b20-v{plan.get('version')}"
+    if plan.get("tag") != tag:
+        raise NotReady(f"the plan does not name the tag {tag}")
+    try:
+        tagged = git("show", f"refs/tags/{tag}:./plan/{path.name}")
+        git("merge-base", "--is-ancestor", f"refs/tags/{tag}^{{commit}}", "HEAD")
+    except (OSError, subprocess.SubprocessError):
+        raise NotReady(f"the tag {tag} is missing, or is not in the history of this checkout "
+                       "(it must be fetched with tags and full history)") from None
+    if tool.canonical(tool.parse_plan(tagged)) != tool.canonical(plan):
+        raise NotReady(f"the plan differs from the one tagged {tag}")
+    return plan
+
+
+def check_plan_inputs(plan: dict, config: dict, suite: str, taskset_sha256: str, root: Path = BRIEF) -> None:
+    """Every hash and setting that the plan names for the contrast, against the files of this checkout."""
+    def digest(*parts) -> str | None:
+        path = root.joinpath(*parts)
+        return file_sha256(path) if path.is_file() else None
+
+    spec = config["suites"][suite]
+    contrast = plan["analyses"]["contrast"]
+    agent = plan["agent"]
+    described = {"tools": tools.schemas(), "descriptions": tools.DESCRIPTIONS}
+    actual = {
+        "inputs.taskset_sha256": (plan["inputs"]["taskset_sha256"], taskset_sha256),
+        "inputs.fresh_tables_sha256": (plan["inputs"]["fresh_tables_sha256"], digest(spec["fresh"], "SHA256SUMS")),
+        "inputs.mutants_sha256": (plan["inputs"]["mutants_sha256"],
+                                  digest("results", "detail", "mutants-analysis-v1.ndjson")),
+        "inputs.lock_sha256": (plan["inputs"]["lock_sha256"], digest("requirements.txt")),
+        "agent.model_id": (agent["model_id"], config["model_id"]),
+        "agent.prompt_sha256": (agent["prompt_sha256"], view.prompt_sha256()),
+        "agent.tools_sha256": (agent["tools_sha256"],
+                               hashlib.sha256(view.canonical_json(described)).hexdigest()),
+        "agent.inference": (agent["inference"], {
+            "temperature": str(config["temperature"]), "top_p": str(config["top_p"]),
+            "max_tokens": config["max_tokens"], "tool_choice": config["tool_choice"]}),
+        "agent.max_calls_per_trial": (agent["max_calls_per_trial"], config["max_calls"]),
+        "analyses.contrast.trials": (contrast["trials"], spec["trials"]),
+        "analyses.contrast.call_cap.run": (contrast["call_cap"]["run"], spec["call_cap"]),
+    }
+    differ = [name for name, (planned, found) in actual.items() if planned != found]
+    try:
+        code = _plan_tool().code_hashes(root)
+    except (OSError, ValueError) as error:
+        raise NotReady(f"a file of the plan cannot be hashed: {type(error).__name__}") from None
+    differ += [f"code.{name}" for name, value in code.items() if plan["code"].get(name) != value]
+    if differ:
+        raise NotReady("the files differ from the plan: " + ", ".join(sorted(differ)))
+
+
 def config_hash(config: dict, suite: str, taskset_sha256: str, packages: dict) -> str:
     """Hash of everything that decides an answer or its grade."""
     value = {
@@ -174,6 +255,11 @@ class Suite:
     def note(self, detail: dict) -> None:
         detail = {"run_id": self.queue.settings.run_id, **detail}
         self.details.append(detail)
+        # The disk of the job is gone when it ends, so each record also goes to the run folder of the bucket.
+        # Not .ndjson and not detail/: pull_results.py reads those as result lines and probe fixtures.
+        name = (f"side/{self.queue.suite_id}-{detail['trial_no']}-{detail['task_id']}-"
+                f"{self.queue.settings.holder}-{len(self.details)}.json")
+        self.queue.backend.put_once(name, (json.dumps(detail, sort_keys=True) + "\n").encode())
         if self.detail_path is not None:
             self.detail_path.parent.mkdir(parents=True, exist_ok=True)
             with self.detail_path.open("a", encoding="utf-8", newline="\n") as file:
@@ -293,6 +379,9 @@ def prepare(args, config) -> dict:
     if len(taskset["tasks"]) != suite["questions"]:
         raise NotReady(f"the task set has not {suite['questions']} questions")
     computed, packages = check_freeze(FREEZE_PATH, config, args.suite, taskset["sha256"])
+    plan = check_tag(PLAN_PATH)
+    if args.suite == "agent-contrast":
+        check_plan_inputs(plan, config, args.suite, taskset["sha256"])
     only = None if args.attempts is None else json.loads(args.attempts.read_text(encoding="utf-8"))
     return {"taskset": taskset, "plan_sha256": plan_sha256(PLAN_PATH), "config_hash": computed,
             "packages": packages, "attempts": attempts_for(taskset, suite["trials"], only),

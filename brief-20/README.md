@@ -161,8 +161,8 @@ a rerun ([`PLAN.md`](PLAN.md)).
 
 - Screening dropped candidates, and the naive script was graded wrong on some of the kept null questions;
   the screening block above gives the counts and reasons.
-- No acceptance check is met: each record in [`validation/claims.yaml`](validation/claims.yaml) says
-  "not met". That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
+- 2 of 8 acceptance checks are met, both offline only (AC3 inert role and closed stack, AC6 switch and
+  seventh call); 6 are not met. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
   draft framework; no regulated use; synthetic data.
 - Failures of the layer, of the agent and of the drills: not run.
 

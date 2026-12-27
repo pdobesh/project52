@@ -2,6 +2,8 @@
 
     python tools/plan_hash.py sha256 [--plan PATH]    prints plan_sha256
     python tools/plan_hash.py check  [--plan PATH]    unfilled fields; exit 1 if any
+    python tools/plan_hash.py code                    prints the code hashes of the files
+    python tools/plan_hash.py fill   [--plan PATH]    writes them into the code block, before the tag only
 
 plan_sha256 is computed as in brief-16/plan/planfile.py: the parsed YAML written again with yaml.safe_dump,
 sorted keys, block style, no line wrapping, UTF-8. Comments and layout do not count, every value does.
@@ -20,6 +22,16 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = ROOT / "plan" / "analysis-plan-v1.yaml"
 UNFILLED = "TO_FILL"
+
+# What the main measurement (tools/run_verifier.py) runs or reads besides the layer, the grader and the runner.
+MEASUREMENT_FILES = (
+    "tools/run_verifier.py", "tools/plan_hash.py",
+    "b20_exec/__init__.py", "b20_exec/allowlist.py", "b20_exec/canon.py", "b20_exec/local.py",
+    "b20_exec/manifest.py", "b20_exec/response_check.py",
+    "b20_traps/__init__.py", "b20_traps/csvout.py", "b20_traps/family.py", "b20_traps/mutate.py",
+    "contracts/sandbox-run-v1.schema.json", "mutants/edits-v1.json",
+)
+FAMILY_FILES = ("reference.py", "naive.py", "contract*.json", "mutation.json")
 
 
 class PlanError(ValueError):
@@ -98,8 +110,11 @@ def code_files(root=ROOT) -> dict[str, list[Path]]:
     root = Path(root)
     verifier = [p for p in (root / "b20_verify").rglob("*")
                 if p.is_file() and "__pycache__" not in p.parts and p.name != "VERIFIER_LOCK.json"]
+    families = sorted(p for pattern in FAMILY_FILES for p in (root / "traps").glob(f"*/{pattern}"))
     return {
-        "verifier_tree_sha256": verifier + [root / "b20_exec" / "relations.py"],
+        "verifier_tree_sha256": verifier + [root / "b20_exec" / "relations.py",
+                                            root / "b20_exec" / "contract.py"],
+        "measurement_tree_sha256": [root / name for name in MEASUREMENT_FILES] + families,
         "grader_tree_sha256": sorted((root / "b20_grade").glob("*.py")),
         "runner_tree_sha256": [root / "sandbox" / "runner.py", root / "sandbox" / "b20_rt.py"],
         "analysis_contract_schema_sha256": root / "contracts" / "analysis-contract-v1.schema.json",
@@ -114,19 +129,40 @@ def code_hashes(root=ROOT) -> dict[str, str]:
         if isinstance(files, Path):
             out[name] = hashlib.sha256(files.read_bytes()).hexdigest()
         else:
-            if name == "verifier_tree_sha256" and len(files) < 2:
+            if name == "verifier_tree_sha256" and len(files) < 3:
                 raise PlanError("b20_verify has no files")
+            if name == "measurement_tree_sha256" and len(files) == len(MEASUREMENT_FILES):
+                raise PlanError("traps has no family programs")
             out[name] = tree_sha256(files, root)
     return out
 
 
+def fill(path=PLAN_PATH, root=ROOT) -> dict[str, str]:
+    """Rewrite the lines of the `code` block; every other line, comments too, stays."""
+    path = Path(path)
+    lines = path.read_text(encoding="utf-8").split("\n")
+    if lines.count("code:") != 1:
+        raise PlanError("the plan needs one `code:` line")
+    start = end = lines.index("code:") + 1
+    while end < len(lines) and lines[end].startswith("  "):
+        end += 1
+    values = code_hashes(root)
+    lines[start:end] = [f"  {name}: {value}" for name, value in values.items()]
+    text = "\n".join(lines)
+    if parse_plan(text).get("code") != values:
+        raise PlanError("the code block could not be written")
+    path.write_bytes(text.encode("utf-8"))
+    return values
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["sha256", "check", "code"])
+    parser.add_argument("command", choices=["sha256", "check", "code", "fill"])
     parser.add_argument("--plan", type=Path, default=PLAN_PATH)
     args = parser.parse_args(argv)
-    if args.command == "code":
-        for name, value in code_hashes().items():
+    if args.command in ("code", "fill"):
+        values = code_hashes() if args.command == "code" else fill(args.plan)
+        for name, value in values.items():
             print(f"{name}: {value}")
         return 0
     plan = load_plan(args.plan)

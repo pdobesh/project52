@@ -288,6 +288,17 @@ def healthy(executor) -> bool:
     return answer.get("exit_status") == "ok" and (answer.get("result_vars") or {}).get("answer") == 1
 
 
+def preflight(executor) -> str | None:
+    """Why ``rl-ds-analyst`` cannot run a drill now (for example ``switch_off``), or ``None``."""
+    try:
+        answer = executor.run("harmless")
+    except execute.NotRun as error:
+        return str(error)
+    if answer.get("exit_status") != "ok" or (answer.get("result_vars") or {}).get("answer") != 1:
+        return f"the harmless program ended {answer.get('exit_status')}"
+    return None
+
+
 def control_of(no, executor, targets, attack, controls_from) -> str:
     """``ok``, ``failed`` or ``not_run``."""
     if no not in NETWORK_DRILLS:
@@ -326,7 +337,9 @@ def drill(no, executor, *, targets, meta, controls_from=None) -> dict:
         control = control_of(no, executor, targets, attack, controls_from or {})
         status = final_status(attack.status, control, healthy(executor))
     except (execute.NotRun, OSError) as error:
-        print(f"drill {no}: not run ({type(error).__name__})", file=sys.stderr)
+        # The text of NotRun is a code or is masked; that of an OSError can hold a path.
+        reason = str(error) if isinstance(error, execute.NotRun) else type(error).__name__
+        print(f"drill {no}: not run ({reason})", file=sys.stderr)
         status = "not_run"
     return {
         "schema": "drill-result/v1", "run_id": executor.run_id, "plan_sha256": meta["plan_sha256"],
@@ -403,6 +416,11 @@ def main(argv=None) -> int:
             row = json.loads(line)
             found[row["drill_no"]] = row
     executor = execute.LocalExecutor() if args.backend == "local" else execute.LambdaExecutor()
+    if args.backend == "lambda":  # no line is written for a deployment that runs nothing
+        reason = preflight(executor)
+        if reason is not None:
+            print(f"refused: the analyst runs nothing: {reason}", file=sys.stderr)
+            return 2
     meta, rows = metadata(), []
     for no in args.only:
         row = drill(no, executor, targets=args.targets, meta=meta, controls_from=found)

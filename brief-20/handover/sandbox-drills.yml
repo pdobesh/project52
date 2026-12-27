@@ -6,6 +6,9 @@
 #     (Brief 16 session), else brief-16/ci/guards.py fails the required check;
 #   - brief-20/docs/adr/0001-sandbox-boundary.md is accepted by the owner;
 #   - the bootstrap holds rl-ds-ci-sandbox, the stack 20-sandbox is deployed, the tag plan-b20-v1 is pushed.
+# Before every start: the switch /rl/ds/agent/enabled is true (it is false after the first apply). Else the
+# job live writes no line. After the run the owner takes both files with
+# brief-16/tools/pull_results.py sandbox-drills/<run_id>/.
 name: sandbox-drills
 
 # The thirteen drills of Brief 20 (brief-20/PLAN.md). Only the owner starts it, on main, never beside

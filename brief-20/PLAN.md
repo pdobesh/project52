@@ -450,10 +450,20 @@ Kontroly zastavil vlastník dřív, než všechny doběhly; akceptační audit, 
 
 **Opraveno:** strop sady platí i přes `--resume` (`suite-start.json` u běhu); výjimka vrstvy u agenta odpověď zablokuje (`LAYER-ERR`) místo opakování pokusu; hlavní měření odmítne jiné mutanty nebo kontrakty než z plánu, jiný výstup než `results/`, program, který neskončil `ok`, i zmrazenou sadu pod jiným `taskset_id`; otázka bez jediného řádku se v tabulce 2 vykáže jako vynechaná.
 
+**Vyřešeno v kódu 2026-12-26 (druhé kolo):**
+- `evals/run_suite.py`: obě živé sady i `--dry-run` odmítnou `TO_FILL`, chybějící tag `plan-b20-v1` (nebo tag mimo historii `HEAD`) a plán jiný než otagovaný; `agent-contrast` navíc jiné vstupy, hashe kódu nebo nastavení agenta. Checkout v `evals-live.yml` potřebuje `fetch-depth: 0` (požádána session Briefu 16).
+- `b20_exec/contract.py` je v `verifier_tree_sha256` i v novém `measurement_tree_sha256` (platí to i pro popis hashů v podrobných fázích). Plán doplňuje `tools/plan_hash.py fill`; po každé další změně hashovaného souboru se musí pustit znovu před tagem.
+
 **Otevřené, rozhodnout před tagem `plan-b20-v1`:**
-- `evals/run_suite.py` před živým během nekontroluje tag, `TO_FILL` ani vstupy plánu (checkout v CI je bez tagů).
-- `reference.py` není v žádném hashi a `b20_exec/contract.py` není ve stromech plánu.
-- Vrstva: nepoužitý `import random` v programu nechá z relací jen `permute_outcome` (`b20_exec/relations.py`). Oprava znamená nový zámek a nové ladění.
+- Vrstva: nepoužitý `import random` v programu nechá z relací jen `permute_outcome` (`b20_exec/relations.py`). Netýká se žádného ze 14 referenčních a naivních programů ani 48 mutantů, jen programů od modelu. Oprava znamená změnu `uses_random`, nový zámek, `plan_hash.py fill` a nové ladění.
+- Plán neváže `tools/make_tables.py` ani kód agentního ramene. Rozhodne vlastník.
+- `b20_exec.run` neumí zavolat kontrakt `relation`, `replay` ani `refused`, takže kontroly nasazení 2 nemají příkaz.
+- Živý běh porovná s manifestem jen balík sandboxu, ne analysta: před smoke pustit `tools/freeze_agent.py check`.
+- Vedlejší záznamy (`runs/brief-20/<run_id>/side/*.json`) `pull_results` nestahuje: stáhne je vlastník přes `aws s3 cp --recursive`, nebo to doplní Brief 16.
+- `agent-freeze-v1.json` se zapíše až po tagu, z hashů balíků z jobu `build` nasazení 2: `python3 tools/freeze_agent.py write --sandbox-package-sha256 <hex> --analyst-package-sha256 <hex>`.
+- AC8 nemá skript na kontrolu manifestu.
+- Nasazení 1 už má v balíku analysta vývojovou sadu i celý kód, takže nasazení 2 nic nezmění, pokud se nezmění zdroje balíku.
+- Lokální demo v rozbité WSL dvakrát skončilo na limitu 30 s; zopakovat.
 - Citlivostní analýza pro neúplné otázky není naprogramovaná (`tools/make_tables.py`).
 - Cache graderu má klíč (otázka, kód); nedeterministický program dostane první známku.
 
@@ -461,7 +471,7 @@ Kontroly zastavil vlastník dřív, než všechny doběhly; akceptační audit, 
 - Plán prvního nasazení má ukázat 8 vytvářených zdrojů, ne 10 jako fáze 3: výchozí route table a security group stack nespravuje.
 - `destroy` může selhat, pokud po Lambdě zůstane síťové rozhraní (`rl-ds-ci-apply` ho neumí smazat); osiřelá rozhraní maže vlastník. Nové právo by chtělo nové schválení.
 - Neověřeno: změna konfigurace funkce bez `VpcConfig` proti deny `B20SandboxInVpc`.
-- `tools/teardown.sh before` nejspíš selže, dokud `sandbox-drills.yml` není workflow.
+- `tools/teardown.sh before` už neselže, dokud `sandbox-drills.yml` není workflow (opraveno 2026-12-26).
 
 **Sandbox, neověřené:**
 - Program, který sám odpoví přes runtime API a zavolá `/next`, by mohl dostat další událost. Chce nácvik a rozhodnutí vlastníka.

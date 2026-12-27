@@ -1,7 +1,8 @@
 # Validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA draft framework;
 # no regulated use; synthetic data. A record without evidence is "not met". Paths are relative to brief-20.
 # `evidence` lists committed files that show a part of the record; `reason` says what is still missing.
-# A test file under `evidence` is not a recorded run of it.
+# A test file under `evidence` is not a recorded run of it; `recorded_run` names the run that counts:
+# a successful `ci` run of the public repository, with the commit it ran on.
 brief: 20
 claims:
   - id: B20-AC1
@@ -11,7 +12,8 @@ claims:
     evidence: []
     expected_evidence: [two manifests and their ev:exec IDs]
     status: not met
-    reason: No run on lambda yet; the stack is not applied.
+    reason: No run on lambda; the stack is not applied. No manifest of either backend is committed.
+    closed_by: Owner applies 20-sandbox (deployment 1) and runs the demo with --backend lambda.
   - id: B20-AC2
     requirement: The drill table has 13 lines per backend with evidence IDs; a line that is not blocked states its consequence.
     risk: An open channel of the sandbox goes unnoticed.
@@ -19,15 +21,17 @@ claims:
     evidence: []
     expected_evidence: [results/detail/drills-local.ndjson, results/detail/drills-local-heavy.ndjson, results/detail/drills-lambda.ndjson]
     status: not met
-    reason: No measured drill lines are committed.
+    reason: No measured drill lines are committed for either backend.
+    closed_by: Owner tags the plan, puts sandbox-drills.yml in place, starts it and ci.yml with heavy_brief=20.
   - id: B20-AC3
     requirement: The sandbox role has no action of S3, SSM, KMS or Bedrock, and the stack has no gateway, endpoint or egress rule.
     risk: A program of the model reaches data or a network.
     test: tests/bootstrap/test_b20_policies.py
     evidence: [tests/bootstrap/test_b20_policies.py, infra/20-sandbox/tests/stack.tftest.hcl]
     expected_evidence: [a run of the required check and of the Terraform tests]
-    status: not met
-    reason: The offline tests are written, but no run of the required check or of the Terraform tests is recorded.
+    status: met
+    recorded_run: {workflow: ci.yml, run_id: 51939658108, commit: 950057a}
+    reason: The jobs brief-20 (golden policies) and terraform-checks (terraform test) are part of this successful run. It says nothing about the deployed roles or stack.
   - id: B20-AC4
     requirement: Every committed seed has a correct reference and a naive script that behaves as screened; the first table has exact intervals and the count of questions with every mutant blocked.
     risk: The measuring tool itself is wrong.
@@ -35,23 +39,26 @@ claims:
     evidence: [results/detail/b20-screen-v1.json, fixtures/labsim/v1/analysis-v1/manifest.json]
     expected_evidence: [results/detail/b20-screen-v1.json, results/b20-verifier.ndjson, results/b20-scripts.ndjson]
     status: not met
-    reason: The set is frozen and its screen is committed, but the first table is not run and the plan is not tagged.
+    reason: The set is frozen and its screen committed (reference correct 100 of 100, naive trap 72 of 72 trap questions; the other 28 have no named trap, a deviation of PLAN.md from the brief). The first table is not run; no results file exists.
+    closed_by: Owner tags plan-b20-v1, then tools/run_verifier.py layer and scripts (no AWS, a session may run them).
   - id: B20-AC5
     requirement: The contrast ran from the tagged plan; every line carries plan_sha256; rl-ds-budget shows at most 3600 calls.
     risk: The analysis is chosen after the result is known.
-    test: tests/drills/test_drills_tools.py
+    test: tests/b20_agent/test_agent_suite.py
     evidence: []
     expected_evidence: [the tag plan-b20-v1, results/b20-agent-contrast.ndjson, the counter of rl-ds-budget]
     status: not met
-    reason: No live run; the plan is not tagged.
+    reason: No live run; the plan is not tagged. The offline test covers the call caps only, not the tag or the counter.
+    closed_by: Owner tags, deploys and starts evals-live.yml (agent-smoke, then agent-contrast), then reads rl-ds-budget.
   - id: B20-AC6
     requirement: With the switch off or unreadable the analyst refuses; a seventh model call is refused in code.
     risk: The agent runs when it must not, or without a bound on cost.
     test: tests/analyst/test_lambda_handlers.py
     evidence: [tests/analyst/test_lambda_handlers.py, tests/b20_agent/test_agent_loop.py, tests/b20_agent/test_agent_suite.py]
     expected_evidence: [a run of the required check]
-    status: not met
-    reason: The offline tests are written, but no run of the required check is recorded.
+    status: met
+    recorded_run: {workflow: ci.yml, run_id: 51939658108, commit: 950057a}
+    reason: These tests are part of the job brief-20 of this run. Shown offline only, not on the deployed function.
   - id: B20-AC7
     requirement: ci/offline.sh is green without AWS, and the four resource drills have evidence from the optional job on the same commit.
     risk: A regression of the sandbox or a grader is not seen.
@@ -59,7 +66,8 @@ claims:
     evidence: []
     expected_evidence: [a run of ci.yml, results/detail/drills-local-heavy.ndjson]
     status: not met
-    reason: No run of either job is recorded.
+    reason: The job brief-20 passed in ci run 51939658108, but it reports the replay as not run (no results/detail/recorded-scripts.ndjson), and the four resource drills and the grader test on the real runner (ci/heavy.sh) have no recorded run.
+    closed_by: After the tag a session records the scripts with tools/replay.py and commits them; owner pushes and starts ci.yml with heavy_brief=20 on the same commit.
   - id: B20-AC8
     requirement: No manifest of a program of the agent has the backend local.
     risk: Code written by a model runs outside the boundary.
@@ -67,4 +75,5 @@ claims:
     evidence: []
     expected_evidence: [a check of every manifest of the live run]
     status: not met
-    reason: No live run.
+    reason: No live run. No script checks the manifests of a run; the offline tests only show that local refuses a program of a model.
+    closed_by: Owner runs agent-contrast; then every manifest under exec/ is checked for backend lambda.
