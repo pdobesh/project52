@@ -66,6 +66,18 @@ def _select(x, y, groups):
 
 def fit(x, y, groups):
     """Return (final estimator, its candidate, out-of-fold rows as (fold, probabilities))."""
+    # The limit reaches only libraries that are loaded already, so both are imported before it.
+    import sklearn.ensemble  # noqa: F401
+    import sklearn.linear_model  # noqa: F401
+    from threadpoolctl import threadpool_limits
+
+    # One thread: on 3 000 rows the OpenMP threads of the boosting trees wait on each other (measured on
+    # a loaded laptop with 8 cores: 3367 s by default, 702 s with OMP_NUM_THREADS=1, the same model.onnx).
+    with threadpool_limits(limits=1):
+        return _fit(x, y, groups)
+
+
+def _fit(x, y, groups):
     import numpy as np
     x, y, groups = np.asarray(x, dtype=np.float32), np.asarray(y), np.asarray(groups)
     if set(y.tolist()) != set(range(len(CLASSES))):

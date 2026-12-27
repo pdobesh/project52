@@ -255,7 +255,7 @@ Rezerva Session A: asi 15 min.
     | `majority`, `rules`, `model` | `triage-v1`: `calibration`, `test` a `holdout` po 1 000 (z holdoutu jen veřejné task lines); `triage-llm-v1`: `calibration` a `test` po 200 | 3 × 3 400 = 10 200 |
     | `llm` | `triage-llm-v1`: `test`, 200 úloh, `trial_no` 1 až 3 | 600 |
 
-    Řádky ramene `llm` vznikají z živého běhu `scoreboard`. Když ještě neproběhl, soubor vyjde bez nich a doplní se novým předáním.
+    Řádky ramene `llm` vznikají z živého běhu `scoreboard`. Připojují se jen před prvním commitem předávaného souboru. Když do té doby běh není stažený, soubor zůstane natrvalo bez nich (Brief 18 připíná hash celého souboru).
     Od předávky do skórování holdoutu v Briefu 18 se nevydává jiný model: Brief 18 podmiňuje použití predikcí tím, že jejich `artefact_sha256` odpovídá `alias#live`. Výjimka je nácvik v kroku 15, který alias dočasně mění a na konci vrátí; Brief 18 proto smí `alias#live` číst až po něm.
     Kontrola: `artefact_sha256` u ramene `model` se rovná položce `alias#live`; klíč `taskset_sha256`, `task_id`, `arm`, `trial_no` je jedinečný; u ramene `model` má `p` vždy šest čísel v pořadí tříd z interfaces §4 a třída s největším `p` se rovná `pred`, u ostatních ramen je `p` null; soubor vznikne jen při `state` = `live` a do Gitu jde přes `release-log/<run_id>/`; skript nemá žádný vstup s labely a leak test projde. `DECISIONS.md` potvrdí, že model, pravidla, p0 ani práh kaskády nepoužily labely zbylých 800 kalibračních úloh.
 

@@ -71,7 +71,7 @@
       "requirement": "after the drill alias#live points to the artefact that produced predictions-v1",
       "risk": "the holdout score belongs to another model",
       "test": "tests/test_release_jobs.py (offline); final check of the live drill job",
-      "evidence": "handover/predictions-v1.ndjson",
+      "evidence": "results/detail/b17-alias-after-drill.json",
       "status": "not met"
     },
     {

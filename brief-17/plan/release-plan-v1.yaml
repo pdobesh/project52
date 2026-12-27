@@ -21,7 +21,7 @@
   },
   "golden": {
     "path": "handover/golden-ids-v1.txt",
-    "sha256": "TO_FILL when the list is drawn",
+    "sha256": "fc71fc466c8f3bbdbfe097c73ec0c0ef5ad56dc3a430c904ea277fb4d315ff79",
     "n": 200,
     "pool": "sorted task_id of calibration of triage-v1, without labels",
     "draw": "seed_for(20270101, triage, triage-v1, golden, 0), choice without replacement"

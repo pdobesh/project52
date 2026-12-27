@@ -30,8 +30,11 @@ class PlanTest(unittest.TestCase):
 
     def test_placeholders_block_a_live_run(self):
         found = planfile.problems(PLAN)
-        self.assertIn("unfilled field: golden.sha256", found)
+        self.assertNotIn("unfilled field: golden.sha256", found)
         self.assertIn("unfilled field: tasksets.triage-v1.taskset_sha256", found)
+        self.assertIn("unfilled field: tasksets.triage-llm-v1.taskset_sha256", found)
+        golden = (ROOT / "handover" / "golden-ids-v1.txt").read_bytes()
+        self.assertEqual(PLAN["golden"]["sha256"], hashlib.sha256(golden).hexdigest())
         self.assertNotIn("rules file differs from the plan", found)
 
     def test_open_proposals_are_marked(self):
