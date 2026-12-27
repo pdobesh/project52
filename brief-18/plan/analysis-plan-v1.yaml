@@ -28,7 +28,7 @@ tasksets:
     taskset_sha256: "2229f9a450a467759080eec6c6508d811bfc94f86ce99a2fae99aae0085047c3"
   golden_ids:
     path: ../brief-17/handover/golden-ids-v1.txt
-    sha256: TO_FILL when Brief 17 has drawn the golden list
+    sha256: "fc71fc466c8f3bbdbfe097c73ec0c0ef5ad56dc3a430c904ea277fb4d315ff79"
     n: 200
     use: Their scores set the cut-offs. Brief 18 never uses their labels, and they are left out of the certificate.
 
