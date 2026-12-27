@@ -168,10 +168,17 @@ the simulated row for an automated share of 0.20 shows how many to expect.
 
 ## 6. Cost
 
-Planned: 1,600 samples and at most 150 smoke calls, cap 2,000 calls. The brief plans about 0.7 USD for the calls
-(an estimate from third-party token prices) and caps them at 2 USD. The stack `18-decide` is estimated at about
-0.37 USD a month, without S3, DynamoDB and log storage, whose prices are not in the reference; neither figure is
-measured.
+Planned: 1,600 samples and at most 150 smoke calls, cap 2,000 calls; the brief caps the calls at 2 USD. Both
+figures below are estimates, not measurements, from list prices for `eu-north-1` in the public AWS Price List
+files, read on 2026-12-26.
+
+- **Calls, once:** about 0.12 USD for 1,750 calls at an assumed 800 input and 60 output tokens; about 0.43 USD for
+  2,000 calls at 2,500 and 200. Nova Lite: 0.065 USD per million input tokens, 0.26 per million output tokens.
+  The brief planned about 0.7 USD.
+- **Stack `18-decide`, a month of 30 days:** about 0.40 to 0.70 USD. S3 list requests of the audit, one a run,
+  0.22 (0.005 USD per 1,000); Lambda 0.08 (43,200 runs, 512 MB, an assumed 0.2 s idle; 0.0000166667 USD per
+  GB-second, 0.20 per million requests); the alarm 0.10; the custom metric up to 0.30, billed only for hours with
+  data. Not counted: replays and drills, DynamoDB, log and object storage, expected to be a few cents.
 
 <!-- BEGIN table:cost -->
 Source: `measured`. Sums of `cost_usd` in the result lines.
