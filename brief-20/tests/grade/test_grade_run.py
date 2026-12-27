@@ -108,3 +108,28 @@ def test_timing_and_no_account_id(world, tmp_path, capsys):
     with pytest.raises(BackendError) as caught:
         LambdaRunner(Failing()).invoke({})
     assert account not in str(caught.value) and "<ACCT>" in str(caught.value)
+
+
+@pytest.mark.parametrize("relation", ["dup_rows", "replay"])
+def test_a_relation_and_a_replay_on_local(world, relation):
+    pytest.importorskip("jsonschema")
+    seen = []
+
+    def fake(**request):
+        seen.append(request)
+        return response(replay_ok=relation == "replay" or None)
+
+    plain = []
+    code = run.main(["--backend", "local", "--question", QID, "--script", "reference",
+                     "--relation", relation],
+                    runner=lambda *a: plain.append(a) or response(), run_local=fake, **world)
+    assert code == 0
+    assert seen[0]["relation"] == relation and seen[0]["dictionary"] == {} and seen[0]["model_id"] is None
+    assert len(plain) == (relation == "replay")  # the first run of a replay is an ordinary one
+    expected = canon.result_vars_sha256(RESULT) if relation == "replay" else None
+    assert seen[0].get("replay_result_sha256") == expected
+
+
+def test_an_invalid_contract_has_no_local_check(world):
+    assert run.main(["--backend", "local", "--question", QID, "--script", "reference",
+                     "--invalid-contract"], runner=lambda *a: None, **world) == 2

@@ -32,6 +32,9 @@ if [ -n "$(find . -path ./.scratch -prune -o \( -name '*.pkl' -o -name '*.pickle
   exit 1
 fi
 
+# The cases of the live-call contract against the queue of Brief 16, which evals/run_suite.py uses unwrapped
+step "$python" -m evalqueue.contract
+
 # Unit, contract, limit, policy, grader and leak tests
 step "$python" -m pytest -q -p no:cacheprovider tests --ignore=tests/grade/test_grade_real.py
 

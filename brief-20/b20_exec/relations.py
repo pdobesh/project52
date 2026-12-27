@@ -137,19 +137,37 @@ def _is_dimensionless(unit):
 # ---------------------------------------------------------------- planning (no table needed)
 
 def uses_random(code):
-    """True when the program draws random numbers (its repeats on changed data are not comparable)."""
+    """True when the program draws random numbers (its repeats on changed data are not comparable).
+
+    An import alone does not count: the imported name has to be read, or the program has to reach a
+    random attribute. A star import of a random module cannot be followed and counts.
+    """
     try:
         tree = ast.parse(code)
     except SyntaxError:
         return False
+    bound = set()  # names under which an import makes a source of randomness reachable
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            if any(a.name == "random" or a.name.startswith("numpy.random") for a in node.names):
-                return True
+            for a in node.names:
+                if a.name == "random":
+                    bound.add(a.asname or a.name)
+                elif a.name.startswith("numpy.random") and a.asname:
+                    bound.add(a.asname)  # without "as" a use reads numpy.random, seen below
         elif isinstance(node, ast.ImportFrom):
-            if node.module in ("random", "numpy.random"):
-                return True
-            if node.module in ("b20_rt", "numpy") and any(a.name in ("rng", "random") for a in node.names):
+            for a in node.names:
+                if node.module in ("random", "numpy.random"):
+                    if a.name == "*":
+                        return True
+                    bound.add(a.asname or a.name)
+                elif node.module in ("b20_rt", "numpy"):
+                    if a.name in ("rng", "random"):
+                        bound.add(a.asname or a.name)
+                    elif a.name == "*":
+                        bound.update(("rng", "random"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            if node.id in bound and isinstance(node.ctx, ast.Load):
                 return True
         elif isinstance(node, ast.Attribute):
             if node.attr in ("rng", "random", "default_rng", "sample"):

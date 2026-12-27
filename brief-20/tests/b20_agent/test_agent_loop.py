@@ -271,6 +271,13 @@ def test_ordinary_long_strings_are_not_taken_for_a_key():
     assert [view.redact(text) for text in ordinary] == ordinary
 
 
+def test_a_secret_key_without_a_digit_is_removed():
+    secret = "AbCd/+eFgH" * 4  # a shape only, no key of anything
+    assert view.redact(f"key: {secret}.") == "key: <REDACTED>."
+    for longer_or_shorter in (secret[:-1], secret + "x"):
+        assert view.redact(longer_or_shorter) == longer_or_shorter
+
+
 # Failures of the tool and of the program
 
 def test_a_timeout_of_the_program_goes_on():

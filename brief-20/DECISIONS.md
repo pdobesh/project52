@@ -118,3 +118,15 @@ answered "Ano, smí". The workflow waits for the ADR 0002 row of Brief 16 and is
 **Owner.** After a summary of the decision, the role exceptions and what the sandbox does not stop, the owner
 answered "Přijímám ADR 0001" (I accept). No text of the decision was changed. The earlier entry that calls it
 proposed is older.
+
+## 2026-12-27: open findings closed before the tag
+
+**Written by the coding agent** (subagents of one session, not reviewed by the owner). `uses_random` counts only used
+randomness; the development pass was not rerun, because the old and the new function answer the same on all 98
+programs in the repository. The verifier lock and the plan hashes were written again. Added: the sensitivity
+analysis for incomplete questions, `tools/check_ac8.py`, `tools/agent_detail.py`, the run checks of deployment 2,
+the contract cases of the live-call queue. Changed: the masking of the agent's view, the evidence check of
+`teardown.sh`, the file order of the freeze and package hashes.
+
+**Open for the owner.** The two readings of the sensitivity analysis and the stricter rules of the AC8 check, as
+listed in `PLAN.md`.

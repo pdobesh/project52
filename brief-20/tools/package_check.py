@@ -61,7 +61,7 @@ class PackageError(Exception):
 
 
 def files_of(stage: Path) -> dict[str, Path]:
-    return {p.relative_to(stage).as_posix(): p for p in sorted(stage.rglob("*"))
+    return {p.relative_to(stage).as_posix(): p for p in sorted(stage.rglob("*"), key=lambda p: p.relative_to(stage).parts)
             if p.is_file() and "__pycache__" not in p.parts}
 
 

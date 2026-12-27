@@ -294,6 +294,31 @@ def test_table_2_columns_sum_and_incomplete_questions_drop_out():
     assert "1 questions without all 3 trials" in text and "Scripts: not run." in text
 
 
+def test_sensitivity_counts_a_missing_trial_against_the_layer():
+    ok, bad = ["correct"] * 3, ["wrong"] * 3
+    rows = agent_rows({
+        "full": (bad, ok),                    # complete: removed
+        "short": (ok[:2], ok[:2]),            # trial 3 missing in both arms: added
+        "kept_value": (bad[:1], ok[:1]),      # observed silent wrong of agent_first stays: no change
+        "one_arm": (bad, ok[:2]),             # only agent_verified lacks a trial: no change
+    })
+    found = make_tables.sensitivity(rows, ["full", "short", "kept_value", "one_arm", "none"])
+    assert (found["n"], found["first"], found["verified"]) == (5, 3, 4)
+    assert (found["b"], found["c"], found["net_fall"]) == (1, 2, -1)  # "none" has no row: added
+    assert found["p"] == pytest.approx(1.0)
+
+
+def test_table_2_shows_the_sensitivity_only_with_incomplete_questions():
+    ok, trap = ["correct"] * 3, ["trap"] * 3
+    labels = {q: {"family": "collider", "mistake_name": "m"} for q in ("a", "z")}
+    rows = agent_rows({"a": (trap, ok)})
+    text = make_tables.table_2(None, rows, labels, None)  # "z" has no row
+    assert "Sensitivity analysis, all 2 questions" in text
+    assert "agent_first 1 of 2 (" in text and "agent_verified 1 of 2 (" in text
+    assert "b = 1, c = 1, net fall 0, p = 1.0000." in text
+    assert "Sensitivity" not in make_tables.table_2(None, rows, {"a": labels["a"]}, None)
+
+
 def test_intervals_and_mixing_are_refused():
     with pytest.raises(make_tables.TableError):
         make_tables.interval(1, 300, "trial")

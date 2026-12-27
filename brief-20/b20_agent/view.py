@@ -17,13 +17,13 @@ _CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2
 
 
 # Shapes of AWS credentials in untrusted text. The sandbox and the analyst already remove their own keys; this
-# also covers a bare secret access key (40 base64 characters) that a program printed. An encoded or split key
-# passes.
+# also covers a bare secret access key (40 base64 characters with both cases; a real key can have no digit) that a
+# program printed. An encoded or split key passes.
 _CREDENTIALS = (
     re.compile(r"(?:AKIA|ASIA)[A-Z0-9]{16}"),
     re.compile(r"(?:IQoJ|FwoG|FQoG)[A-Za-z0-9/+=]{80,}"),  # session token
     re.compile(r"(?<![A-Za-z0-9/+])(?=[A-Za-z0-9/+]{0,39}[A-Z])(?=[A-Za-z0-9/+]{0,39}[a-z])"
-               r"(?=[A-Za-z0-9/+]{0,39}[0-9])[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])"),  # secret access key
+               r"[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+])"),  # secret access key
 )
 
 

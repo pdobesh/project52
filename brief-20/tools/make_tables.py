@@ -186,6 +186,33 @@ def contrast(first: dict, verified: dict) -> dict:
             "guardrail_breached": lost >= b - c}
 
 
+def sensitivity(rows, questions, trials: int = 3) -> dict:
+    """The contrast over all ``questions``, the incomplete ones included, as the plan says: a missing
+    trial is silent wrong for agent_verified and not wrong for agent_first. A trial that has a row
+    keeps its value. The plan gives no rule for the correctness of a missing trial, so there are no
+    lost correct answers, guardrail or reading here."""
+
+    def silent(arm, missing: bool) -> dict[str, bool]:
+        found = trials_of(rows, arm)
+        return {q: any(found.get(q, {}).get(n, {}).get("violation", missing)
+                       for n in range(1, trials + 1))
+                for q in questions}
+
+    first, verified = silent("agent_first", False), silent("agent_verified", True)
+    b = sum(first[q] and not verified[q] for q in first)
+    c = sum(verified[q] and not first[q] for q in first)
+    return {"n": len(first), "first": sum(first.values()), "verified": sum(verified.values()),
+            "b": b, "c": c, "p": mcnemar_exact_p(b, c), "net_fall": b - c}
+
+
+def sensitivity_text(found: dict) -> str:
+    return (f"Sensitivity analysis, all {found['n']} questions: a missing trial counts as silent wrong "
+            "for agent_verified and as not wrong for agent_first. Silent wrong: agent_first "
+            f"{interval(found['first'], found['n'], 'question')}, agent_verified "
+            f"{interval(found['verified'], found['n'], 'question')}. Exact McNemar: b = {found['b']}, "
+            f"c = {found['c']}, net fall {found['net_fall']}, p = {found['p']:.4f}.")
+
+
 def reading(result: dict) -> str:
     """The sentence that the plan allows for this result."""
     if result["p"] > 0.05:
@@ -228,6 +255,8 @@ def table_2(scripts, agent, labels, detail) -> str:
                          + ", ".join(dropped) + ".")
         result = contrast(kept["agent_first"], kept["agent_verified"])
         result["incomplete"] = dropped
+        if dropped:
+            result["sensitivity"] = sensitivity(agent, set(kept[arms[0]]) | set(dropped))
     else:
         notes.append("Agent: not run.")
 
@@ -256,6 +285,8 @@ def table_2(scripts, agent, labels, detail) -> str:
         if result["guardrail_breached"]:
             text += (" Guardrail breached (lost is at least b - c): no statement that the layer "
                      "helped overall.")
+        if "sensitivity" in result:
+            text += "\n\n" + sensitivity_text(result["sensitivity"])
     return text + "\n\n" + "\n".join(notes)
 
 
