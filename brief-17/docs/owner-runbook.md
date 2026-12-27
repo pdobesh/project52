@@ -217,8 +217,9 @@ for f in manifest attestation-verify; do
 done
 ```
 
-Add the `llm` rows of the scoreboard run (once, after section 5; skip it until that run is pulled). The
-tool reads
+Add the `llm` rows of the scoreboard run now, before the first commit of the handover file. Brief 18 pins
+the SHA-256 of the whole file, so it never changes after that commit: if the run of section 5 is not
+pulled yet, pull it first, or commit the file without `llm` rows for good. The tool reads
 `results/detail/b17-scoreboard.predictions.ndjson` and needs `evals/prompt-lock.json`; it refuses an
 incomplete or foreign file and then leaves the handover file as it was.
 
