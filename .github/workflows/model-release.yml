@@ -45,7 +45,8 @@ jobs:
     name: train
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # A drill trains eight models, one after another (about 12 minutes each on a laptop).
+    timeout-minutes: ${{ inputs.mode == 'drill' && 180 || 60 }}
     permissions:
       contents: read
       id-token: write # brief-17/docs/adr/0001-release-path.md
