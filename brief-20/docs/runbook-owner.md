@@ -24,7 +24,7 @@ WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe ec2 describe-vpcs --region eu-nor
 
 ## 0. Decisions and requests (no commands)
 
-- [ ] Accept or change `brief-20/docs/adr/0001-sandbox-boundary.md` (needed before the job `live`).
+- [x] Accept or change `brief-20/docs/adr/0001-sandbox-boundary.md` (accepted on 2026-12-27).
 - [ ] Approve the field `executor_contract_sha256` in `ds-interfaces-v1.md` (Brief 16 writes it), if not done.
 - [ ] Consent, or not, that `brief-20/handover/sandbox-drills.yml` becomes `.github/workflows/sandbox-drills.yml`.
 - [ ] Pass to the Brief 16 session, before the drills and the live run:

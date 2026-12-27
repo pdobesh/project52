@@ -13,7 +13,7 @@ code can run, and how often a wrong answer leaves silently.
 ## Decision
 
 - Code written by a model runs only in a Lambda function with an inert role, in a VPC without routes,
-  called by one other function ([ADR 0001](docs/adr/0001-sandbox-boundary.md), status: proposed). The
+  called by one other function ([ADR 0001](docs/adr/0001-sandbox-boundary.md), status: accepted). The
   backend `local` is **not** a security boundary and runs committed scripts only.
 - The agent declares what it will compute before any table is released.
 - A verification layer checks the executed code before an answer is delivered: the declared contract,

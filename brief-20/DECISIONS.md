@@ -112,3 +112,9 @@ expected result and a stop condition.
 
 **Owner.** Asked whether `handover/sandbox-drills.yml` may become `.github/workflows/sandbox-drills.yml`, the owner
 answered "Ano, smí". The workflow waits for the ADR 0002 row of Brief 16 and is not created yet.
+
+## 2026-12-27: ADR 0001 accepted
+
+**Owner.** After a summary of the decision, the role exceptions and what the sandbox does not stop, the owner
+answered "Přijímám ADR 0001" (I accept). No text of the decision was changed. The earlier entry that calls it
+proposed is older.

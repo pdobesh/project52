@@ -1,6 +1,6 @@
 # ADR 0001: The boundary of the sandbox for code written by a model
 
-Status: proposed. The owner accepts it before the job `live` of `sandbox-drills.yml` uses its role.
+Status: accepted. The owner accepted it on 2026-12-27. The job `live` of `sandbox-drills.yml` may use its role under it.
 Date: 2026-12-25.
 
 ## Context
