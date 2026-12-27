@@ -63,7 +63,7 @@ def source_sha256(root: Path, folders=(), files=()) -> str:
     paths = [root / name for name in files]
     for folder in folders:
         paths += [p for p in (root / folder).rglob("*") if p.is_file() and p.suffix in (".py", ".json", ".txt")]
-    lines = "".join(f"{file_sha256(p)}  {p.relative_to(root).as_posix()}\n" for p in sorted(set(paths)))
+    lines = "".join(f"{file_sha256(p)}  {p.relative_to(root).as_posix()}\n" for p in sorted(set(paths), key=lambda p: p.relative_to(root).as_posix()))
     return hashlib.sha256(lines.encode()).hexdigest()
 
 

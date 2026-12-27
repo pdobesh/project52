@@ -71,9 +71,9 @@ claims:
   - id: B20-AC8
     requirement: No manifest of a program of the agent has the backend local.
     risk: Code written by a model runs outside the boundary.
-    test: tests/exec/test_b20_local.py
+    test: tests/tools/test_b20_ac8.py
     evidence: []
     expected_evidence: [a check of every manifest of the live run]
     status: not met
-    reason: No live run. No script checks the manifests of a run; the offline tests only show that local refuses a program of a model.
-    closed_by: Owner runs agent-contrast; then every manifest under exec/ is checked for backend lambda.
+    reason: No live run, so there is no manifest to check. tools/check_ac8.py checks the manifests of a run; it is tested on made-up manifests only.
+    closed_by: Owner runs agent-contrast and copies exec/ and the run's side/ records from the bucket; then tools/check_ac8.py --run-id ... --exec ... --records ... must report met.

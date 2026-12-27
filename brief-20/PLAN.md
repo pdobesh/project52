@@ -454,17 +454,20 @@ Kontroly zastavil vlastník dřív, než všechny doběhly; akceptační audit, 
 - `evals/run_suite.py`: obě živé sady i `--dry-run` odmítnou `TO_FILL`, chybějící tag `plan-b20-v1` (nebo tag mimo historii `HEAD`) a plán jiný než otagovaný; `agent-contrast` navíc jiné vstupy, hashe kódu nebo nastavení agenta. Checkout v `evals-live.yml` potřebuje `fetch-depth: 0` (požádána session Briefu 16).
 - `b20_exec/contract.py` je v `verifier_tree_sha256` i v novém `measurement_tree_sha256` (platí to i pro popis hashů v podrobných fázích). Plán doplňuje `tools/plan_hash.py fill`; po každé další změně hashovaného souboru se musí pustit znovu před tagem.
 
+**Vyřešeno 2026-12-27:**
+- Nepoužitý import náhodnosti už nevypíná relace (`uses_random`). Náhodnost uvnitř scipy (`.rvs`, `bootstrap`, `permutation_test`) se dál nepozná. Ladění na `dev` se znovu nepouštělo: stará i nová funkce dávají stejnou odpověď na všech 98 programech v repozitáři.
+- Citlivostní analýza pro neúplné otázky je v `tools/make_tables.py`. K potvrzení vlastníkem: pokus s řádkem si nechá změřenou hodnotu a dopočítává se jen chybějící; analýza se ukáže i nad 5 neúplných otázek. Plán neurčuje správnost chybějícího pokusu, takže bez ní není guardrail.
+- AC8 kontroluje `tools/check_ac8.py`. Nad plán chce všech 300 pokusů a každý jmenovaný běh, a manifest bez `model_id` neprojde.
+- `b20_exec.run` umí `--relation`, `--relation replay` a `--invalid-contract` (příkazy v runbooku 3.7, na AWS nevyzkoušené).
+- Detailní záznamy agenta skládá `tools/agent_detail.py`. Opakovaný pokus se dvěma záznamy odmítne; pravidlo, který vybrat, zatím není.
+- Maskování v `b20_agent/view.py` je shodné s analystou. `teardown.sh before` chce commitnuté soubory drillů, heavy, smoke a kontrastu (`--without` pro skupinu, která neběžela). Hash zmrazení a balíku nezávisí na OS. `ci/offline.sh` pouští případy `evalqueue.contract`.
+
 **Otevřené, rozhodnout před tagem `plan-b20-v1`:**
-- Vrstva: nepoužitý `import random` v programu nechá z relací jen `permute_outcome` (`b20_exec/relations.py`). Netýká se žádného ze 14 referenčních a naivních programů ani 48 mutantů, jen programů od modelu. Oprava znamená změnu `uses_random`, nový zámek, `plan_hash.py fill` a nové ladění.
 - Plán neváže `tools/make_tables.py` ani kód agentního ramene. Rozhodne vlastník.
-- `b20_exec.run` neumí zavolat kontrakt `relation`, `replay` ani `refused`, takže kontroly nasazení 2 nemají příkaz.
 - Živý běh porovná s manifestem jen balík sandboxu, ne analysta: před smoke pustit `tools/freeze_agent.py check`.
-- Vedlejší záznamy (`runs/brief-20/<run_id>/side/*.json`) `pull_results` nestahuje: stáhne je vlastník přes `aws s3 cp --recursive`, nebo to doplní Brief 16.
 - `agent-freeze-v1.json` se zapíše až po tagu, z hashů balíků z jobu `build` nasazení 2: `python3 tools/freeze_agent.py write --sandbox-package-sha256 <hex> --analyst-package-sha256 <hex>`.
-- AC8 nemá skript na kontrolu manifestu.
 - Nasazení 1 už má v balíku analysta vývojovou sadu i celý kód, takže nasazení 2 nic nezmění, pokud se nezmění zdroje balíku.
 - Lokální demo v rozbité WSL dvakrát skončilo na limitu 30 s; zopakovat.
-- Citlivostní analýza pro neúplné otázky není naprogramovaná (`tools/make_tables.py`).
 - Cache graderu má klíč (otázka, kód); nedeterministický program dostane první známku.
 
 **Terraform a IAM (čtením kódu; bez nutné změny rolí):**
@@ -476,7 +479,6 @@ Kontroly zastavil vlastník dřív, než všechny doběhly; akceptační audit, 
 **Sandbox, neověřené:**
 - Program, který sám odpoví přes runtime API a zavolá `/next`, by mohl dostat další událost. Chce nácvik a rozhodnutí vlastníka.
 - Program může sám nahlásit `Runtime.ImportModuleError` a pokus se pak zahodí místo započtení.
-- Maskování v `b20_agent/view.py` chce v tajném klíči číslici; asi 1 klíč z 900 projde (analyst ho maskuje i bez ní).
 
 ## Příloha: ruční test 2, Lambda ve VPC bez rout
 Test spouští vlastník svým profilem, co nejdřív a mimo repozitář. Session ho nespouští. Nevytváří nic s hodinovou cenou (žádná NAT gateway, endpoint ani veřejná adresa). Příkazy prošly lokální kontrolou syntaxe a parametrů AWS CLI a zkouškou nasucho ve WSL s náhradou místo `aws.exe` (zkouška proběhla před doplněním tagů a profilu); na účtu zatím neběžely. Zdroje, které berou tagy při vytvoření, mají `ManagedBy = manual-test-2`.

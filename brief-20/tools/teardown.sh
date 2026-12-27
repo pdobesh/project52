@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Removal of the stack 20-sandbox: teardown.sh before|after
+# Removal of the stack 20-sandbox: teardown.sh before [--without <group>]... | after
+# `before` wants the result files of the drills and of the live runs committed. A group that was never
+# run is accepted only by name, with --without drills|heavy|smoke|contrast, and only when none of its
+# files exists.
 # It reads and prints. It never destroys, deletes or changes anything: the owner starts the destroy
 # through terraform.yml.
 # Run in WSL with a read profile for this one command, for example
@@ -13,7 +16,15 @@ python=${PYTHON:-python3}
 region=eu-north-1
 brief=$(cd "$(dirname "$0")/.." && pwd)
 mode=${1:-}
-[ "$mode" = before ] || [ "$mode" = after ] || { echo "usage: $0 before|after" >&2; exit 2; }
+usage() { echo "usage: $0 before [--without drills|heavy|smoke|contrast]... | after" >&2; exit 2; }
+[ "$mode" = before ] || [ "$mode" = after ] || usage
+shift
+without=" "
+while [ $# -gt 0 ]; do
+    [ "$mode" = before ] && [ "$1" = --without ] || usage
+    case "${2:-}" in drills | heavy | smoke | contrast) without="$without$2 " ;; *) usage ;; esac
+    shift 2
+done
 
 if [ "$mode" = after ]; then
     AWS_CLI=$aws "$python" "$brief/tools/leftovers.py"
@@ -44,12 +55,28 @@ else
     bad "the workflows on GitHub are not readable"
 fi
 
-# The evidence must be in Git before the functions that made it are gone.
-if [ -z "$(git -C "$brief" ls-tree -r --name-only HEAD -- results 2> /dev/null)" ]; then
-    bad "nothing is committed under brief-20/results/"
-elif [ -n "$(git -C "$brief" status --porcelain -- results 2> /dev/null)" ]; then
-    bad "brief-20/results/ has changes that are not committed"
-fi
+# The evidence must be in Git before the functions that made it are gone (PLAN.md, destroy and leftovers).
+evidence() { # <group> <file under results/>...
+    local group=$1 file size
+    shift
+    if [[ $without == *" $group "* ]]; then
+        for file in "$@"; do
+            [ ! -e "$brief/results/$file" ] || bad "--without $group, but results/$file exists: commit it"
+        done
+        echo "note: $group not run, as stated; there is no evidence of it"
+        return
+    fi
+    for file in "$@"; do
+        size=$(git -C "$brief" cat-file -s "HEAD:./results/$file" 2> /dev/null) || size=0
+        [ "${size//$'\r'/}" -gt 0 ] || bad "not committed or empty: brief-20/results/$file"
+    done
+}
+evidence drills detail/drills-local.ndjson detail/drills-lambda.ndjson
+evidence heavy detail/drills-local-heavy.ndjson
+evidence smoke b20-agent-smoke.ndjson detail/b20-agent-smoke-detail.ndjson
+evidence contrast b20-agent-contrast.ndjson detail/b20-agent-detail.ndjson
+[ -z "$(git -C "$brief" status --porcelain -- results 2> /dev/null)" ] \
+    || bad "brief-20/results/ has changes that are not committed"
 
 [ "$fail" -eq 0 ] || exit 1
 cat <<EOF

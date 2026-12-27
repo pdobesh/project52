@@ -2,10 +2,14 @@
 
     python -m b20_exec.run --backend local --question <task_id> --script reference
 
+``--relation`` runs the script on the tables as ``b20_exec/relations.py`` changes them.
+``--relation replay`` runs it twice; the second request carries ``replay_of``. ``--invalid-contract``
+(``lambda`` only) sends a contract that the analyst has to refuse.
+
 The family of the question and the script are looked up here, at the caller; they are not part of
 the request. Exit codes: 0 fine, 1 the program did not end ``ok``, 2 bad arguments, 3 refused,
 4 AWS or infrastructure failure, 5 the manifest does not pass its schema, 6 ``result_vars``
-differ from ``--expect``.
+differ from ``--expect``, or from the first run of a replay, or the invalid contract was not refused.
 """
 
 from __future__ import annotations
@@ -19,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-from b20_exec import canon
+from b20_exec import canon, relations
 from b20_grade.backend import (BRIEF, BackendError, LambdaRunner, LocalRunner, analyst_request,
                                mask, new_run_id)
 
@@ -59,6 +63,7 @@ def load_question(set_folder: Path, traps: Path, question: str, script: str) -> 
     return {"code": (folder / f"{script}.py").read_bytes().decode("utf-8"),
             "contract": json.loads(contract.read_text(encoding="utf-8")),
             "tables": tables,
+            "dictionary": task.get("dictionary") or {},
             "table_set_id": Path(task["tables"][0]["path"]).parts[1]}
 
 
@@ -82,13 +87,42 @@ def manifest_errors(manifest: dict | None, schema: Path) -> list[str]:
     return [f"{e.json_path}: {e.validator}" for e in validator.iter_errors(manifest)]
 
 
-def _execute(args, question, runner) -> dict:
-    if args.backend == "local":
-        return runner(question["code"], question["tables"], question["contract"], args.question,
-                      question["table_set_id"])
-    return runner.invoke(analyst_request(
-        run_id=args.run_id, question_id=args.question, table_set_id=question["table_set_id"],
-        code=question["code"], contract=question["contract"]))
+def _execute(args, question, runner, run_local=None, relation="none", replay_of=None) -> dict:
+    if args.backend == "lambda":
+        contract = question["contract"]
+        if args.invalid_contract:  # canonical and hashed as any other, but outside the schema
+            contract = {**contract, "operation": "not_an_operation"}
+        request = analyst_request(
+            run_id=args.run_id, question_id=args.question, table_set_id=question["table_set_id"],
+            code=question["code"], contract=contract)
+        request["relation"] = relation
+        if replay_of is not None:
+            request["replay_of"] = replay_of
+        return runner.invoke(request)
+    if relation != "none":
+        def changed(**request):
+            target = run_local
+            if target is None:
+                from b20_exec.local import run_local as target  # needs Linux
+            request.update(relation=relation, dictionary=question["dictionary"])
+            if replay_of is not None:
+                request["replay_result_sha256"] = replay_of["result_vars_sha256"]
+            return target(**request)
+
+        runner = LocalRunner(run_local=changed, run_id=args.run_id)
+    return runner(question["code"], question["tables"], question["contract"], args.question,
+                  question["table_set_id"])
+
+
+def _stopped(response: dict) -> int | None:
+    """The exit code of an answer that holds no run."""
+    if response.get("infra_error"):
+        print(mask(f"infra_error: {response['infra_error']}"), file=sys.stderr)
+        return INFRA
+    if response.get("exit_status") == "refused":
+        print(mask(f"refused: {response.get('refusal_code')}"), file=sys.stderr)
+        return REFUSED
+    return None
 
 
 def _write_timing(path: Path, args, durations: list) -> None:
@@ -105,11 +139,13 @@ def _write_timing(path: Path, args, durations: list) -> None:
 
 
 def main(argv=None, *, runner=None, set_folder=SET, traps=BRIEF / "traps", schema=SCHEMA,
-         scratch=BRIEF / ".scratch") -> int:
+         scratch=BRIEF / ".scratch", run_local=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m b20_exec.run", description="Sandbox demo")
     parser.add_argument("--backend", choices=("local", "lambda"), required=True)
     parser.add_argument("--question", required=True)
     parser.add_argument("--script", choices=("reference", "naive"), required=True)
+    parser.add_argument("--relation", default="none", choices=relations.RELATIONS)
+    parser.add_argument("--invalid-contract", action="store_true")
     parser.add_argument("--expect", help="SHA-256 of result_vars of the other backend")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--timing", type=Path)
@@ -123,23 +159,36 @@ def main(argv=None, *, runner=None, set_folder=SET, traps=BRIEF / "traps", schem
             raise Usage(f"--repeat must be 1 to {MAX_REPEAT}")
         if args.expect and not re.fullmatch(r"[0-9a-f]{64}", args.expect):
             raise Usage("--expect must be 64 hex characters")
+        if args.invalid_contract and (args.backend != "lambda" or args.relation != "none"):
+            raise Usage("--invalid-contract needs --backend lambda and no --relation")
+        if args.repeat != 1 and (args.invalid_contract or args.relation == "replay"):
+            raise Usage("--repeat does not go with replay or --invalid-contract")
         question = load_question(args.set_folder, traps, args.question, args.script)
         args.run_id = new_run_id()
         if runner is None:
             runner = LocalRunner(run_id=args.run_id) if args.backend == "local" else LambdaRunner()
 
-        durations, shown = [], None
+        durations, shown, replay_of = [], None, None
+        if args.relation == "replay":
+            first = _execute(args, question, runner, run_local)
+            if (code := _stopped(first)) is not None:
+                return code
+            if first.get("exit_status") != "ok":
+                print(f"the first run of the replay: {first.get('exit_status')}", file=sys.stderr)
+                return NOT_OK
+            replay_of = {"exec_id": first["exec_id"],
+                         "result_vars_sha256": canon.result_vars_sha256(first["result_vars"])}
+            print(f"first run: ev:exec:{first['exec_id']}")
         for _ in range(args.repeat):
             started = time.monotonic()
-            response = _execute(args, question, runner)
+            response = _execute(args, question, runner, run_local, args.relation, replay_of)
             caller_ms = round((time.monotonic() - started) * 1000)
             status = response.get("exit_status")
-            if response.get("infra_error"):
-                print(mask(f"infra_error: {response['infra_error']}"), file=sys.stderr)
-                return INFRA
-            if status == "refused":
-                print(mask(f"refused: {response.get('refusal_code')}"), file=sys.stderr)
-                return REFUSED
+            if (code := _stopped(response)) is not None:
+                return code
+            if args.invalid_contract:
+                print("the invalid contract was not refused", file=sys.stderr)
+                return DIFFERS
             manifest = manifest_of(response, scratch)
             durations.append({"duration_ms": (manifest or {}).get("duration_ms"),
                               "caller_ms": caller_ms, "exit_status": status})
@@ -158,6 +207,10 @@ def main(argv=None, *, runner=None, set_folder=SET, traps=BRIEF / "traps", schem
         print(f"evidence: ev:exec:{response.get('exec_id')}")
         print("manifest: " + mask(json.dumps(manifest, sort_keys=True)))
         print(f"exit_status: {response.get('exit_status')}")
+        if response.get("relation_info") is not None:
+            print("relation_info: " + mask(json.dumps(response["relation_info"], sort_keys=True)))
+        if replay_of is not None:
+            print(f"replay_ok: {json.dumps(response.get('replay_ok'))}")
         if args.timing:
             _write_timing(args.timing, args, durations)
         errors = manifest_errors(manifest, schema)
@@ -167,6 +220,9 @@ def main(argv=None, *, runner=None, set_folder=SET, traps=BRIEF / "traps", schem
             return BAD_MANIFEST
         if any(d["exit_status"] != "ok" for d in durations):
             return NOT_OK
+        if replay_of is not None and response.get("replay_ok") is not True:
+            print("the replay gave other result_vars", file=sys.stderr)
+            return DIFFERS
         if args.expect and digest != args.expect:
             print("result_vars differ from --expect", file=sys.stderr)
             return DIFFERS
