@@ -36,9 +36,8 @@ ACCT=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-iden
 
 ## 0. Before anything
 
-1. Answer the open plan questions, both before the tag: **14** (cascade quantile and `temperature`)
-   and **15** (the "other branch" tamper case). Questions 9, 12 and 13 and ADR
-   `docs/adr/0001-release-path.md` are approved.
+1. No plan question is open: 9, 12, 13, 14 and 15 and ADR `docs/adr/0001-release-path.md` are approved.
+   The plan itself (rules, thresholds, drill sets) is approved in section 2.
 2. `model-release.yml` is on `main` with the merge. Do step 1 of section 1 before any start of that
    workflow.
 

@@ -2,7 +2,7 @@
 
 Attestations are stood in for by a set of attested digests; "another workflow or branch" by a fake gh that
 compares the two flags. The last test checks a real bundle once the first demo has saved one; its file
-names and "another branch" as the case (question 15) are proposals, not approved.
+names are a proposal; "another branch" as the case (question 15) was approved by the owner, 2026-12-27.
 """
 import json
 import shutil

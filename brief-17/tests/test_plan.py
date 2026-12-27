@@ -37,10 +37,8 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(PLAN["golden"]["sha256"], hashlib.sha256(golden).hexdigest())
         self.assertNotIn("rules file differs from the plan", found)
 
-    def test_open_proposals_are_marked(self):
-        marked = {(i["field"], i["question"]) for i in PLAN["approval"]["not_approved"]}
-        self.assertIn(("cascade.quantile", 14), marked)
-        self.assertIn(("nova_lite.inference.temperature", 14), marked)
+    def test_no_open_proposal(self):
+        self.assertEqual(PLAN["approval"]["not_approved"], [])
 
     def test_claims(self):
         claims = json.loads((ROOT / "validation" / "claims.yaml").read_text(encoding="utf-8"))["claims"]

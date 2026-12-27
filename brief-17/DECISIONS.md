@@ -55,9 +55,9 @@ The golden gate reads calibration labels of the 200 golden IDs only (`gate.read_
 
 Nothing under "What the coding agent wrote" has been reviewed yet.
 
-## Open proposals, not approved
+## Approved by the owner, 2026-12-27
 
-- Question 14: cascade threshold as a quantile of out-of-fold `p_max`; `temperature` of Nova Lite.
+- Question 14: cascade threshold as the 0.2 quantile of out-of-fold `p_max`; `temperature` 0 of Nova Lite.
 - Question 15: the attestation of another branch is a valid bundle verified against another source ref.
 
 ## Alternatives rejected
