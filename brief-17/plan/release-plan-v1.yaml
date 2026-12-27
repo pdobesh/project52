@@ -3,11 +3,7 @@
   "status": "draft: not approved, not tagged",
   "tag": "plan-b17-v1",
   "approval": {
-    "not_approved": [
-      {"field": "cascade.quantile", "question": 14, "state": "proposal, not approved by the owner"},
-      {"field": "nova_lite.inference.temperature", "question": 14, "state": "proposal, not approved by the owner"},
-      {"field": "drills.tamper.other_source", "question": 15, "state": "proposal, not approved by the owner"}
-    ]
+    "not_approved": []
   },
   "tasksets": {
     "triage-v1": {"path": "../brief-16/fixtures/labsim/v1/triage-v1", "taskset_sha256": "TO_FILL when the frozen set is pinned"},

@@ -41,9 +41,8 @@ the protected labels may happen before the tag `plan-b17-v1`.
   interpreted.
 - Call cap: 1,800, prompt development, repeats and smoke calls included.
 
-Cascade threshold and `temperature` (plan question 14) and the form of the "other branch" tamper case
-(question 15) are proposals, not approved. Two extra permissions (question 13) were approved by the owner
-on 2026-12-26.
+The owner approved the cascade threshold and `temperature` (plan question 14) and the form of the "other
+branch" tamper case (question 15) on 2026-12-27, and two extra permissions (question 13) on 2026-12-26.
 
 ## Baseline
 
@@ -88,7 +87,7 @@ report. Failed runs and false alarms will stay in the tables.
 - An attestation shows where a file was built, not that its training data was clean.
 - The gate's `p0` comes from out-of-fold predictions on `train`, which has four variants per group,
   while calibration has one, so the two shares may differ.
-- The "attested by another branch" case, if question 15 is approved, is a valid bundle verified against
+- The "attested by another branch" case is a valid bundle verified against
   another source ref, not a bundle built on another branch.
 - Offline latencies are one task at a time on one machine, without network. Cost is an estimate, not a
   bill.

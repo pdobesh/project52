@@ -182,7 +182,7 @@ Session A nepotřebuje AWS. Vše ostatní čeká na tyto brány (B17-04, B17-05)
 **Blok A4, asi 60 min. Release plán a příprava živých volání.**
 
 12. Release plán `plan/release-plan-v1.yaml` (B17-01, B17-02, B17-18). V Session A vznikne úplný plán nad stubem. Po okně vlastníka 2 Briefu 16 session připne hashe obou zmrazených sad v `config/tasksets.lock.json` i v plánu a vylosuje golden list: seřazená kalibrační `task_id`, generátor `seed_for(20270101, "triage", "triage-v1", "golden", "0")`, `choice(1000, 200, replace=False)`. Teprve potom vlastník taguje `plan-b17-v1`, dřív než první živé volání, první nácvik a první použití golden labelů. `plan_sha256` je SHA-256 kanonického tvaru (seřazené klíče, LF) a nese ho každý řádek výsledků.
-    - **Část release (ze zadání):** golden list a jeho hash (losuje se seed rule z ID kalibračních úloh, bez labelů), pravidlo brány, zdroj p0 (D3), pravidlo výběru modelu (krok 3), hash pravidel, práh kaskády (20% kvantil `p_max` z predikcí mimo fold; eskaluje se `p_max` pod prahem; návrh, otázka 14), náhodný odklad (1 000 losování seed rule, uvádí se průměr), váha 0,10, velikost replay 600 + 60, prahy a statistika alarmů, katalog nácviků.
+    - **Část release (ze zadání):** golden list a jeho hash (losuje se seed rule z ID kalibračních úloh, bez labelů), pravidlo brány, zdroj p0 (D3), pravidlo výběru modelu (krok 3), hash pravidel, práh kaskády (20% kvantil `p_max` z predikcí mimo fold; eskaluje se `p_max` pod prahem; schváleno 2026-12-27, otázka 14), náhodný odklad (1 000 losování seed rule, uvádí se průměr), váha 0,10, velikost replay 600 + 60, prahy a statistika alarmů, katalog nácviků.
     - **Část scoreboard (doplněná podle `CLAUDE.md`):**
 
       | Položka | Návrh |
@@ -198,7 +198,7 @@ Session A nepotřebuje AWS. Vše ostatní čeká na tyto brány (B17-04, B17-05)
       | Strop volání | 1 800 včetně vývoje promptu, opakování a kouřových volání |
 
     - **Agregace tří pokusů Nova Lite (B17-03):** úloha je správně, když jsou správně aspoň 2 ze 3 pokusů; n = 200. Cena na 1 000 úloh se proto uvádí za tři volání a vedle toho za jedno. Průměr na úlohu se sign-flip testem je tabulka citlivosti.
-    - **Volání Nova Lite:** plán pevně uvádí model, `temperature` 0 (návrh, otázka 14), `maxTokens` 200, schéma toolu a pořadí úloh. Neparsovatelná odpověď má v `predictions-v1` `pred` = `abstain` a `p` = null.
+    - **Volání Nova Lite:** plán pevně uvádí model, `temperature` 0 (schváleno 2026-12-27, otázka 14), `maxTokens` 200, schéma toolu a pořadí úloh. Neparsovatelná odpověď má v `predictions-v1` `pred` = `abstain` a `p` = null.
     - **Vyčerpaný strop:** chybějící pokus platí jako nesprávný, n zůstává 200 a počet chybějících se uvede.
     - **Výběr promptu:** ladí se jen na 60 úlohách splitu `development` z `triage-llm-v1`, jeden pokus na úlohu, a nevychází z výsledků Briefu 16 na splitu `test`. Vítězí iterace s nejvíc správnými, při shodě dřívější. Ladění končí po 10 iteracích nebo po dvou za sebou bez zlepšení. Pravidlo je v plánu, takže konečný prompt nepotřebuje novou verzi plánu.
     - Pozdější změna je `release-plan-v2.yaml` s novým tagem a řádek v `brief-17/plan/deviations.md`, tedy mimo hashovaný soubor, aby zápis odchylky nezměnil hash.
@@ -499,3 +499,7 @@ Vlastník zastavil další kola. Tohle zbývá, nic z toho není ověřené běh
 **Dodělané 2026-12-26**
 - Zastavený nácvik se zapisuje přes `write_drill_results.py --stopped` a README ho jmenuje.
 - Párové rozdíly mají 95% t interval po úlohách, počty přesný interval, tabulky jmenují zdroj, baseline kontroluje hash plánu; detekovatelné rozdíly počítá `evalstats` a musí se shodovat s plánem.
+
+## Rozhodnutí vlastníka 2026-12-27
+
+Otázky 14 (20% kvantil kaskády, `temperature` 0) a 15 (bez běhu z dočasné větve) jsou schválené podle doporučení. Kde plán výše píše „návrh“ nebo je vede jako otevřené, platí tento zápis. Plán `release-plan-v1.yaml` zůstává draft do tagu.

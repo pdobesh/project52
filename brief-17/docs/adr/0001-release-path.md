@@ -39,7 +39,7 @@ an automatic rollback.
 | 15 | not said where drill models come from | the `train` job builds them before the approval | the release role cannot write `models/` |
 | 14a, 15 | no step for the hand-over | hand-over after the first release, alias restored after the drill | Brief 18 needs one artefact |
 | 14a | the `llm` rows may be appended later | only before the first commit of the handover file (added after the ADR was accepted) | Brief 18 pins the hash of the whole file |
-| 16 | artefact attested by another workflow or branch | a valid bundle verified against another branch (proposal, question 15) | attestation is allowed in one workflow |
+| 16 | artefact attested by another workflow or branch | a valid bundle verified against another branch (question 15, approved 2026-12-27) | attestation is allowed in one workflow |
 | 17 | cascade on all of `test` | on the large set only the escalation columns | no model answers and no call budget there |
 | 18 | README starts with the release table | it is the first table, after the opening sections | README order of `CLAUDE.md` |
 | hand-ins | live prefix `inference-log/` for Brief 19 | SHOULD only | `ds-interfaces-v1.md`, section 8 |
