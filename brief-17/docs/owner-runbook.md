@@ -231,6 +231,10 @@ The evidence ID is the field `evidence` of `results/detail/b17-release.json`. Ru
 commit and merge `results/` and `handover/`: the drill reads `results/detail/b17-release.json` and
 `handover/predictions-v1.ndjson` from `main`.
 
+A release that was started again logs `"outcome":"already_live"` and no `inference-log.jsonl`. Then take
+`release.json` and `inference-log.jsonl` from the folder of the first run, and `predictions-v1.jsonl` and
+`oof.jsonl` from the second.
+
 ## 8. Refusals and switch drill
 
 The bucket policy lets only `rl-ds-ci-train` write `models/`, so the write-once refusal is taken under
@@ -282,9 +286,14 @@ DRILL=<run_id of the finished drill>
 WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3 cp --recursive \
   "s3://rl-ds-runs-$ACCT-eu-north-1/release-log/$DRILL/" "../b17-release-log/$DRILL/"
 python3 brief-17/tools/write_drill_results.py "../b17-release-log/$DRILL"
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe dynamodb get-item --region eu-north-1 \
+  --table-name rl-ds-registry --key '{"model_id":{"S":"triage-clf"},"item_id":{"S":"alias#live"}}' \
+  --output json | tr -d '\r' | python3 brief-17/tools/mask_evidence.py \
+  > brief-17/results/detail/b17-alias-after-drill.json
 ```
 
-Commit and merge `results/`. Then tell Brief 18 that the drill has ended.
+The last file must name the artefact of `handover/predictions-v1.ndjson` in state `live`. Commit and merge
+`results/`. Then tell Brief 18 that the drill has ended.
 
 ## 10. Offline scoreboard, cost and README
 
@@ -359,7 +368,7 @@ WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin terraform.exe -chdir=brief-17/infra/17-s
 WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin terraform.exe -chdir=brief-17/infra/17-serve plan -destroy \
   -var 'package_keys={"rl-ds-model"="x","rl-ds-model-rollback"="x"}' -out=tfplan
 WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin terraform.exe -chdir=brief-17/infra/17-serve apply tfplan
-rm brief-17/infra/17-serve/tfplan
+rm brief-17/infra/17-serve/tfplan brief-17/infra/17-serve/backend.hcl
 WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-17/tools/check_leftovers.py \
   --registry-bucket "rl-ds-registry-$ACCT-eu-north-1" --runs-bucket "rl-ds-runs-$ACCT-eu-north-1" \
   | tr -d '\r' > brief-17/results/detail/b17-leftovers.txt

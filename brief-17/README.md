@@ -26,7 +26,7 @@ One release path (`docs/adr/0001-release-path.md`, accepted):
 ## Metric and plan
 
 The plan is `plan/release-plan-v1.yaml`. It is a **draft**: not approved, not tagged, and the hashes of
-the frozen task sets and of the golden list are still to be filled in. No live call, drill or use of
+the frozen task sets are still to be filled in. No live call, drill or use of
 the protected labels may happen before the tag `plan-b17-v1`.
 
 - Release path: for each planted fault, where the release stopped, seconds to alarm, seconds from alarm
@@ -99,10 +99,14 @@ report. Failed runs and false alarms will stay in the tables.
 
 ## Run it
 
-Offline checks, with the hashed requirements installed (no AWS):
+Offline checks (no AWS), from the repository root in WSL:
 
 ```bash
-bash ci/offline.sh
+python3.12 -m venv ~/.venvs/b17
+for f in requirements requirements-jobs requirements-serve; do
+  ~/.venvs/b17/bin/python -m pip install --require-hashes --no-deps -r "brief-17/$f.txt"
+done
+PYTHON=~/.venvs/b17/bin/python bash brief-17/ci/offline.sh
 ```
 
 ## AI assistance

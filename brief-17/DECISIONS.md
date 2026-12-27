@@ -67,6 +67,8 @@ Nothing under "What the coding agent wrote" has been reviewed yet.
 - Free-text answers from Nova Lite: one forced tool with an enum, checked in code.
 - Group fingerprint, IDs and timestamp in the prompt: they could only leak or add noise.
 - Tuning prompts on the `test` split, or on results of Brief 16 on it.
+- Appending `llm` rows after the first commit of the predictions file: Brief 18 pins the hash of the whole
+  file.
 
 ## Deviations from the brief
 
