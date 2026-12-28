@@ -8,7 +8,7 @@
       "risk": "an unchecked or unsafe artefact reaches the release path",
       "test": "ci/offline.sh; tests/test_tamper.py",
       "evidence": "results/detail/b17-ci.json",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C02",
