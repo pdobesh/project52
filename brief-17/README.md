@@ -1,7 +1,8 @@
 # Brief 17: model release path
 
-The release path has not run in AWS or GitHub yet, so no result is reported. Every acceptance check is **not met**
-(`validation/claims.yaml`). The offline parts are built. The owner's remaining steps are in
+Only the skeleton demo has run (2026-12-28: a model trained on the stub set answered 10 of 10 replayed
+requests with 0 errors, and `live` went back to version 1; `results/detail/b17-demo.json`). No release or
+drill has run, so no result is reported and every acceptance check is **not met** (`validation/claims.yaml`). The owner's remaining steps are in
 `docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that
 no file under `results/` holds the measurement.
 
@@ -76,7 +77,7 @@ rows" as an estimate from measured use (`tools/cost.py`).
 
 ## Failures
 
-No live run has been made, so there is no run failure, false alarm or wrongly stopped release to
+No release or drill has run, so there is no run failure, false alarm or wrongly stopped release to
 report. Failed runs and false alarms will stay in the tables.
 
 ## What this does not show
@@ -91,8 +92,7 @@ report. Failed runs and false alarms will stay in the tables.
   another source ref, not a bundle built on another branch.
 - Offline latencies are one task at a time on one machine, without network. Cost is an estimate, not a
   bill.
-- Alias revisions, alarm history, offline verification of the attestation and the clean-up of a
-  cancelled job are assumptions until the probe and the demo.
+- Alarm history and the clean-up of a cancelled job are assumptions: the demo did not exercise them.
 - The holdout score of the released model belongs to Brief 18 and is not here yet.
 - Write-once upload (probe test a3-3) is not verified: on 2026-12-28 it ran under a role that the bucket
   policy refuses, so the answer says nothing about the second write. It waits for a run as `rl-ds-operator`.

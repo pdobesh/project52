@@ -46,5 +46,5 @@ an automatic rollback.
 
 ## Consequences
 
-Nothing here has run in AWS or GitHub. Alias revisions, alarm history, offline verification of the
-attestation and the clean-up of a cancelled job are assumptions until the probe and the demo.
+The demo of 2026-12-28 exercised the alias update with its revision and the verification of the
+attestations. Alarm history and the clean-up of a cancelled job are still assumptions.
