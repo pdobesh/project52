@@ -20,8 +20,8 @@ tasksets:
   main:
     taskset_id: triage-v1
     path: ../brief-16/fixtures/labsim/v1/triage-v1
-    taskset_sha256: TO_FILL after the freeze of triage-v1
-    holdout_labels_sha256: TO_FILL after the freeze of triage-v1
+    taskset_sha256: "2f2106b38761829d21680fbfc45e58843d5ba05a304393e70442050165018446"
+    holdout_labels_sha256: "f0d91100ae6f5742c51186824bd2145089856f2e6a7281a05cf70a3d2eb6cdd2"
   llm:
     taskset_id: triage-llm-v1
     path: ../brief-16/fixtures/labsim/v1/triage-llm-v1

@@ -26,13 +26,12 @@ Na slovo vlastníka v této session (25. 12. 2026) je offline část všech krok
 - Brief 16: zmrazené `triage-v1` (se splitem holdout a `holdout_labels_sha256`) a `triage-llm-v1`, `tools/oidc_env.sh --claims-only`, `bootstrap/rules.py` s číslicemi ve jménu sondy, `PROBE_ARN` pro operátora.
 - Brief 17: `golden-ids-v1.txt` a `predictions-v1.ndjson`.
 
-## Stav k nasazení (26. 12. 2026)
-Brief 16 mezitím commitnul sdílenou část. Zmrazená `triage-v1` ale nemá split holdout ani `holdout_labels_sha256`. Bez AWS je ověřeno: `ci/offline.sh` z čistého klonu (613 prošlo, 3 přeskočeny; na commitu bez dnešních změn plánu), stack `18-decide` proti `terraform.yml`, `evals/` proti `evals-live.yml`, rozhraní proti schématům.
+## Stav k nasazení (28. 12. 2026)
+Brief 16 mezitím commitnul sdílenou část. Bootstrap, `16-base` a holdout `triage-v1` jsou hotové; analytický plán je úplný a čeká na tag `plan-b18-v1`. Bez AWS je ověřeno: `ci/offline.sh` z čistého klonu (613 prošlo, 3 přeskočeny; na commitu bez dnešních změn plánu), stack `18-decide` proti `terraform.yml`, `evals/` proti `evals-live.yml`, rozhraní proti schématům.
 
 **Před tagem plánu**
-- Vlastník vygeneruje holdout sady `triage-v1`; potom se doplní `tasksets.main.*`. Musí to být i před předpověďmi Briefu 17.
-- Plán: chybí už jen golden list (Brief 17). Prompt, teplotu 0,7, mez kouřového běhu 36 ze 40, tempo replaye a úvodní
-  dávku vlastník schválil 26. 12. 2026.
+- Vlastník dá tag `plan-b18-v1` na commit v `main` s úplným plánem. Holdout sady `triage-v1` je sloučený a golden list je připnutý.
+- Prompt, teplotu 0,7, mez kouřového běhu 36 ze 40, tempo replaye a úvodní dávku vlastník schválil 26. 12. 2026.
 
 **Před kopií `holdout-score.yml` do `.github/workflows/`** (obojí Brief 16, poslána zpráva)
 - `tools/oidc_env.sh` neumí `--claims-only`; bez něj výchozí režim `claims` skončí kódem 2.
