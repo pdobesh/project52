@@ -15,24 +15,32 @@
       "sha256": "b82410f737378d500e53a8bc13609d325538f92b7f37d92efeabdc0a2d70b9ae"
     },
     {
+      "bytes": 484605,
+      "path": "tasks.holdout.ndjson",
+      "rows": 1000,
+      "sha256": "2169a775aaa5eaa9ef6266313bbef1cbacc561680be9be16f0810c7c8c92bab0"
+    },
+    {
       "bytes": 2418532,
       "path": "tasks.ndjson",
       "rows": 5000,
       "sha256": "d17ac254e013ca6a6fc0fee1b8da2a16d0951c661d374e8bd4163eaad61b0897"
     }
   ],
-  "frozen_at": "2026-12-24T16:43:16Z",
+  "frozen_at": "2026-12-28T15:40:15Z",
   "generator_commit": "a608145845739037b2f875045e1bb9234e361316",
+  "holdout_labels_sha256": "f0d91100ae6f5742c51186824bd2145089856f2e6a7281a05cf70a3d2eb6cdd2",
   "labsim_version": "1.0.0",
-  "n_tasks": 5000,
+  "n_tasks": 6000,
   "schema": "labsim-taskset/v1",
   "seed": 20270101,
   "splits": {
     "calibration": 1000,
+    "holdout": 1000,
     "test": 1000,
     "train": 3000
   },
   "synthetic": true,
   "taskset_id": "triage-v1",
-  "taskset_sha256": "ae52c4d9e1bfc886b79097eb185bcbdb62cb0f464e931f698b6e887b4b83b278"
+  "taskset_sha256": "2f2106b38761829d21680fbfc45e58843d5ba05a304393e70442050165018446"
 }
