@@ -24,6 +24,7 @@ only when the owner said so.
 |Prompts A and B and the temperature of 0.00001, unchanged|approved on 2026-12-28|
 |Task sets frozen with 5 in 100 label noise and the other noise settings|2026-12-28; hashes in `plan/analysis-plan-v1.yaml`|
 |Claim of the t interval at pass rate 0.85 only from 60 tasks|2026-12-28, after the full grid failed it in 19 cells with 30 tasks: a post hoc change, `sim/README.md`|
+|ADR 0001, the task is the unit and one comparison is primary|accepted on 2026-12-28|
 |The plan keeps power 0.82|2026-12-28; the exact value is 0.826|
 |Manual destroy input for `20-sandbox` in `terraform.yml`|approved on 2026-12-24 for Brief 20|
 |EC2 exceptions in the bootstrap rules for the sandbox network of Brief 20: `Describe*` on `*`; `vpc/*`, `subnet/*`, `security-group/*` under both tags; one fixed statement on `*` for the sandbox function|approved on 2026-12-25; a departure from "exact resource names"|
@@ -32,7 +33,6 @@ only when the owner said so.
 
 |Question|Where|
 |---|---|
-|Accept ADR 0001, before the plan is tagged|`docs/adr/`|
 |The 0.93 rule with its Monte Carlo error, the ranges of the claims, the control that looks after every task|`sim/README.md`|
 |Form of the package variable in `terraform.yml`; the registry sort key `item_id`; `tf-admin` for teardown|`ops/README.md`|
 |New names: `run.json`, `finished.json`, `EVALQ_*`, `sim-result/v1`|`contracts/`|
