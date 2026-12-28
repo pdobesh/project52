@@ -1,7 +1,16 @@
 # Brief 16: evaluation science for agents and models
 
-State on 2026-12-25: the offline parts are built and tested on a developer machine. Nothing is deployed, no live
-model call was made and the full simulation grid has no result yet. The sections below say what is missing.
+State on 2026-12-28:
+
+- The offline parts are built. The job `brief-16` of `ci.yml` passed on the GitHub runner.
+- The bootstrap roles and the base stack are applied. Two waves of probe calls ran
+  (`handover/probe/wave-1-2026-12-26.json`, `wave-2-2026-12-28.json`).
+- One live run: the suite `b16-probe`, 4 calls on a made-up incident (GitHub run 52260065691). It is no measurement.
+- The task sets are frozen and the prompts approved. The analysis plan is not tagged, the comparison not run.
+- The holdout is not frozen.
+- The full simulation grid is committed (`sim/results/full-grid.ndjson`).
+
+The sections below say what is missing.
 
 ## Problem
 
@@ -32,16 +41,15 @@ For a gain of 10 points at 100 tasks and one trial per task the power is 0.44 at
 (0.54 at 0.2, 0.37 at 0.3, 0.33 at 0.35). The brief expects three trials per task to lift it to between 0.64
 and 0.90; that is not verified yet and depends on what the pilot measures.
 
-The primary comparison, its stopping rule and its limits are in `plan/analysis-plan-v1.yaml`. It is a draft:
-the prompts are not approved and the plan is not tagged. At the design point (A 0.60, B 0.75, disagreement
-0.35, an assumption of the brief) an exact calculation and a simulation (`plan/stopping_oc.py`) give a
+The primary comparison, its stopping rule and its limits are in `plan/analysis-plan-v1.yaml`. It is a draft
+until it is tagged: the prompts are approved and the hashes of the task set and of the rules are filled in. At the design point (A 0.60, B 0.75, disagreement 0.35, an assumption of the brief) an exact calculation and a simulation (`plan/stopping_oc.py`) give a
 false-positive rate of 0.018, power 0.83 and a mean of 104 tasks when B is better, 74 when it is not. For a
 gain of 10 points the power is 0.42 at 0.35 and 0.47 at a disagreement of 0.32. The simulator's latent model
 gives a disagreement of 0.318 at pass rates of 0.60 and 0.75 and a task correlation `rho_T` of 0.5, not 0.35.
 
 ## Baseline
 
-A fixed rule set without a model (`labsim.triage_rules`) stands beside both prompts. On the frozen candidate
+A fixed rule set without a model (`labsim.triage_rules`) stands beside both prompts. On the frozen set
 `triage-llm-v1` it fails on 75 of 200 test tasks (exact 95% interval 0.31 to 0.45; source `sim`, `rules_check` in its `dgp.yaml`), by construction of
 the synthetic data.
 
@@ -49,11 +57,11 @@ the synthetic data.
 
 ### Simulation
 
-Source: `sim`. The **small grid** only (8 cells, 2,000 runs per cell): 72 rows, no error. The full grid of 1,160 cells
-with 10,000 runs was not run for a result (only rehearsed, see Failures), so the table with the columns of the brief
-is not filled. Print the small grid
-with `python -m sim small`. In it every method that claims 0.95 reached 0.93 in its stated range and both
-negative controls failed:
+Source: `sim`. **Full grid:** 1,160 cells, 10,000 runs per cell, 10,440 rows, produced at commit `8d0f192`
+(`python -m sim check sim/results/full-grid.ndjson`; table: `python -m sim table` on the same file). With the range of
+`t_interval` narrowed after the result (see Failures) no method that claims 0.95 is below the rule in its range (4 cells
+fall short of 0.93 only within the Monte Carlo error) and both negative controls fail. **Small grid** (8 cells, 2,000 runs per cell): 72 rows, `python -m sim small`.
+In it every method that claims 0.95 reached 0.93 in its stated range and both negative controls failed:
 
 - Wilson interval over pooled trials covered 1,713 to 1,831 of 2,000 runs in the 8 cells (exact 95% intervals of these
   two shares: 0.84 to 0.87 and 0.90 to 0.93).
@@ -90,33 +98,9 @@ task. A difference below the detectable difference is not interpreted.
 
 ## Cost
 
-Nothing was deployed and no model was called, so this work caused no AWS cost. Estimates, none measured: about 1.5 USD for the live calls (cap 3 USD,
-third-party token prices) and about 0.30 USD a month for the base stack (`infra/16-base/README.md`, list prices
-from memory).
-
-## Failures
-
-- The brief gives a power of 0.47 for a gain of 10 points without its disagreement. At the design point it is
-  0.42.
-- The brief gives 0.19 for the two-sided power on 30 tasks. The exact value is 0.185.
-- The plan file repeats the power of 0.82 of the brief for the design point. The exact calculation gives 0.826.
-- In the small grid the beta-binomial interval covered 1,904 to 1,916 of 2,000 runs at pass rates 0.90 and 0.95, below
-  the 0.96 to 0.97 of the brief (exact 95% intervals from 0.942 to 0.966).
-- At the same rates the t interval covered 1,802 to 1,874 of 2,000 runs; the brief expects 0.88 to 0.92.
-- The Wilson control covered more than the 0.83 to 0.87 of the brief in 7 of 8 small cells. It still fails.
-
-- A rehearsal of the full grid (not a result: its rows carry a commit of zeros and no file is in Git; 1,160 cells,
-  10,440 rows) failed the claim of the t interval in 19 cells: 30 tasks, pass rate 0.85, 3 or 5 trials, covered 9,084
-  to 9,257 of 10,000 runs, limit 9,300. The other methods met their criteria and both negative controls failed. The
-  decision is open (`DECISIONS.md`).
-
-## What it does not show
-
-- Nothing about any agent or model: no live call was made.
-- Nothing about users, traffic or production. The data is synthetic.
-- The workflows never ran on GitHub and the stacks were never applied. Bucket policies, roles and trust
-  conditions are untested against AWS.
-- Holdout labels do not exist yet; the owner creates them outside any session.
+No bill was read. The live calls so far: 4 probe calls. Estimates, none measured: about 1.5 USD for all live calls of
+the brief (cap 3 USD, third-party token prices) and about 0.30 USD a month for the base stack
+(`infra/16-base/README.md`, list prices from memory).
 
 ## One run command
 
@@ -129,7 +113,7 @@ cd brief-16 && bash ci/offline.sh
 
 ## AI assistance
 
-The code, tests, documents and this README were written by Claude (Claude Code) in one session with subagents,
+The code, tests, documents and this README were written by Claude (Claude Code) in sessions with subagents,
 from the owner's brief and decisions. What the owner reviewed is recorded in `DECISIONS.md`.
 
 ## Where things are

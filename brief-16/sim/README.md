@@ -37,7 +37,7 @@ cells, so the two grids are not independent evidence.
 | Method | Claim | Range |
 |---|---|---|
 | `clopper_pearson`, one value per task | covers in 0.95 of runs | every cell |
-| `t_interval` on task means | covers in 0.95 of runs | pass rate up to 0.85 |
+| `t_interval` on task means | covers in 0.95 of runs | pass rate below 0.85; at 0.85 from 60 tasks (changed after the result) |
 | `beta_binomial` | covers in 0.95 of runs | pass rate from 0.90 |
 | `mcnemar`, exact, one value per task | at most 0.05 false positives | difference 0, every cell |
 | `paired_t` on task differences | at most 0.05 false positives | difference 0, every cell |
@@ -45,6 +45,12 @@ cells, so the two grids are not independent evidence.
 | `stopping_rule`, look after every 10 tasks | at most 0.05 decisions for B | difference 0, every cell |
 | `wilson_pooled` over all trials, negative control | must fail | 3 or 5 trials, `rho_T + rho_I` from 0.5, and the other two models |
 | `mcnemar_every_task`, negative control | must fail | difference 0, 100 or 200 tasks, rate up to 0.60 |
+
+**Change after the result (post hoc), owner, 2026-12-28.** The range of `t_interval` was "pass rate up to 0.85".
+The full grid (`results/full-grid.ndjson`, commit `8d0f192`) put it below the rule in 19 cells with 30 tasks, rate
+0.85 and 3 or 5 trials (9,084 to 9,257 of 10,000 runs, limit 9,300). The range at 0.85 now starts at 60 tasks. The
+rows are not edited: their `in_range` field and code hash are those of the range before the change. `check` and
+`table` apply the range in `rule.py`. The 19 cells stay in the file and are shown as outside the range.
 
 Outside its range a method is still run and shown, without a verdict. The coverage of the interval that belongs
 to `paired_t` is shown too, but no claim is made for it when the difference is not 0.

@@ -58,7 +58,7 @@ def filled_plan(folder) -> dict:
     """A copy of the plan with the hashes of the made-up task set, so that the suites may start."""
     plan = copy.deepcopy(load_plan())
     plan["taskset"]["taskset_sha256"] = file_sha256(Path(folder) / "SHA256SUMS")
-    plan["baseline"]["rules_sha256"] = "0" * 64
+    plan["baseline"]["rules_sha256"] = file_sha256(baseline.RULES_FILE)
     return plan
 
 

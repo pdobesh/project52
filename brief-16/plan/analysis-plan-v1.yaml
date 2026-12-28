@@ -12,7 +12,7 @@ scope: The tasks of this set, this model and these inference parameters. No stat
 taskset:
   taskset_id: triage-llm-v1
   path: fixtures/labsim/v1/triage-llm-v1
-  taskset_sha256: TO_FILL after the freeze of triage-llm-v1
+  taskset_sha256: 2229f9a450a467759080eec6c6508d811bfc94f86ce99a2fae99aae0085047c3
   label_field: label_observed
 
 model:
@@ -116,7 +116,7 @@ descriptive:
 baseline:
   arm: rules
   definition: labsim.triage_rules.predict, a fixed rule set without a model that reads x_01 to x_10
-  rules_sha256: TO_FILL after the freeze of labsim v1
+  rules_sha256: db2e399e7dc764c81e00ed8acc14814840a689623f1170cf28ba62390378f720
   calls: 0
   reported: on the tasks used and on all 200 test tasks, outside the primary comparison
 

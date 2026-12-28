@@ -1,0 +1,536 @@
+{
+  "schema": "probe-result/v1",
+  "wave": 2,
+  "region": "eu-north-1",
+  "finished_at": "2026-12-28T07:26:54Z",
+  "results": [
+    {
+      "id": "dynamodb-conditional-write",
+      "test": "a3-4",
+      "briefs": [
+        "brief-16",
+        "brief-17",
+        "brief-18"
+      ],
+      "wave": 2,
+      "result": "go",
+      "go_means": "The first write succeeds, the second one is refused with ConditionalCheckFailedException.",
+      "steps": [
+        {
+          "call": "dynamodb put_item",
+          "answer": "answered"
+        },
+        {
+          "call": "dynamodb put_item",
+          "error": "ConditionalCheckFailedException",
+          "message": "An error occurred (ConditionalCheckFailedException) when calling the PutItem operation (reached max retries: 0): The conditional request failed"
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "b17-lambda-limits",
+      "test": "a3-1",
+      "briefs": [
+        "brief-17"
+      ],
+      "wave": 2,
+      "result": "go",
+      "go_means": "Both versions answer and the response names the executed version.",
+      "steps": [
+        {
+          "call": "lambda create_function",
+          "answer": "answered"
+        },
+        {
+          "call": "lambda update_function_code",
+          "answer": "answered"
+        },
+        {
+          "call": "lambda create_alias",
+          "answer": "answered"
+        },
+        {
+          "call": "lambda invoke",
+          "invocations": [
+            {
+              "duration_ms": 1.56,
+              "billed_duration_ms": 71.0,
+              "max_memory_used_mb": 32.0,
+              "init_duration_ms": 68.8
+            },
+            {
+              "duration_ms": 1.64,
+              "billed_duration_ms": 78.0,
+              "max_memory_used_mb": 32.0,
+              "init_duration_ms": 75.7
+            },
+            {
+              "duration_ms": 1.52,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.44,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.39,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.51,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.37,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.36,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.52,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.56,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.49,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.45,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.44,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.44,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.29,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 2.77,
+              "billed_duration_ms": 3.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.4,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.38,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.36,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.4,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.36,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.33,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.41,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.37,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.5,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.52,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.45,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.48,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.32,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.5,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.49,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.41,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.56,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.67,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.51,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.39,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.37,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 2.74,
+              "billed_duration_ms": 3.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.32,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.35,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.43,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.41,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.47,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.4,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.39,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.52,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.7,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.47,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.44,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            },
+            {
+              "duration_ms": 1.39,
+              "billed_duration_ms": 2.0,
+              "max_memory_used_mb": 32.0
+            }
+          ],
+          "answer": {
+            "1": 22,
+            "2": 28
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "b17-reserved-concurrency",
+      "test": null,
+      "briefs": [
+        "brief-17"
+      ],
+      "wave": 2,
+      "result": "no-go",
+      "go_means": "A refusal is expected. \"no-go\" here only means that AWS accepted it; it does not gate anything.",
+      "steps": [
+        {
+          "call": "lambda create_function",
+          "answer": "answered"
+        },
+        {
+          "call": "lambda put_function_concurrency",
+          "answer": "answered"
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "b17-if-none-match",
+      "test": "a3-3",
+      "briefs": [
+        "brief-17"
+      ],
+      "wave": 2,
+      "result": "no-go",
+      "go_means": "The second call is refused (412 or 409).",
+      "steps": [
+        {
+          "call": "s3 put_object",
+          "error": "AccessDenied",
+          "message": "An error occurred (AccessDenied) when calling the PutObject operation (reached max retries: 0): User: <arn> is not authorized to perform: s3:PutObject on resource: \"<arn>\" with an explicit deny in a resource-based policy"
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "b17-alarm-to-function",
+      "test": "a3-5",
+      "briefs": [
+        "brief-17"
+      ],
+      "wave": 2,
+      "result": "go",
+      "go_means": "The target function logs the event. Its shape is saved, masked.",
+      "steps": [
+        {
+          "call": "lambda create_function",
+          "answer": "answered"
+        },
+        {
+          "call": "events put_rule",
+          "answer": "answered"
+        },
+        {
+          "call": "lambda add_permission",
+          "answer": "answered"
+        },
+        {
+          "call": "events put_targets",
+          "answer": "answered"
+        },
+        {
+          "call": "cloudwatch put_metric_alarm",
+          "answer": "answered"
+        },
+        {
+          "call": "cloudwatch set_alarm_state",
+          "answer": "answered"
+        },
+        {
+          "call": "logs filter_log_events",
+          "answer": {
+            "count": 1,
+            "items": [
+              {
+                "message": "{\"version\": \"0\", \"id\": \"<id>\", \"detail-type\": \"CloudWatch Alarm State Change\", \"source\": \"aws.cloudwatch\", \"account\": \"<account>\", \"time\": \"2026-12-28T07:26:17Z\", \"region\": \"eu-north-1\", \"resources\": [\"<arn>\"], \"detail\": {\"alarmName\": \"rl-ds-probe-alarm\", \"state\": {\"value\": \"ALARM\", \"reason\": \"probe\", \"timestamp\": \"2026-12-28T07:26:17.774+0000\"}, \"previousState\": {\"value\": \"INSUFFICIENT_DATA\", \"reason\": \"Unchecked: Initial alarm creation\", \"timestamp\": \"2026-12-28T07:26:17.702+0000\"}, \"configuration\": {\"metrics\": [{\"id\": \"<id>\", \"metricStat\": {\"metric\": {\"namespace\": \"AWS/Lambda\", \"name\": \"Errors\", \"dimensions\": {\"FunctionName\": \"rl-ds-probe-alarm\"}}, \"period\": 60, \"stat\": \"Sum\"}, \"returnData\": true}]}}}\n"
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "b18-one-reader-bucket-policy",
+      "test": null,
+      "briefs": [
+        "brief-18"
+      ],
+      "wave": 2,
+      "result": "go",
+      "go_means": "The object can be read before the policy and not after it (AccessDenied), and the policy can still be read.",
+      "steps": [
+        {
+          "call": "s3 create_bucket",
+          "answer": "answered"
+        },
+        {
+          "call": "s3 put_object",
+          "answer": "answered"
+        },
+        {
+          "call": "s3 get_object",
+          "answer": "answered"
+        },
+        {
+          "call": "s3 put_bucket_policy",
+          "answer": "answered"
+        },
+        {
+          "call": "s3 get_bucket_policy",
+          "answer": "answered"
+        },
+        {
+          "call": "s3 get_object",
+          "error": "AccessDenied",
+          "message": "An error occurred (AccessDenied) when calling the GetObject operation (reached max retries: 0): User: <arn> is not authorized to perform: s3:GetObject on resource: \"<arn>\" with an explicit deny in a resource-based policy"
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "p2-events-rule",
+      "test": null,
+      "briefs": [
+        "brief-19"
+      ],
+      "wave": 2,
+      "result": "go",
+      "go_means": "DescribeRule returns the same schedule and state.",
+      "steps": [
+        {
+          "call": "events put_rule",
+          "answer": "answered"
+        },
+        {
+          "call": "events describe_rule",
+          "answer": {
+            "ScheduleExpression": "rate(15 minutes)",
+            "State": "DISABLED"
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "p3-metric",
+      "test": null,
+      "briefs": [
+        "brief-19"
+      ],
+      "wave": 2,
+      "result": "go",
+      "go_means": "The call succeeds.",
+      "steps": [
+        {
+          "call": "cloudwatch put_metric_data",
+          "answer": "answered"
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "p4-alarm",
+      "test": null,
+      "briefs": [
+        "brief-19"
+      ],
+      "wave": 2,
+      "result": "go",
+      "go_means": "The alarm comes back with the same settings.",
+      "steps": [
+        {
+          "call": "cloudwatch put_metric_alarm",
+          "answer": "answered"
+        },
+        {
+          "call": "cloudwatch describe_alarms",
+          "answer": {
+            "count": 1,
+            "items": [
+              {
+                "AlarmName": "rl-ds-probe-monitor",
+                "Statistic": "Sum",
+                "Period": 900,
+                "EvaluationPeriods": 1,
+                "Threshold": 1.0,
+                "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+                "TreatMissingData": "notBreaching"
+              }
+            ]
+          }
+        }
+      ],
+      "leftovers": []
+    },
+    {
+      "id": "p5-lambda-package",
+      "test": null,
+      "briefs": [
+        "brief-19"
+      ],
+      "wave": 2,
+      "result": "error",
+      "go_means": "Both calls without FunctionError, 720 tests, peak RSS at most 768 MB, at most 150 s.",
+      "steps": [
+        {
+          "call": "lambda create_function",
+          "error": "InvalidParameterValueException",
+          "message": "An error occurred (InvalidParameterValueException) when calling the CreateFunction operation (reached max retries: 0): Error occurred while GetObject. S3 Error Code: NoSuchKey. S3 Error Message: The specified key does not exist."
+        }
+      ],
+      "leftovers": []
+    }
+  ]
+}
