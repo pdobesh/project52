@@ -60,6 +60,12 @@ Nothing under "What the coding agent wrote" has been reviewed yet.
 - Question 14: cascade threshold as the 0.2 quantile of out-of-fold `p_max`; `temperature` 0 of Nova Lite.
 - Question 15: the attestation of another branch is a valid bundle verified against another source ref.
 
+## Deviation in operation, 2026-12-28
+
+The runbook sets the model switch as `rl-ds-operator`. That role could not be used, so the owner set
+`/rl/ds/model/enabled` in CloudShell under the console role: `true` for the demo (version 2 of the
+parameter), `false` after it (version 3, read back). The demo ran between the two.
+
 ## Alternatives rejected
 
 - A YAML library for the plan: the plan uses the JSON subset of YAML, read by the standard library.
