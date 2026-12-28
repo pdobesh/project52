@@ -5,7 +5,9 @@ compares the two flags. The last test checks a real bundle once the first demo h
 names are a proposal; "another branch" as the case (question 15) was approved by the owner, 2026-12-27.
 """
 import json
+import os
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -122,7 +124,12 @@ SAVED = Path(__file__).resolve().parent / "fixtures" / "attestation"
 
 @pytest.mark.skipif(not SAVED.is_dir(), reason="no saved bundle yet: the first demo makes it")
 def test_saved_bundle_is_refused_for_another_branch():
-    assert shutil.which("gh"), "a saved bundle needs gh"
+    # An old gh has no `attestation` command: skip on such a machine, but never in CI.
+    usable = shutil.which("gh") and subprocess.run(["gh", "attestation", "--help"],
+                                                   capture_output=True).returncode == 0
+    if not usable and not os.environ.get("CI"):
+        pytest.skip("gh with the attestation command is not installed")
+    assert usable, "a saved bundle needs gh with the attestation command"
     how = {"bundle": SAVED / "bundle.jsonl", "trusted_root": SAVED / "trusted_root.jsonl"}
     repo = (SAVED / "repo.txt").read_text(encoding="utf-8").strip()
     assert verify.gh_verify(SAVED / "model.onnx", repo, **how) is True
