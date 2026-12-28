@@ -2,7 +2,9 @@
 
 Only the skeleton demo has run (2026-12-28: a model trained on the stub set answered 10 of 10 replayed
 requests with 0 errors, and `live` went back to version 1; `results/detail/b17-demo.json`). No release or
-drill has run, so no result is reported and every acceptance check is **not met** (`validation/claims.yaml`). The owner's remaining steps are in
+drill has run, so no release result is reported. One acceptance check is met (CI green without AWS, the
+offline tamper drill refuses every artefact; `results/detail/b17-ci.json`), the other nine are **not met**
+(`validation/claims.yaml`). The owner's remaining steps are in
 `docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that
 no file under `results/` holds the measurement.
 
