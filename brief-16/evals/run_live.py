@@ -7,9 +7,10 @@ from pathlib import Path
 
 from evalqueue import EXIT_REFUSED, Attempt, ModelCallError, Queue, QueueError
 from evals import prompting
+from evals.baseline import RULES_FILE
 from evals.grading import Grader, grade_response, load_tasks
 from evals.sequential import replay
-from plan.planfile import ROOT, load_plan, plan_sha256, planned_order, problems
+from plan.planfile import ROOT, file_sha256, load_plan, plan_sha256, planned_order, problems
 
 SUITES = ("pilot", "ab", "aa", "probe")
 # Error codes that are an answer to the request of a probe.
@@ -80,6 +81,9 @@ def make_stop(plan: dict, order: list[str]):
 def run_measured(suite: str, plan: dict, taskset_dir, open_queue) -> int:
     """`open_queue(suite, plan_hash, config_hash, max_calls)` returns the Queue; nothing is called before."""
     found = problems(plan, taskset_dir)
+    # evals.baseline refuses a wrong hash only when it runs, which may be after the live calls.
+    if plan["baseline"]["rules_sha256"] != file_sha256(RULES_FILE):
+        found.append(f"rules_sha256 of the file is {file_sha256(RULES_FILE)}")
     if found:
         print("refused, the plan is not ready:\n" + "\n".join(found), file=sys.stderr)
         return EXIT_REFUSED

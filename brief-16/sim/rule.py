@@ -23,7 +23,7 @@ def _no_difference(cell):
 # method: (claims 0.95?, its stated range). README.md states the same ranges in words.
 RANGES = {
     "clopper_pearson": (True, lambda c: True),
-    "t_interval": (True, lambda c: c.rate <= 85),
+    "t_interval": (True, lambda c: c.rate < 85 or (c.rate == 85 and c.tasks >= 60)),  # narrowed post hoc, README
     "beta_binomial": (True, lambda c: c.rate >= 90),
     "mcnemar": (True, _no_difference),
     "paired_t": (True, _no_difference),

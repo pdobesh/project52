@@ -190,9 +190,9 @@ source_profile = tf-admin
 region = eu-north-1
 ```
 
-Then `runbook-probe.md`, "Wave 2". Leave out test `p5-lambda-package` of Brief 19: its probe handler and build script
-were never written, so memory and timeout of that function stay unverified. Without `rl-ds-fn-probe` tests 1, 3 and 5
-fail or are left out with `--test`.
+Then `runbook-probe.md`, "Wave 2". Test `p5-lambda-package` of Brief 19 needs its package built and uploaded first
+(`brief-19/handover/README.md`, step 9, "Build and upload"); without it the test ends in `error` with `NoSuchKey`.
+Without `rl-ds-fn-probe` tests 1, 3 and 5 fail or are left out with `--test`.
 
 ## Not ready yet
 

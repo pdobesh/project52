@@ -39,6 +39,16 @@ def test_a_measured_suite_refuses_an_unfilled_plan(world, suite):
     assert backend.requests == [] and backend.store == {}
 
 
+@pytest.mark.parametrize("suite", ["pilot", "ab", "aa"])
+def test_a_measured_suite_refuses_another_rule_set(world, suite):
+    _, folder, order = world
+    plan = dry_run.filled_plan(folder)
+    plan["baseline"]["rules_sha256"] = "0" * 64
+    backend = FakeBackend(dry_run.fake_model())
+    assert run(suite, (plan, folder, order), backend) == EXIT_REFUSED
+    assert backend.requests == [] and backend.store == {}
+
+
 def test_a_measured_suite_refuses_another_task_set(world, tmp_path):
     other = dry_run.write_taskset(tmp_path, 1, 3)
     backend = FakeBackend(dry_run.fake_model())

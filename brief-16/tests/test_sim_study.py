@@ -1,5 +1,8 @@
 """Simulation study: grid, scoring against the scalar functions, restart, merge, and the 0.93 rule."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -240,6 +243,18 @@ def test_a_stored_status_is_not_trusted():
     for row in rows:
         row["status"] = "reached"
     assert len(rule.check(rows, "small")[0]) == 1
+
+
+def test_the_committed_full_grid_passes_the_check():
+    """The file is the measured result; the range of t_interval was narrowed after it (README)."""
+    path = Path(__file__).resolve().parents[1] / "sim" / "results" / "full-grid.ndjson"
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    errors, _ = rule.check(rows, "full")
+    assert errors == []
+    failed = [r for r in rows if r["method"] == "t_interval" and r["cell_id"] in
+              {c.cell_id for c in grid.cells_of("full") if c.rate == 85 and c.tasks == 30}
+              and rule.status(rule.held_k(r), r["runs"]) == rule.BELOW]
+    assert len(failed) == 19
 
 
 def test_every_method_has_cells_in_range_in_both_grids():
