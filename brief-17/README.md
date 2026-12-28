@@ -94,6 +94,8 @@ report. Failed runs and false alarms will stay in the tables.
 - Alias revisions, alarm history, offline verification of the attestation and the clean-up of a
   cancelled job are assumptions until the probe and the demo.
 - The holdout score of the released model belongs to Brief 18 and is not here yet.
+- Write-once upload (probe test a3-3) is not verified: on 2026-12-28 it ran under a role that the bucket
+  policy refuses, so the answer says nothing about the second write. It waits for a run as `rl-ds-operator`.
 - No regulated use; synthetic data.
 
 ## Run it
