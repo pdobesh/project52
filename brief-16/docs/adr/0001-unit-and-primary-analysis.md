@@ -1,6 +1,6 @@
 # ADR 0001: the task is the unit, one comparison is primary
 
-Status: proposed (the owner accepts it before the plan is tagged).
+Status: accepted by the owner on 2026-12-28, before the plan was tagged.
 
 ## Context
 
