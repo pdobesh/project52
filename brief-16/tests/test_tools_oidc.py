@@ -85,3 +85,17 @@ def test_a_refused_role_still_shows_the_claims(tmp_path):
 def test_a_stored_credential_in_the_job_is_refused(tmp_path):
     done = start(tmp_path, "rl-ds-ci-plan", AWS_PROFILE="x")
     assert done.returncode == 1 and not (tmp_path / "called").exists()
+
+
+def test_claims_only_prints_the_claims_and_assumes_no_role(tmp_path):
+    done = start(tmp_path, "--claims-only")
+    assert done.returncode == 0, done.stderr
+    assert "sub = repo:x:pull_request" in done.stdout and ACCOUNT not in done.stdout + done.stderr
+    assert not (tmp_path / "called").exists() and not (tmp_path / "env").exists()
+    assert list((tmp_path / "runner" / "oidc").iterdir()) == []
+
+
+@pytest.mark.parametrize("arguments", [["--claims-only", "3600"], ["rl-ds-ci-holdout", "--claims-only"]])
+def test_claims_only_takes_nothing_else(tmp_path, arguments):
+    done = start(tmp_path, *arguments)
+    assert done.returncode == 2 and not (tmp_path / "called").exists()

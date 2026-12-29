@@ -5,6 +5,7 @@
 #         ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
 #       run: bash tools/oidc_env.sh rl-ds-ci-plan            one hour
 #       run: bash tools/oidc_env.sh rl-ds-ci-eval 21600      the queue, up to six hours
+#       run: bash tools/oidc_env.sh --claims-only            prints the claims, assumes no role
 #
 # 1. Asks GitHub for an ID token with the audience sts.amazonaws.com. The token never appears in a process list.
 # 2. Prints, masked, the claims that the trust policy checks: they explain a refused role.
@@ -30,21 +31,25 @@ fail() {
   exit 1
 }
 
-role="${1:-}"
-seconds="${2:-3600}"
-known=no
-for allowed in $ROLES; do
-  if [ "$role" = "$allowed" ]; then known=yes; fi
-done
-if [ "$known" != yes ] || [ "$#" -gt 2 ]; then
-  echo "oidc_env: give one role of: $ROLES, and optionally the session length in seconds" >&2
-  exit 2
-fi
-longest=3600
-if [ "$role" = "$LONG_ROLE" ]; then longest=21600; fi
-if ! [[ "$seconds" =~ ^[1-9][0-9]{2,4}$ ]] || [ "$seconds" -lt 900 ] || [ "$seconds" -gt "$longest" ]; then
-  echo "oidc_env: the session of $role lasts 900 to $longest seconds" >&2
-  exit 2
+claims_only=no
+if [ "$#" -eq 1 ] && [ "$1" = "--claims-only" ]; then claims_only=yes; fi
+if [ "$claims_only" = no ]; then
+  role="${1:-}"
+  seconds="${2:-3600}"
+  known=no
+  for allowed in $ROLES; do
+    if [ "$role" = "$allowed" ]; then known=yes; fi
+  done
+  if [ "$known" != yes ] || [ "$#" -gt 2 ]; then
+    echo "oidc_env: give one role of: $ROLES, and optionally the session length in seconds; or only --claims-only" >&2
+    exit 2
+  fi
+  longest=3600
+  if [ "$role" = "$LONG_ROLE" ]; then longest=21600; fi
+  if ! [[ "$seconds" =~ ^[1-9][0-9]{2,4}$ ]] || [ "$seconds" -lt 900 ] || [ "$seconds" -gt "$longest" ]; then
+    echo "oidc_env: the session of $role lasts 900 to $longest seconds" >&2
+    exit 2
+  fi
 fi
 
 # Never print ACCOUNT_ID, not even in an error.
@@ -94,6 +99,10 @@ lines = ["ID token claims:"] + [f"  {name} = {claims[name]}" for name in SHOWN i
 PY
 export MASK_ACCOUNT_ID="$ACCOUNT_ID"
 python3 "$here/mask.py" "$dir/claims.txt"
+if [ "$claims_only" = yes ]; then
+  echo "oidc_env: claims only, no role was assumed"
+  exit 0
+fi
 
 if ! aws sts assume-role-with-web-identity --region "$REGION" --output json --duration-seconds "$seconds" \
   --role-arn "arn:aws:iam::${ACCOUNT_ID}:role/rl/ds/${role}" \
