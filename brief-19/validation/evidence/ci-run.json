@@ -1,0 +1,45 @@
+{
+ "commit": "e9b898fae1c28704168b71f6077a7656f88e1b34",
+ "conclusion": "success",
+ "jobs": [
+  {
+   "conclusion": "success",
+   "name": "brief-19"
+  },
+  {
+   "conclusion": "success",
+   "name": "guards"
+  },
+  {
+   "conclusion": "success",
+   "name": "brief-18"
+  },
+  {
+   "conclusion": "success",
+   "name": "brief-16"
+  },
+  {
+   "conclusion": "success",
+   "name": "brief-20"
+  },
+  {
+   "conclusion": "success",
+   "name": "terraform-checks"
+  },
+  {
+   "conclusion": "success",
+   "name": "brief-17"
+  },
+  {
+   "conclusion": "skipped",
+   "name": "heavy"
+  },
+  {
+   "conclusion": "success",
+   "name": "ci"
+  }
+ ],
+ "run": 52545609501,
+ "schema": "b19-ci-run/v1",
+ "workflow": "ci"
+}

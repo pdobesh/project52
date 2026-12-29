@@ -146,6 +146,54 @@ gh.exe run view "$RUN" --repo pdobesh/project52 --log | tr -d '\r' | grep -a '^p
 cat brief-19/validation/evidence/stack-plan-summary.txt
 ```
 
+### The AWS commands in CloudShell (steps 11, 12 and 14)
+
+**Not usable yet.** The owner cannot assume `rl-ds-operator` on their own computer, and assuming it from the
+console sign-in was refused on 2026-12-28 (reported by the Brief 16 session). Brief 16 proposes a bootstrap change
+that allows it; the owner has not approved it. Until it is applied, start no drill. Nothing below was run.
+
+Sign in to the AWS console as usual, choose region `eu-north-1` and open CloudShell. Once:
+
+```bash
+git clone https://github.com/pdobesh/project52.git && cd project52
+```
+
+```bash
+account=$(aws sts get-caller-identity --query Account --output text)
+aws configure set profile.rl-ds-operator.role_arn "arn:aws:iam::$account:role/rl/ds/rl-ds-operator"
+aws configure set profile.rl-ds-operator.credential_source EcsContainer
+aws configure set profile.rl-ds-operator.region eu-north-1
+```
+
+```bash
+AWS_PROFILE=rl-ds-operator aws sts get-caller-identity --query Arn --output text 2>&1 | sed -E 's/[0-9]{12}/<ACCT>/g'
+```
+
+Check: the last line ends in `assumed-role/rl-ds-operator/...`. Otherwise stop.
+
+The pull needs `boto3` and `jsonschema`. Install the hash-pinned set now, so that a failure shows before the
+four-hour round and not after it:
+
+```bash
+python3 -m venv ~/b19-venv
+~/b19-venv/bin/pip install --require-hashes --no-deps -r brief-16/requirements-live.txt
+~/b19-venv/bin/python -c "import boto3, jsonschema" && echo imports-ok
+```
+
+Check: `imports-ok`. Otherwise stop (the Python of CloudShell may not be the pinned 3.12).
+
+Then, in the commands of steps 11, 12 and 14:
+
+- run them in `~/project52` of CloudShell, not in `/mnt/c/pokusy/project52`, after `git pull --ff-only`;
+- write `AWS_PROFILE=rl-ds-operator aws` where they say `WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe`;
+- keep every `gh.exe` command (starting, watching and cancelling a run) in WSL;
+- for the pull use `~/b19-venv/bin/python` in place of `.venv/Scripts/python.exe`;
+- after step 12 pack the files with `tar czf ~/b19-live.tgz brief-19/results brief-19/validation/evidence`,
+  download it with "Actions, Download file", unpack it in the root of the repository on your computer, read
+  `git status` and `git diff` (it overwrites files of the same name) and delete the archive;
+- `teardown.sh before` also calls `gh`, which CloudShell does not have: it does not run there yet. `after` runs
+  with `AWS=aws AWS_PROFILE=rl-ds-operator bash brief-19/tools/teardown.sh after`.
+
 ### 11. Live drills (owner)
 
 No push to `main` that leads to an apply of `19-monitor`, and no other `drift-drills` run, during the
