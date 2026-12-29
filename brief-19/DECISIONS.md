@@ -53,6 +53,9 @@ Still open:
 
 Questions 8 and 9 of `PLAN.md` ("Otevřené otázky") are open too. Question 6 is answered by the accepted ADR 0002.
 
+- 2026-12-29: the owner confirmed the claims C19-01 to C19-03 and C19-05 to C19-09 from the list of evidence paths.
+  C19-04 stays not met: CI does not replay the alarm log.
+
 ## Data and results so far
 
 - `stream-v1` is frozen: generator at commit `38fdf17`, 2,180,000 tasks, two builds byte-identical. The
