@@ -1,7 +1,7 @@
 # ADR 0002: The stack `18-decide` and the one job with `id-token: write`
 
-- Status: **proposed**. The owner accepts it before `holdout-score.yml` reaches `main` (open question 19 of the plan).
-- Accepted by, date: not yet
+- Status: **accepted**.
+- Accepted by, date: the owner, 2026-12-29.
 
 ## Context
 
@@ -62,3 +62,10 @@ WSLENV=AWS_PROFILE AWS_PROFILE=<profile> terraform.exe -chdir=brief-18/infra/18-
 - A second alarm on errors of `rl-ds-audit`: Brief 18 has one alarm. The replay stops when a stream is not opened or
   not finished in time, so a silent audit does not look like a clean chart.
 - `certified` as the first value of the mode: a new stack would automate before the first audit.
+
+## Later decision: two applies of `18-decide`
+
+Decided by the owner on 2026-12-29, passed to this session by the coordinator session: the stack is applied first with
+the placeholder policy, which escalates everything, and a second time after the certificate. This departs from the
+condition of step 9 of the first-push runbook (certificate and policy exist). Each apply still needs the owner's
+approval of its plan summary and cost.
