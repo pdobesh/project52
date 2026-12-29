@@ -51,6 +51,8 @@ only when the owner said so.
 |---|---|
 |The call cap of a suite of Brief 20 started again at 0 after `--resume`|fixed by Brief 20, commit `f275f3c`|
 |`pull_results.py` refused `drill-result/v1` of Brief 20|it takes these lines since commit `092bc5b`|
+|`18-decide` before the certificate of Brief 18 (2026-12-29)|the owner decided to apply it twice: with the placeholder policy, which escalates everything, and again after the certificate. An exception to step 9 of `docs/runbook-first-push.md`|
+|Who may assume `rl-ds-operator` (2026-12-29)|the owner added their console role to the trust, applied from CloudShell. The local connection could not be used, and the console sign-in alone was refused. The role's rights did not change|
 
 ## Alternatives rejected
 
