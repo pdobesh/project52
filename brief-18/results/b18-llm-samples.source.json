@@ -1,0 +1,20 @@
+{
+  "config_hashes": [
+    "7b247eac0d3ddd6106ab32331a9d2eb22adea39eb8f07f7c66c7c85760f1ee3c"
+  ],
+  "finished": true,
+  "objects": 1600,
+  "objects_sha256": "9070cf9592b55747d2d17495d7774b9fd2ea244cb42b6c8343d0859ff69e12e9",
+  "plan_sha256": "e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed",
+  "predictions": 1600,
+  "predictions_sha256": "850f7507a6cbfb26a44e7149c9e690d12b0ea5bf711eb731eb6dbff2add77f7b",
+  "prefixes": [
+    "runs/brief-18/b18-20261229T105509Z-290bcf11/"
+  ],
+  "rows": 1600,
+  "rows_sha256": "459bacab171e1f54b11e710c37ea8cac910aa57f06a8e27836c6f779f2a62cb7",
+  "run_ids": [
+    "b18-20261229T105509Z-290bcf11"
+  ],
+  "suite_id": "b18-llm-samples"
+}

@@ -86,5 +86,5 @@ Differences from the tagged analysis plan are in `plan/deviations.md`.
 ## Deviation: who pulled the results
 
 The owner pulls live results as `rl-ds-operator` (`brief-16/tools/pull_results.py`). The smoke run
-`b18-20261229T082251Z-c4c223e4` was pulled by the Claude session as `claude-ro`, read-only, after the owner said yes to
-it on 2026-12-29. The tool and the checks were the same.
+`b18-20261229T082251Z-c4c223e4` and the run `llm-samples` `b18-20261229T105509Z-290bcf11` were pulled by the Claude
+session as `claude-ro`, read-only, after the owner said yes to each on 2026-12-29. The tool and the checks were the same.
