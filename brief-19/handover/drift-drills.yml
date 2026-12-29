@@ -73,7 +73,7 @@ jobs:
     timeout-minutes: 85
     permissions:
       contents: read
-      id-token: write # needs a row in brief-16/docs/adr/0002-oidc-jobs.md before this file is copied
+      id-token: write # named in brief-16/docs/adr/0002-oidc-jobs.md
     strategy:
       max-parallel: 1
       fail-fast: false
