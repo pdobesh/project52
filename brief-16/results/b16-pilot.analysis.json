@@ -1,0 +1,35 @@
+{
+  "arms": {
+    "A": {
+      "answers": 180,
+      "cost_per_task_usd": "0.00006848",
+      "design_effect": 2.955354,
+      "mean_pass_rate_over_tasks": 0.572222,
+      "no_text": 0,
+      "tasks_with_mixed_trials": 1,
+      "trial_correlation": 0.977677,
+      "unparsable_answers": 0
+    },
+    "B": {
+      "answers": 180,
+      "cost_per_task_usd": "0.00011936",
+      "design_effect": 2.737259,
+      "mean_pass_rate_over_tasks": 0.488889,
+      "no_text": 0,
+      "tasks_with_mixed_trials": 6,
+      "trial_correlation": 0.868629,
+      "unparsable_answers": 20
+    }
+  },
+  "disagreement_interval": [
+    0.03738,
+    0.173731
+  ],
+  "disagreement_share": 0.105556,
+  "interval_function": "t_interval on per-task shares",
+  "source": "measured",
+  "suite_id": "b16-pilot",
+  "tasks": 60,
+  "unit": "task",
+  "use": "estimates only; the stopping rule and the prompts stay as planned"
+}

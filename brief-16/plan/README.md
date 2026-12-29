@@ -1,7 +1,7 @@
 # Analysis plan of Brief 16
 
-**Status: draft.** The plan counts only after the owner approved prompts A and B and tagged the commit on
-`main` as `plan-b16-v1`. This status is here and not in the plan, because the plan is hashed.
+**Status: tagged.** The owner approved prompts A and B and tagged the commit on `main` as `plan-b16-v1` on
+2026-12-28, before the first call of the pilot. This status is here and not in the plan, because the plan is hashed.
 
 | File | What it is |
 |---|---|

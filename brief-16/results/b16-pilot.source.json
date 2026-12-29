@@ -1,0 +1,18 @@
+{
+  "config_hashes": [
+    "2a9f7a580de2b6e320b20ee5bc59e32afb67bdd817a9f93ae3fd62c3aa73ad67"
+  ],
+  "finished": true,
+  "objects": 180,
+  "objects_sha256": "102f4ebb027976c5114270b742fa613d8ebb5b9747769082c823fec35146b9f0",
+  "plan_sha256": "e2835817ac1b17d67f4dfea676ba15ff2dd297128bab5ccae22bd0d0f406b713",
+  "prefixes": [
+    "runs/brief-16/b16-20261228T140306Z-c02ee73e/"
+  ],
+  "rows": 360,
+  "rows_sha256": "8399e94aebaceaab3855c89f940ac31d0a9f96aa529f5abafe482aa140daff49",
+  "run_ids": [
+    "b16-20261228T140306Z-c02ee73e"
+  ],
+  "suite_id": "b16-pilot"
+}

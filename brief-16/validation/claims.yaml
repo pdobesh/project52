@@ -27,17 +27,17 @@ claims:
     risk: A study that cannot see an error.
     test: tests/test_sim_study.py
     evidence: sim/results/full-grid.ndjson
-    status: not met (the committed full grid passes only with the range of t_interval narrowed after the result; not yet checked on the CI runner)
+    status: not met (the committed full grid passes on the CI runner only with the range of t_interval narrowed after the result)
   - requirement: A call over the cap is refused and a second run cannot take a held lease.
     risk: Overspending and throttling another repository.
     test: tests/test_evalqueue_queue.py
     evidence: contracts/live-call-cases-v1.json
-    status: not met (the tests with fakes passed in CI; one live run of 4 calls took the lease and the budget; no refusal was seen on AWS)
+    status: not met (the tests with fakes passed in CI; live runs of 1,084 calls took the lease and the budget; no refusal was seen on AWS)
   - requirement: Every live result row carries the hash of a plan tagged before the first call.
     risk: The plan changes after the result is seen.
     test: tests/test_evals_run_live.py
-    evidence: none
-    status: not met (no tag; only the probe suite ran, it writes no result rows)
+    evidence: results/b16-ab.ndjson
+    status: met
   - requirement: The required check needs no AWS access.
     risk: A pull request reaches the account.
     test: tests/test_guards_rules.py, tests/test_ci_jobs.py
