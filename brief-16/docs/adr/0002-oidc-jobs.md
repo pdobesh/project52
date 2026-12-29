@@ -34,6 +34,7 @@ Only these jobs have `id-token: write`. Every one of them sets it on the job; th
 |`model-release.yml`|`release`|`rl-ds-ci-release`|`environment:ds-release`|publishes a version and moves the alias, after the approval|
 |`drift-drills.yml`|`drill`|`rl-ds-ci-drill`|`ref:refs/heads/main`|writes the rows of one drill and reads what the monitor did, started by hand only|
 |`sandbox-drills.yml`|`live`|`rl-ds-ci-sandbox`|`ref:refs/heads/main`|runs the sandbox drills through `rl-ds-analyst` and writes `sandbox-drills/`, started by hand only|
+|`holdout-score.yml`|`score`|`rl-ds-ci-holdout`|`environment:ds-holdout`|reads the holdout labels once per artefact, scores and writes the counted result, after the approval|
 
 Rules that go with the table:
 
