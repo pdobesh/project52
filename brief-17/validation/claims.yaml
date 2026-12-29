@@ -16,7 +16,7 @@
       "risk": "a version serves without the gates of the path",
       "test": "tests/test_release_jobs.py (offline, fake clients); live run of model-release.yml in mode release",
       "evidence": "results/detail/b17-release.json",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C03",
