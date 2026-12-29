@@ -28,9 +28,8 @@ One release path (`docs/adr/0001-release-path.md`, accepted):
 
 ## Metric and plan
 
-The plan is `plan/release-plan-v1.yaml`. It is a **draft**: not approved, not tagged, and the hashes of
-the frozen task sets are still to be filled in. No live call, drill or use of
-the protected labels may happen before the tag `plan-b17-v1`.
+The plan is `plan/release-plan-v1.yaml`. The owner approved it on 2026-12-29; it is **not yet tagged**.
+No live call, drill or use of the protected labels may happen before the tag `plan-b17-v1`.
 
 - Release path: for each planted fault, where the release stopped, seconds to alarm, seconds from alarm
   to alias, and replayed requests answered by the bad version. The unit is the drill run.

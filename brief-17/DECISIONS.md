@@ -60,6 +60,11 @@ Nothing under "What the coding agent wrote" has been reviewed yet.
 - Question 14: cascade threshold as the 0.2 quantile of out-of-fold `p_max`; `temperature` 0 of Nova Lite.
 - Question 15: the attestation of another branch is a valid bundle verified against another source ref.
 
+## Approved by the owner, 2026-12-29
+
+- The release plan as a whole: rules, golden gate, canary, alarm thresholds, cascade, drill sets,
+  scoreboard comparison and call cap, with the pinned task sets `triage-v1` and `triage-llm-v1`.
+
 ## Deviation in operation, 2026-12-28
 
 The runbook sets the model switch as `rl-ds-operator`. That role could not be used, so the owner set
