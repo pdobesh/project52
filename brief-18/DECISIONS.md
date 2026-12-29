@@ -82,3 +82,9 @@ Differences from the tagged analysis plan are in `plan/deviations.md`.
 | 17 | Naive tuning breaks the target in 0.22 and 0.05 of calibrations | With cut-offs from golden tasks 0.24 and 0.095 | The brief's figures hold for fixed cut-offs only |
 | 18 | Drill replay within the 60 minutes of its step | Estimated 80 to 100 minutes; the script resumes | Batches, pacing and the wait after a reset |
 | 19 | The holdout score is also an artifact of the job | No artifact: log, job summary and `holdout-scores/`; `holdout/save_score.py` checks the SHA-256 | No approved commit hash of an upload action in the lab settings |
+
+## Deviation: who pulled the results
+
+The owner pulls live results as `rl-ds-operator` (`brief-16/tools/pull_results.py`). The smoke run
+`b18-20261229T082251Z-c4c223e4` was pulled by the Claude session as `claude-ro`, read-only, after the owner said yes to
+it on 2026-12-29. The tool and the checks were the same.
