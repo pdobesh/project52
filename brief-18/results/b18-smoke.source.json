@@ -1,0 +1,20 @@
+{
+  "config_hashes": [
+    "7b247eac0d3ddd6106ab32331a9d2eb22adea39eb8f07f7c66c7c85760f1ee3c"
+  ],
+  "finished": true,
+  "objects": 40,
+  "objects_sha256": "f39b80aa585fa6a84bcbca47a7cad13908eb44e2fd4e995a596b6be624346a10",
+  "plan_sha256": "e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed",
+  "predictions": 40,
+  "predictions_sha256": "958f97de548fc15fcc5b051e19312ea4d9b9f564d6e20bb5bb7a0f0eb7d8cd5c",
+  "prefixes": [
+    "runs/brief-18/b18-20261229T082251Z-c4c223e4/"
+  ],
+  "rows": 40,
+  "rows_sha256": "4b7663d76d2ce7896f4df05d5e8dfc0ed97be9b85da5ba1f0b9700ad03ed8b00",
+  "run_ids": [
+    "b18-20261229T082251Z-c4c223e4"
+  ],
+  "suite_id": "b18-smoke"
+}

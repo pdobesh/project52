@@ -185,7 +185,7 @@ Source: `measured`. Sums of `cost_usd` in the result lines.
 
 |Suite|Samples|USD|
 |---|---|---|
-|b18-smoke|not run|not run|
+|b18-smoke|40|0.0021|
 |b18-llm-samples|not run|not run|
 
 Calls counted in `rl-ds-budget`, smoke calls and repeats included: not run.
