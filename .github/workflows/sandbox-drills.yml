@@ -1,14 +1,7 @@
-# DRAFT, not a workflow. It becomes .github/workflows/sandbox-drills.yml only with the owner's consent
-# (a file outside brief-20/), after the security gate. Never run on GitHub so far.
-#
-# Before it is moved:
-#   - brief-16/docs/adr/0002-oidc-jobs.md needs the row |`sandbox-drills.yml`|`live`|`rl-ds-ci-sandbox`|...
-#     (Brief 16 session), else brief-16/ci/guards.py fails the required check;
-#   - brief-20/docs/adr/0001-sandbox-boundary.md is accepted by the owner;
-#   - the bootstrap holds rl-ds-ci-sandbox, the stack 20-sandbox is deployed, the tag plan-b20-v1 is pushed.
-# Before every start: the switch /rl/ds/agent/enabled is true (it is false after the first apply). Else the
-# job live writes no line. After the run the owner takes both files with
-# brief-16/tools/pull_results.py sandbox-drills/<run_id>/.
+# Before every start: the stack 20-sandbox is deployed, the tag plan-b20-v1 is pushed and the switch
+# /rl/ds/agent/enabled is true (it is false after the first apply). Else the job live writes no line. After
+# the run the owner takes both files with brief-16/tools/pull_results.py sandbox-drills/<run_id>/.
+# The role of the job live: brief-20/docs/adr/0001-sandbox-boundary.md.
 name: sandbox-drills
 
 # The thirteen drills of Brief 20 (brief-20/PLAN.md). Only the owner starts it, on main, never beside
