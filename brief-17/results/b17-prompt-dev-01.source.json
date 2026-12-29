@@ -1,0 +1,18 @@
+{
+  "config_hashes": [
+    "3bf87fa40d6d7d55e8c02b6e5a258de7fa64ce291c2fca4c83fb4fb9c2549951"
+  ],
+  "finished": true,
+  "objects": 60,
+  "objects_sha256": "20f92d7506c63124257a03611f9ae0af5e960e072ee38deed842c67ec88384d2",
+  "plan_sha256": "f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3",
+  "prefixes": [
+    "runs/brief-17/b17-20261229T154655Z-10b80b18/"
+  ],
+  "rows": 60,
+  "rows_sha256": "096984a0c76d7c5bd021c0636145e5608be8d775b069fc3e6dfd9156421dfccd",
+  "run_ids": [
+    "b17-20261229T154655Z-10b80b18"
+  ],
+  "suite_id": "b17-prompt-dev-01"
+}
