@@ -1,11 +1,62 @@
 # Brief 20: what is left for the owner
 
-State on 2026-12-26: code and offline tests only; `main` is pushed to GitHub. Nothing of Brief 20 has run with
-a model or through its own workflow. On AWS only your manual test 2: "go" on 2026-12-26, its resources deleted. The AWS and workflow commands below have not been tried.
+State on 2026-12-29: code and offline tests are on `main`; `20-sandbox` is not deployed. Nothing of Brief 20 has
+run with a model or through its own workflow. On AWS only your manual test 2: "go" on 2026-12-26, its resources
+deleted. The AWS and workflow commands below have not been tried.
 
-All blocks are WSL bash, run from the repository root. A profile is set for one command only. Output that is
-kept or passed on must not hold the account ID, also inside an ARN, a bucket name or an error message.
-`PLAN.md` wins over this file, the shared documents win over both.
+A profile is set for one command only. Output that is kept or passed on must not hold the account ID, also inside
+an ARN, a bucket name or an error message. `PLAN.md` wins over this file, the shared documents win over both.
+
+## Where the commands run
+
+Each block says **WSL** (your computer, from the repository root; reads only, profile `default`, and `git`/`gh`) or
+**CloudShell** (AWS console, `eu-north-1`; the steps that need `rl-ds-operator`: the switch and the calls to the
+analyst). From your computer `rl-ds-operator` cannot be used. A block without a label is WSL.
+
+**What CloudShell does not protect.** The shell also holds the credentials of your console identity.
+`AWS_PROFILE` only chooses which ones a command uses; it does not confine the cloned code or the installed packages
+to that role. So check out the deployed commit, the one you reviewed, before anything is installed or run.
+
+**The profile** `rl-ds-operator` is the one in your CloudShell (the Brief 16 session reported on 2026-12-29 that it
+works there). If the first command below does not name `rl-ds-operator`, stop; never run a step without
+`AWS_PROFILE`.
+
+**Mask before you copy.** An AWS error can name the account ID. Replace every 12-digit number before you paste
+CloudShell output anywhere.
+
+**CloudShell setup**, once per session (`/tmp` is emptied when the session ends). Not tried yet:
+
+First the profile and the code. `<deployed commit>` is the commit of the `terraform.yml` run that deployed the
+stack (its page in GitHub):
+
+```bash
+AWS_PROFILE=rl-ds-operator aws sts get-caller-identity --query Arn --output text 2>&1 | sed -E 's/[0-9]{12}/<ACCT>/g'
+git clone https://github.com/pdobesh/project52.git /tmp/project52
+cd /tmp/project52
+git checkout --detach <deployed commit>
+git log -1 --oneline
+```
+
+**Stop** if the profile is not `rl-ds-operator`, the checkout fails or `git log` shows another commit. Only then
+paste the second block:
+
+```bash
+cd /tmp/project52
+sudo dnf install -y python3.12
+python3.12 -m venv /tmp/p52venv
+/tmp/p52venv/bin/pip install --require-hashes --no-deps -r brief-20/requirements-dev.txt
+/tmp/p52venv/bin/pip install --require-hashes --no-deps -r brief-16/requirements-live.txt
+sw() { AWS_PROFILE=rl-ds-operator aws ssm put-parameter --region eu-north-1 \
+  --name /rl/ds/agent/enabled --value "$1" --overwrite 2>&1 | sed -E 's/[0-9]{12}/<ACCT>/g'; }
+```
+
+`sw true` switches the agent on, `sw false` off; every step below that says so means this function. If the session ended while the switch
+was `true`, switch off without any setup:
+
+```bash
+AWS_PROFILE=rl-ds-operator aws ssm put-parameter --region eu-north-1 \
+  --name /rl/ds/agent/enabled --value false --overwrite
+```
 
 ## Manual test 2 and room for the VPC
 
@@ -27,11 +78,9 @@ WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe ec2 describe-vpcs --region eu-nor
 - [x] Accept or change `brief-20/docs/adr/0001-sandbox-boundary.md` (accepted on 2026-12-27).
 - [ ] Approve the field `executor_contract_sha256` in `ds-interfaces-v1.md` (Brief 16 writes it), if not done.
 - [x] Consent that `brief-20/handover/sandbox-drills.yml` becomes `.github/workflows/sandbox-drills.yml` (given on
-  2026-12-26; the file waits for the row below).
-- [ ] Brief 16, before the drills: the row for `sandbox-drills.yml`, job `live`, in
-  `brief-16/docs/adr/0002-oidc-jobs.md` (a guard fails without it).
-- [ ] Brief 16, before the live run, with your approval as a shared file: `fetch-depth: 0` in the checkout of
-  `.github/workflows/evals-live.yml`. Without it both live suites refuse to start, because the tag is not there.
+  2026-12-26; in pull request 18).
+- [x] The row for `sandbox-drills.yml`, job `live`, in `brief-16/docs/adr/0002-oidc-jobs.md` (on `main`).
+- [x] `fetch-depth: 0` in the checkout of `.github/workflows/evals-live.yml` (on `main`).
 
 ## 1. Bootstrap
 
@@ -80,7 +129,7 @@ A later change is a new plan version and a row in `plan/deviations.md`.
 ## 3. Deploy `20-sandbox` (manual test 2: go)
 
 **What deployment 1 needs:** the room for one more VPC (check above), the bootstrap (step 1), `16-base` applied
-and the profile `rl-ds-operator` (`brief-16/docs/runbook-first-push.md`, step 10).
+and the profile `rl-ds-operator` in CloudShell (see "Where the commands run").
 The frozen set is already on `main`. The stack folder is on `main` too, so
 **every run of `terraform.yml` after `16-base` offers to apply it**; reject until these conditions hold.
 
@@ -144,13 +193,14 @@ Expected, line by line: `Active 2048 60 1`; `Active 512 90`; `0 0`; `local`; `fa
 
 ### 3.5 The call with the switch off is refused
 
-Run the demo from the commit that was deployed (`git.exe log -1 --oneline origin/main`); another executor
-contract is refused. The question is the first of `analysis-v1`.
+**CloudShell**, after the setup. Run the demo from the commit that was deployed; another executor contract is
+refused. The question is the first of `analysis-v1`.
 
 ```bash
-cd /mnt/c/pokusy/project52/brief-20
-demo() { WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator ../.venv/Scripts/python.exe -m b20_exec.run \
-  --backend lambda --question 0374c2245620c4c2 --script reference "$@"; echo "exit=$?"; }
+cd /tmp/project52/brief-20
+demo() { PYTHONPATH=.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1 AWS_PROFILE=rl-ds-operator \
+  /tmp/p52venv/bin/python -m b20_exec.run --backend lambda --question 0374c2245620c4c2 --script reference "$@"
+  echo "exit=$?"; }
 demo
 ```
 
@@ -168,12 +218,10 @@ PYTHONPATH=$HOME/.venvs/project52-site:.:tools:../brief-16 PYTHONDONTWRITEBYTECO
 ```
 
 Expected: `exit_status: ok` and a line `result_vars_sha256: <hash>`. A `timeout` here means a busy machine: run it
-again when nothing else runs. Then, with that hash (`demo` is the function of step 3.5):
+again when nothing else runs. Then in **CloudShell**, with that hash (`sw` from the setup, `demo` from step 3.5):
 
 ```bash
-cd /mnt/c/pokusy/project52/brief-20
-sw() { WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
-  --name /rl/ds/agent/enabled --value "$1" --overwrite; }
+cd /tmp/project52/brief-20
 sw true
 sleep 15
 demo --expect <hash> --repeat 5 --timing results/detail/demo-timing-lambda.json
@@ -182,7 +230,9 @@ sw false
 
 Expected: `exit_status: ok`, `exit=0` and the same hash as on `local`. **Run `sw false` also after a failure.**
 **Stop** on `exit=1` (the program did not end `ok`), `4` (AWS), `5` (manifest) or `6` (the backends differ). The
-timing file holds the run times. A median `duration_ms` above 15,000 needs your decision before the live run
+timing file holds the run times; download it (CloudShell: Actions, Download file,
+`/tmp/project52/brief-20/results/detail/demo-timing-lambda.json`) and put it into the same folder of your
+computer. A median `duration_ms` above 15,000 needs your decision before the live run
 (Lambda alone would cost about 4.7 USD of the cap of 7).
 
 ### 3.7 Deployment 2, after the tag
@@ -213,11 +263,11 @@ loc --relation replay
 ```
 
 Expected three times: `exit_status: ok`, `exit=0` and a line `result_vars_sha256: <hash>`; the last run also
-`replay_ok: true`. Then the same on Lambda, with these three hashes (`demo` is the function of step 3.5, `sw` that
-of step 3.6):
+`replay_ok: true`. Then the same on Lambda in **CloudShell**, with these three hashes (`sw` from the setup, `demo`
+from step 3.5):
 
 ```bash
-cd /mnt/c/pokusy/project52/brief-20
+cd /tmp/project52/brief-20
 sw true
 sleep 15
 demo --set fixtures/labsim/v1/analysis-dev-v1 --question 02cc3ab4908f9f11 --expect <hash of the dev set>
@@ -255,24 +305,21 @@ gh.exe run view <run id> --log | tr -d '\r' | grep '"schema":"drill-result/v1"' 
 set +o noclobber
 ```
 
-Then the thirteen drills (only after the workflow is in `.github/workflows/`):
+Then the thirteen drills (only after the workflow is in `.github/workflows/`). First `sw true` in **CloudShell**,
+then in **WSL**:
 
 ```bash
 cd /mnt/c/pokusy/project52
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
-  --name /rl/ds/agent/enabled --value true --overwrite
 gh.exe workflow run sandbox-drills.yml --ref main
 gh.exe run list --workflow sandbox-drills.yml --limit 3
 ```
 
-After the run, switch off unless the live run follows at once, and take the two files. The run ID
-(`b20-…`) is in the last line of the step "keep the lines":
+After the run, `sw false` in **CloudShell** unless the live run follows at once. Then take the two files in **WSL**
+(it only reads the runs bucket). The run ID (`b20-…`) is in the last line of the step "keep the lines":
 
 ```bash
 cd /mnt/c/pokusy/project52
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
-  --name /rl/ds/agent/enabled --value false --overwrite
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-16/tools/pull_results.py \
+WSLENV=AWS_PROFILE AWS_PROFILE=default .venv/Scripts/python.exe brief-16/tools/pull_results.py \
   sandbox-drills/<run_id>/
 ```
 
@@ -316,12 +363,10 @@ cd /mnt/c/pokusy/project52/brief-20
 python3 tools/freeze_agent.py check --sandbox-package-sha256 <hex> --analyst-package-sha256 <hex>
 ```
 
-**6.2 Smoke, then contrast.**
+**6.2 Smoke, then contrast.** First `sw true` in **CloudShell**, then in **WSL**:
 
 ```bash
 cd /mnt/c/pokusy/project52
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
-  --name /rl/ds/agent/enabled --value true --overwrite
 gh.exe workflow run evals-live.yml --ref main -f brief=20 -f suite=agent-smoke
 gh.exe run list --workflow evals-live.yml --limit 3
 ```
@@ -338,23 +383,24 @@ After exit code 75, and only then, go on with the same run:
 gh.exe workflow run evals-live.yml --ref main -f brief=20 -f suite=agent-contrast -f resume_run_id=<run_id>
 ```
 
-**6.3 Switch off and take the rows** (at most 3,600 calls for Brief 20 in `rl-ds-budget`):
+**6.3 Switch off and take the rows** (at most 3,600 calls for Brief 20 in `rl-ds-budget`). `sw false` in
+**CloudShell**, then in **WSL** (reads only):
 
 ```bash
 cd /mnt/c/pokusy/project52
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
-  --name /rl/ds/agent/enabled --value false --overwrite
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-16/tools/pull_results.py \
+WSLENV=AWS_PROFILE AWS_PROFILE=default .venv/Scripts/python.exe brief-16/tools/pull_results.py \
   runs/brief-20/<run_id>/
 ```
 
-**6.4 Take the detail records** of the same run (they are not result lines, so `pull_results.py` leaves them):
+**6.4 Take the detail records** of the same run (they are not result lines, so `pull_results.py` leaves them).
+**WSL**, reads only; that the profile `default` may read these objects is not tried. On `AccessDenied` stop and
+tell the session.
 
 ```bash
 cd /mnt/c/pokusy/project52
 run=<run_id>
-acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3 cp --recursive --only-show-errors \
+acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
+WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe s3 cp --recursive --only-show-errors \
   "s3://rl-ds-runs-$acc-eu-north-1/runs/brief-20/$run/side/" ".scratch/b20-side/$run" 2>&1 | python3 tools/mask.py
 unset acc
 python3 brief-20/tools/agent_detail.py --side ".scratch/b20-side/$run" --suite agent-contrast
@@ -367,8 +413,8 @@ written by the model: do not run it and do not commit it), then check:
 
 ```bash
 cd /mnt/c/pokusy/project52
-acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3 cp --recursive --only-show-errors \
+acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
+WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe s3 cp --recursive --only-show-errors \
   "s3://rl-ds-runs-$acc-eu-north-1/exec/" .scratch/b20-exec 2>&1 | python3 tools/mask.py
 unset acc
 cd brief-20
