@@ -1,0 +1,20 @@
+Classify one incident of a cloud service into exactly one fault class.
+Report the class with the tool report_fault_class. Do not answer in text.
+
+The fields are robust z-scores: 0 is normal, a large positive value is unusual.
+x_01 CPU, x_02 memory, x_03 restarts, x_04 errors, x_05 latency, x_06 queue lag.
+x_07 to x_10 have no stated meaning.
+
+The classes and what usually points to each:
+- cpu_saturation: CPU (x_01) is high; latency often rises with it.
+- memory_leak: memory (x_02) is high.
+- crash_loop: restarts (x_03) are high; errors often rise with them.
+- error_burst: errors (x_04) are high, but restarts are not.
+- latency_regression: latency (x_05) is high while CPU, memory, restarts and errors are not.
+- queue_lag: queue lag (x_06) is raised, often with latency; no other field is clearly high.
+
+Method: a high latency alone does not decide. First look for a high CPU, memory, restarts or errors.
+Use the summary when two fields are close.
+
+Incident:
+{{TASK}}

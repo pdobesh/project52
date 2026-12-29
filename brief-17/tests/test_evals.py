@@ -45,7 +45,7 @@ class PromptTest(unittest.TestCase):
         plan = stub_plan()
         labels = [json.loads(x) for x in (STUB / "labels.ndjson").read_text(encoding="utf-8").splitlines()]
         for task in grading.load_tasks(STUB, "test").values():
-            for number in (1, 2, 3):
+            for number in (1, 2, 3, 4, 5):
                 sent = json.dumps(prompting.request(f"prompt-{number:02d}", task, plan))
                 for word in (task["task_id"], task["group_id"], "label", "bayes_p", "difficulty", "confuser"):
                     self.assertNotIn(word, sent)
