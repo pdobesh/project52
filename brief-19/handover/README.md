@@ -1,6 +1,6 @@
 # Hand-over of Brief 19: owner runbook and `drift-drills.yml`
 
-`drift-drills.yml` in this folder is a proposal. It is not under `.github/`, and no drill has run. The logic
+`drift-drills.yml` in this folder is the source of `.github/workflows/drift-drills.yml`. No drill has run. The logic
 is `tools/drill.py`; `tests/test_drill.py` runs it against a fake S3 client. The commands of the open steps
 (8 to 14) were checked against the code by reading it. None of them was run.
 
@@ -23,9 +23,10 @@ Check again before you act: `git.exe ls-remote origin refs/heads/main` and
 | # | Gap | Blocks | Who |
 |---|---|---|---|
 | 1 | Closed: `ci` on `main` passed on `d1299fa` and `8d0f192` (run list read 2026-12-27) | - | - |
-| 2 | `brief-16/ci/guards.py` accepts `id-token: write` only for jobs in the table of `brief-16/docs/adr/0002-oidc-jobs.md`. It needs the row below, or the required check fails | step 8 | Brief 16, owner approves |
-| 3 | Probe test `p5-lambda-package`: `tools/probe_handler.py` and `tools/build_probe_package.sh` are committed (`87a4679`); the test was not run. It needs the role `rl-ds-fn-probe` of Brief 17 | part of wave 2 | Brief 17 (role) |
+| 2 | Closed: the row of `drift-drills.yml` is in the ADR 0002 of Brief 16 (`25be17c`) | - | - |
+| 3 | Probe test `p5-lambda-package` is **not verified**: in wave 2 it ended with `NoSuchKey`, the zip was not uploaded. Memory and timeout of the function are unverified | nothing else | owner, when `rl-ds-operator` can be assumed |
 | 4 | `19-monitor` has no way to be destroyed (decision D, step 14) | step 14 | owner, Brief 16 |
+| 5 | `rl-ds-operator` cannot be assumed on the owner's computer at the moment. The switch, the alarm reads and the pull need it | steps 11 to 14 | owner |
 
 The row for gap 2:
 
@@ -35,7 +36,7 @@ The row for gap 2:
 
 ## Order
 
-All commands are WSL bash and start with `cd /mnt/c/pokusy/project52`. Each step ends with what to check;
+Python is `~/.venvs/b17/bin/python` of the distribution `Ubuntu-24.04`. All commands are WSL bash and start with `cd /mnt/c/pokusy/project52`. Each step ends with what to check;
 stop when it does not hold. The security gate runs before every push and before every commit of results,
 evidence or workflows.
 
@@ -54,7 +55,7 @@ To repeat the comparison of the result files, which writes nothing:
 
 ```bash
 cd /mnt/c/pokusy/project52/brief-19
-PYTHONPATH=. OPENBLAS_NUM_THREADS=1 ~/.venvs/project52/bin/python -m b19_score.score --verify
+PYTHONPATH=. OPENBLAS_NUM_THREADS=1 ~/.venvs/b17/bin/python -m b19_score.score --verify
 ```
 
 Check: "the result files equal the recomputed results".
@@ -80,17 +81,11 @@ Check: `"conclusion":"success"`, the job `brief-19` included.
    `drift-drills.yml`, job `drill`, role `rl-ds-ci-drill`, concurrency group `drift-drills`.
 2. `brief-19/docs/adr/0002-eventbridge-rule-and-drill-job.md` is marked accepted (2026-12-26,
    `87a4679`). It is another file than the ADR 0002 of Brief 16.
-3. The owner approves the copy, which lies outside `brief-19/`:
+3. The owner approved the copy on 2026-12-26. It is in `.github/workflows/drift-drills.yml`, byte for byte the file of
+   this folder.
 
-```bash
-cd /mnt/c/pokusy/project52
-cp -n brief-19/handover/drift-drills.yml .github/workflows/drift-drills.yml
-~/.venvs/project52/bin/python -B brief-16/ci/guards.py permissions
-```
-
-Check: `permissions: 0 findings`. The row and the workflow go into `main` together or the row first. The
-gate passes, then commit and push (after the ruleset: pull request). `ci` passes with the job `guards`, and
-`gh.exe workflow list --repo pdobesh/project52` lists `drift-drills`. Do not start it yet.
+Check after the merge: `ci` passes with the job `guards`, and `gh.exe workflow list --repo pdobesh/project52` lists
+`drift-drills`. Do not start it yet.
 
 ### 9. Probe and bootstrap (owner)
 
@@ -108,7 +103,7 @@ function then stay unverified. Build and upload, with a Python 3.12 that has pip
 
 ```bash
 cd /mnt/c/pokusy/project52
-PYTHON=~/.venvs/project52/bin/python bash brief-19/tools/build_probe_package.sh brief-19/build
+PYTHON=~/.venvs/b17/bin/python bash brief-19/tools/build_probe_package.sh brief-19/build
 account=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity \
   --query Account --output text | tr -d '\r')
 WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3api put-object --region eu-north-1 \
@@ -257,9 +252,9 @@ owner's own answers to the five questions of `BRIEF.md`.
 ```bash
 cd /mnt/c/pokusy/project52/brief-19
 export PYTHONPATH=.
-~/.venvs/project52/bin/python -m b19_score.live_table
-~/.venvs/project52/bin/python -m b19_score.readme_blocks write
-~/.venvs/project52/bin/python -m b19_score.claims_check
+~/.venvs/b17/bin/python -m b19_score.live_table
+~/.venvs/b17/bin/python -m b19_score.readme_blocks write
+~/.venvs/b17/bin/python -m b19_score.claims_check
 ```
 
 Check: the table says "k of 8" with "missing 0". The session updates `validation/claims.yaml` to the

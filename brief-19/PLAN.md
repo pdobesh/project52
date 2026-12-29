@@ -359,7 +359,7 @@ Session A žádná neblokuje. Seřazené podle toho, co blokují. Výchozí volb
 
 Vlastník ukončil kontroly a přešel k nasazení. Opravené chyby jsou v Gitu, zbytek je zde. Stav některých bodů doplněn 27. 12. 2026.
 
-- Sonda `p5-lambda-package`: `tools/probe_handler.py` a `tools/build_probe_package.sh` už existují (`87a4679`). Sonda ale neproběhla a potřebuje roli `rl-ds-fn-probe` (Brief 17); paměť a timeout funkce zůstávají neověřené.
+- Sonda `p5-lambda-package` je **neověřená**: handler a skript vznikly (`87a4679`), ve vlně 2 skončila na `NoSuchKey`, protože zip nebyl nahraný. Roli `rl-ds-operator` teď vlastník nemůže převzít. Paměť a timeout funkce zůstávají neověřené.
 - Stack `19-monitor` nejde zrušit přes `terraform.yml` (rozhodnutí D).
 - CI job `heavy` potřebuje `fetch-depth: 0` a tagy, jinak `score --verify` selže (soubor Briefu 16).
 - Devátý drill: běh zůstává zpracovatelný 3 hodiny, dřívější zapnutí přepínače ho zpracuje.
