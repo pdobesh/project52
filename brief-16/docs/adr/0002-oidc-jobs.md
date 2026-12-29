@@ -32,6 +32,8 @@ Only these jobs have `id-token: write`. Every one of them sets it on the job; th
 |`evals-live.yml`|`evals-live`|`rl-ds-ci-eval`|`ref:refs/heads/main`|calls Nova Lite, holds the lease, counts the budget, writes `runs/`|
 |`model-release.yml`|`train`|`rl-ds-ci-train`|`ref:refs/heads/main`|writes snapshots, models and version items, started by hand only|
 |`model-release.yml`|`release`|`rl-ds-ci-release`|`environment:ds-release`|publishes a version and moves the alias, after the approval|
+|`drift-drills.yml`|`drill`|`rl-ds-ci-drill`|`ref:refs/heads/main`|writes the rows of one drill and reads what the monitor did, started by hand only|
+|`sandbox-drills.yml`|`live`|`rl-ds-ci-sandbox`|`ref:refs/heads/main`|runs the sandbox drills through `rl-ds-analyst` and writes `sandbox-drills/`, started by hand only|
 
 Rules that go with the table:
 
@@ -46,9 +48,9 @@ Rules that go with the table:
 
 The two rows of `model-release.yml` (17) were accepted by the owner on 2026-12-26.
 
-`holdout-score.yml` (18), `drift-drills.yml` (19) and `sandbox-drills.yml` (20) are not in
-the table yet, because their jobs do not exist. The brief that writes one of them asks the Brief 16 session for its
-rows, and the owner accepts the change of this ADR before the first run.
+The jobs of `drift-drills.yml` (19) and `sandbox-drills.yml` (20) were accepted by the owner in ADR 0002 of Brief 19
+(2026-12-26) and ADR 0001 of Brief 20 (2026-12-27). `holdout-score.yml` (18)
+is not in the table yet: the owner accepts its row before the workflow reaches `main`.
 
 The guard `permissions` in `brief-16/ci/guards.py` reads the table above and fails on a job with `id-token: write`
 that is not in it. The required check therefore goes red when a workflow and this ADR differ. It does not read the
