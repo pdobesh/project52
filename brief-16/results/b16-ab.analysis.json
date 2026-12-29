@@ -1,0 +1,79 @@
+{
+  "baseline": {
+    "all_tasks": {
+      "interval": [
+        0.553949,
+        0.692286
+      ],
+      "interval_function": "cp_interval",
+      "passed": 125,
+      "tasks": 200
+    },
+    "label": "rules without a model, outside the primary comparison",
+    "tasks_used": {
+      "interval": [
+        0.551484,
+        0.706056
+      ],
+      "interval_function": "cp_interval",
+      "passed": 101,
+      "tasks": 160
+    }
+  },
+  "descriptive": {
+    "difference_points": 0.0,
+    "interval_function": "t_interval on per-task differences",
+    "interval_points": [
+      -6.31,
+      6.31
+    ],
+    "label": "descriptive, biased by the early stop",
+    "pass_counts": {
+      "A": {
+        "interval": [
+          0.50077,
+          0.658663
+        ],
+        "interval_function": "cp_interval",
+        "passed": 93,
+        "tasks": 160
+      },
+      "B": {
+        "interval": [
+          0.50077,
+          0.658663
+        ],
+        "interval_function": "cp_interval",
+        "passed": 93,
+        "tasks": 160
+      }
+    }
+  },
+  "detectable_difference_points": 15,
+  "guard_metrics": {
+    "A": {
+      "answers": 160,
+      "cost_per_task_usd": "0.00002281",
+      "no_text": 0,
+      "unparsable_answers": 1
+    },
+    "B": {
+      "answers": 160,
+      "cost_per_task_usd": "0.00003963",
+      "no_text": 0,
+      "unparsable_answers": 6
+    }
+  },
+  "primary": {
+    "b": 13,
+    "c": 13,
+    "decision": "no_difference",
+    "e_value": 0.23897789372550443,
+    "tasks_planned": 200,
+    "tasks_used": 160
+  },
+  "rows_after_the_stop": 0,
+  "source": "measured",
+  "suite_id": "b16-ab",
+  "unit": "task"
+}

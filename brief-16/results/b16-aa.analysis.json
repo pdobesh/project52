@@ -1,0 +1,31 @@
+{
+  "disagreement": {
+    "interval": [
+      0.003104,
+      0.043208
+    ],
+    "interval_function": "cp_interval",
+    "tasks": 200,
+    "tasks_that_differ": 3
+  },
+  "guard_metrics": {
+    "A": {
+      "answers": 400,
+      "cost_per_task_usd": "0.00004562",
+      "no_text": 0,
+      "unparsable_answers": 2
+    }
+  },
+  "negative_control": {
+    "b": 1,
+    "c": 2,
+    "decision": "no_decision",
+    "e_value": 0.4166666666666667,
+    "label": "the stopping rule on the second run (b) against the first (c); no comparison of prompts",
+    "tasks_planned": 200,
+    "tasks_used": 200
+  },
+  "source": "measured",
+  "suite_id": "b16-aa",
+  "unit": "task"
+}

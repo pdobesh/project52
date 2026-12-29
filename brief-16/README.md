@@ -1,16 +1,13 @@
 # Brief 16: evaluation science for agents and models
 
-State on 2026-12-28:
+State on 2026-12-29:
 
-- The offline parts are built. The job `brief-16` of `ci.yml` passed on the GitHub runner.
 - The bootstrap roles and the base stack are applied. Two waves of probe calls ran
   (`handover/probe/wave-1-2026-12-26.json`, `wave-2-2026-12-28.json`).
-- One live run: the suite `b16-probe`, 4 calls on a made-up incident (GitHub run 52260065691). It is no measurement.
-- The task sets are frozen and the prompts approved. The analysis plan is not tagged, the comparison not run.
-- The holdout is not frozen.
+- The analysis plan is tagged (`plan-b16-v1`). The pilot, the primary comparison and the A/A run are done
+  (`results/`): **prompt B did not beat prompt A** (93 of 160 tasks each, decision `no_difference`).
+- The holdout split of `triage-v1` is frozen (2026-12-28) and not scored.
 - The full simulation grid is committed (`sim/results/full-grid.ndjson`).
-
-The sections below say what is missing.
 
 ## Problem
 
@@ -41,15 +38,17 @@ For a gain of 10 points at 100 tasks and one trial per task the power is 0.44 at
 (0.54 at 0.2, 0.37 at 0.3, 0.33 at 0.35). The brief expects three trials per task to lift it to between 0.64
 and 0.90; that is not verified yet and depends on what the pilot measures.
 
-The primary comparison, its stopping rule and its limits are in `plan/analysis-plan-v1.yaml`. It is a draft
-until it is tagged: the prompts are approved and the hashes of the task set and of the rules are filled in. At the design point (A 0.60, B 0.75, disagreement 0.35, an assumption of the brief) an exact calculation and a simulation (`plan/stopping_oc.py`) give a
+The primary comparison, its stopping rule and its limits are in `plan/analysis-plan-v1.yaml`. It was tagged
+as `plan-b16-v1` before the first call of the pilot. At the design point (A 0.60, B 0.75, disagreement 0.35, an assumption of the brief) an exact calculation and a simulation (`plan/stopping_oc.py`) give a
 false-positive rate of 0.018, power 0.83 and a mean of 104 tasks when B is better, 74 when it is not. For a
 gain of 10 points the power is 0.42 at 0.35 and 0.47 at a disagreement of 0.32. The simulator's latent model
 gives a disagreement of 0.318 at pass rates of 0.60 and 0.75 and a task correlation `rho_T` of 0.5, not 0.35.
 
 ## Baseline
 
-A fixed rule set without a model (`labsim.triage_rules`) stands beside both prompts. On the frozen set
+A fixed rule set without a model (`labsim.triage_rules`) stands beside both prompts. In the live comparison it passed
+101 of the 160 tasks used (exact 95% interval 0.55 to 0.71) and 125 of all 200 test tasks (0.55 to 0.69), against
+93 of 160 for each prompt (0.50 to 0.66). This is outside the primary comparison and no difference is claimed. On the frozen set
 `triage-llm-v1` it fails on 75 of 200 test tasks (exact 95% interval 0.31 to 0.45; source `sim`, `rules_check` in its `dgp.yaml`), by construction of
 the synthetic data.
 
@@ -70,11 +69,28 @@ In it every method that claims 0.95 reached 0.93 in its stated range and both ne
 
 ### Live comparison
 
-Source: `measured`. Not run.
+Source: `measured`. Amazon Nova Lite, 2026-12-28, plan `plan-b16-v1`. Printed by `analysis/planned.py`
+(`results/b16-*.analysis.json`); intervals: `cp_interval`, 95%, over tasks.
 
-|Tasks used of 200|Only B correct|Only A correct|E|Decision|Calls|USD per task|
-|---|---|---|---|---|---|---|
-|not run|not run|not run|not run|not run|0|not run|
+|Tasks used of 200|Only B correct|Only A correct|E|Decision|Calls|
+|---|---|---|---|---|---|
+|160|13|13|0.24|`no_difference`|320|
+
+|Arm|Passed k of n tasks|95% interval|Unparsable answers|USD per task|
+|---|---|---|---|---|
+|A|93 of 160|0.50 to 0.66|1 of 160|0.000023|
+|B|93 of 160|0.50 to 0.66|6 of 160|0.000040|
+
+The difference B - A is 0.0 points (t interval -6.3 to 6.3, descriptive and biased by the early stop).
+`no_difference` does not show that the prompts are equal; a difference below 15 points is not interpreted.
+
+**A/A run** (prompt A twice, 200 tasks): the two answers differ on 3 tasks (0.003 to 0.043). The stopping rule,
+replayed on the second run against the first, decided nothing (`no_decision`), as a negative control should.
+
+**Pilot** (development split, 60 tasks, 3 trials per arm; estimates only): the arms disagree on a share of 0.11
+(t interval 0.04 to 0.17), far below the 0.35 assumed for the design point. The correlation between trials of one task is
+0.98 for A and 0.87 for B, so repeated trials add little: the brief's expectation that three trials lift the power to
+0.64 to 0.90 is not supported here. B gave 20 unparsable answers of 180, A none.
 
 ### Real sets
 
@@ -98,9 +114,42 @@ task. A difference below the detectable difference is not interpreted.
 
 ## Cost
 
-No bill was read. The live calls so far: 4 probe calls. Estimates, none measured: about 1.5 USD for all live calls of
-the brief (cap 3 USD, third-party token prices) and about 0.30 USD a month for the base stack
-(`infra/16-base/README.md`, list prices from memory).
+No bill was read. 1,084 live calls of the cap of 2,000, probe included. The token cost of the pilot, the comparison and
+the A/A run comes to about 0.03 USD (cost per task times tasks, `results/b16-*.analysis.json`; third-party token
+prices). Estimate, not measured: about 0.30 USD a month for the base stack (`infra/16-base/README.md`, list prices from
+memory).
+
+## Failures
+
+- The brief gives a power of 0.47 for a gain of 10 points without its disagreement. At the design point it is
+  0.42.
+- The brief gives 0.19 for the two-sided power on 30 tasks. The exact value is 0.185.
+- The plan file repeats the power of 0.82 of the brief for the design point. The exact calculation gives 0.826.
+- In the small grid the beta-binomial interval covered 1,904 to 1,916 of 2,000 runs at pass rates 0.90 and 0.95, below
+  the 0.96 to 0.97 of the brief (exact 95% intervals from 0.942 to 0.966).
+- At the same rates the t interval covered 1,802 to 1,874 of 2,000 runs; the brief expects 0.88 to 0.92.
+- The Wilson control covered more than the 0.83 to 0.87 of the brief in 7 of 8 small cells. It still fails.
+- The full grid failed the claim of the t interval as first stated (pass rate up to 0.85) in 19 cells: 30 tasks,
+  rate 0.85, 3 or 5 trials, covered 9,084 to 9,257 of 10,000 runs, limit 9,300. After seeing this, the owner narrowed
+  the range at 0.85 to 60 tasks or more (2026-12-28). The narrowed claim is post hoc, not pre-specified.
+- The primary comparison found no gain of prompt B. B gave more unparsable answers than A (6 of 160 against 1 of 160).
+- The design point assumed a disagreement of 0.35 between the arms; the pilot measured a share of 0.11.
+- `evals-live.yml` stopped at the credentials step on 2026-12-26, before the bootstrap (run 51940205796).
+- The second probe wave ran under the owner's console role, not the operator role, so its test of the conditional
+  write was refused by the bucket policy and shows nothing about it.
+- Nova Lite refused `logprobs` with a `ValidationException`.
+- The result rows were pulled from the bucket under the read-only identity, not the operator role of the plan.
+
+## What it does not show
+
+- Nothing about any agent, or about another model, task set or prompt: one model, synthetic tasks, two prompts.
+- `no_difference` does not show that the two prompts are equal.
+- Nothing about users, traffic or production. The data is synthetic.
+- Prompt B explains the measurements in a way close to how the generator makes them. Even so it did not help here,
+  and the finding holds for this synthetic set only.
+- The rights of the roles in the account are not tested beyond what the runs used.
+- The holdout is frozen and not scored by anything here.
+- The quotas and service lists of the probe wave are one reading of one day.
 
 ## One run command
 

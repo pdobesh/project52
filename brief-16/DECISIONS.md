@@ -25,6 +25,7 @@ only when the owner said so.
 |Task sets frozen with 5 in 100 label noise and the other noise settings|2026-12-28; hashes in `plan/analysis-plan-v1.yaml`|
 |Claim of the t interval at pass rate 0.85 only from 60 tasks|2026-12-28, after the full grid failed it in 19 cells with 30 tasks: a post hoc change, `sim/README.md`|
 |ADR 0001, the task is the unit and one comparison is primary|accepted on 2026-12-28|
+|Result rows pulled with `tools/pull_results.py` under `claude-ro` by the session|approved on 2026-12-29; the plan has the owner pull them as `rl-ds-operator`, which could not be taken. The tool checks the rows and writes only `results/`|
 |The plan keeps power 0.82|2026-12-28; the exact value is 0.826|
 |Manual destroy input for `20-sandbox` in `terraform.yml`|approved on 2026-12-24 for Brief 20|
 |EC2 exceptions in the bootstrap rules for the sandbox network of Brief 20: `Describe*` on `*`; `vpc/*`, `subnet/*`, `security-group/*` under both tags; one fixed statement on `*` for the sandbox function|approved on 2026-12-25; a departure from "exact resource names"|
