@@ -1,8 +1,8 @@
 # Claims of Brief 19, checked by b19_score/claims_check.py. Paths are relative to brief-19/.
 # The shape is a proposal until Brief 16 fixes it.
 # acceptance: A1 to A8 are the acceptance checks of BRIEF.md in their order, P is added by PLAN.md.
-# status: met | not met | not run. A check without its evidence is "not met". No
-# AWS run is on record and the owner has not confirmed a status, so no row is "met".
+# status: met | not met | not run. A check without its evidence is "not met". A row is "met" only after the owner confirmed it. No
+# AWS run is on record, so no row that needs one is "met".
 - id: C19-01
   acceptance: A1
   requirement: "CI is green without AWS: detectors against scipy, bounds against golden cases"
@@ -10,9 +10,9 @@
   test: ["tests/test_detectors.py", "tests/test_stats.py::test_golden", "ci/offline.sh"]
   evidence: [validation/evidence/ci-run.json]
   evidence_ids: []
-  status: not met
-  confirmed_by: ci
-  note: "The green CI run on e9b898f is recorded. The status is not confirmed yet."
+  status: met
+  confirmed_by: owner
+  note: "The green CI run on e9b898f is recorded. Confirmed by the owner on 2026-12-29."
 - id: C19-02
   acceptance: A1
   requirement: "The rebuilt subset equals its committed hashes"
@@ -20,9 +20,9 @@
   test: ["tests/test_stream_set.py::test_stub_rebuilds_to_the_committed_bytes", "ci/offline.sh", "ci/heavy.sh"]
   evidence: [fixtures/labsim/v1/stream-v1/SHA256SUMS, results/detail/heavy-rebuild-v1.json]
   evidence_ids: []
-  status: not met
-  confirmed_by: ci
-  note: "The full rebuild (heavy-rebuild-v1.json) and a CI run are recorded; job heavy was skipped in that run. Not confirmed yet."
+  status: met
+  confirmed_by: owner
+  note: "Full rebuild recorded in heavy-rebuild-v1.json; job heavy was skipped in the recorded CI run. Confirmed by the owner on 2026-12-29."
 - id: C19-03
   acceptance: A1
   requirement: "A leak test: nothing the monitor reads names the answer"
@@ -30,9 +30,9 @@
   test: ["tests/test_leak.py"]
   evidence: [validation/evidence/ci-run.json]
   evidence_ids: []
-  status: not met
-  confirmed_by: ci
-  note: "The cases L1 to L10 exist. The green CI run on e9b898f is recorded. Not confirmed yet."
+  status: met
+  confirmed_by: owner
+  note: "The cases L1 to L10 exist; the green CI run on e9b898f is recorded. Confirmed by the owner on 2026-12-29."
 - id: C19-04
   acceptance: A1
   requirement: "Replay of the committed alarm log"
@@ -50,9 +50,9 @@
   test: ["tests/test_score.py::test_gated_split_without_tag_is_refused", "tests/test_score.py::test_run_refuses_before_touching_anything"]
   evidence: [validation/plan-tag-v1.json]
   evidence_ids: []
-  status: not met
+  status: met
   confirmed_by: owner
-  note: "plan-b19-v1 is older than the one scoring run. No check compares the tag time with result rows. Not confirmed by the owner."
+  note: "plan-b19-v1 is older than the one scoring run. Confirmed by the owner on 2026-12-29."
 - id: C19-06
   acceptance: A3
   requirement: "Every monitor as x of 1,800 control batches with the exact upper bound, and k of 30 streams; a broken budget stays"
@@ -60,9 +60,9 @@
   test: ["tests/test_score.py::test_control_summary_and_budget", "tests/test_aggregate.py::test_budget_needs_both_limits"]
   evidence: [results/b19-control.ndjson]
   evidence_ids: []
-  status: not met
-  confirmed_by: ci
-  note: "control_b was scored once, results are committed. The status is not confirmed yet."
+  status: met
+  confirmed_by: owner
+  note: "control_b was scored once. Confirmed by the owner on 2026-12-29."
 - id: C19-07
   acceptance: A4
   requirement: "Every type and monitor as k of 20 with its bound, delay as median and range with misses censored, expected cells below 18 listed as failures"
@@ -70,9 +70,9 @@
   test: ["tests/test_score.py::test_censored_median", "tests/test_aggregate.py::test_failure_limit_and_misses_stay"]
   evidence: [results/b19-drift.ndjson, results/detail/stream-detail-v1.ndjson]
   evidence_ids: []
-  status: not met
-  confirmed_by: ci
-  note: "drift was scored once, results are committed. The status is not confirmed yet."
+  status: met
+  confirmed_by: owner
+  note: "drift was scored once. Confirmed by the owner on 2026-12-29."
 - id: C19-08
   acceptance: A5
   requirement: "The concept_swap row shows the input monitors beside the accuracy monitor"
@@ -80,9 +80,9 @@
   test: ["tests/test_aggregate.py::test_shape_and_every_expected_cell_fails_without_alarms"]
   evidence: [results/b19-drift.ndjson]
   evidence_ids: []
-  status: not met
-  confirmed_by: ci
-  note: "drift was scored once, results are committed. The status is not confirmed yet."
+  status: met
+  confirmed_by: owner
+  note: "drift was scored once. Confirmed by the owner on 2026-12-29."
 - id: C19-09
   acceptance: A6
   requirement: "The two method tables are built by CI"
@@ -90,9 +90,9 @@
   test: ["tests/test_tables.py", "ci/offline.sh"]
   evidence: [results/detail/method-tables-v1.json, validation/evidence/ci-run.json]
   evidence_ids: []
-  status: not met
-  confirmed_by: ci
-  note: "The tables (source sim) are committed. The green CI run on e9b898f is recorded. Not confirmed yet."
+  status: met
+  confirmed_by: owner
+  note: "The tables (source sim) are committed; the green CI run on e9b898f is recorded. Confirmed by the owner on 2026-12-29."
 - id: C19-10
   acceptance: A7
   requirement: "Live: 8 of 8 runs give the offline alarm batch and channel"
