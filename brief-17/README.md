@@ -1,10 +1,11 @@
 # Brief 17: model release path
 
-Only the skeleton demo has run (2026-12-28: a model trained on the stub set answered 10 of 10 replayed
-requests with 0 errors, and `live` went back to version 1; `results/detail/b17-demo.json`). No release or
-drill has run, so no release result is reported. One acceptance check is met (CI green without AWS, the
-offline tamper drill refuses every artefact; `results/detail/b17-ci.json`), the other nine are **not met**
-(`validation/claims.yaml`). The owner's remaining steps are in
+The skeleton demo (2026-12-28, `results/detail/b17-demo.json`) and the first release on `triage-v1`
+(2026-12-29) have run. The release was promoted to `live` after the golden gate and the canary on
+replayed requests, with 0 errors and no alarm (`results/detail/b17-release.json`). No rollback drill and
+no scoreboard run has happened. Two acceptance checks are met (B17-C01 CI, `results/detail/b17-ci.json`;
+B17-C02 first release), the other eight are **not met** (`validation/claims.yaml`).
+The owner's remaining steps are in
 `docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that
 no file under `results/` holds the measurement.
 
@@ -28,7 +29,7 @@ One release path (`docs/adr/0001-release-path.md`, accepted):
 
 ## Metric and plan
 
-The plan is `plan/release-plan-v1.yaml`. The owner approved it on 2026-12-29; it is **not yet tagged**.
+The plan is `plan/release-plan-v1.yaml`. The owner approved it on 2026-12-29; the tag `plan-b17-v1` marks it (`results/detail/b17-plan-tag.txt`).
 No live call, drill or use of the protected labels may happen before the tag `plan-b17-v1`.
 
 - Release path: for each planted fault, where the release stopped, seconds to alarm, seconds from alarm
@@ -78,8 +79,8 @@ rows" as an estimate from measured use (`tools/cost.py`).
 
 ## Failures
 
-No release or drill has run, so there is no run failure, false alarm or wrongly stopped release to
-report. Failed runs and false alarms will stay in the tables.
+The first release had no failure and no alarm. No drill has run, so there is no false alarm or wrongly
+stopped release to report. Failed runs and false alarms will stay in the tables.
 
 ## What this does not show
 

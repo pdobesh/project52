@@ -26,12 +26,12 @@ WSLENV=AWS_PROFILE AWS_PROFILE=default aws.exe ec2 describe-vpcs --region eu-nor
 
 - [x] Accept or change `brief-20/docs/adr/0001-sandbox-boundary.md` (accepted on 2026-12-27).
 - [ ] Approve the field `executor_contract_sha256` in `ds-interfaces-v1.md` (Brief 16 writes it), if not done.
-- [ ] Consent, or not, that `brief-20/handover/sandbox-drills.yml` becomes `.github/workflows/sandbox-drills.yml`.
-- [ ] Pass to the Brief 16 session, before the drills and the live run:
-  - a row for `sandbox-drills.yml`, job `live`, in `brief-16/docs/adr/0002-oidc-jobs.md` (a guard fails without it);
-  - `pull_results.py` takes only `eval-result-v1` lines, so it refuses `drill-result/v1` under `sandbox-drills/`;
-  - the detail file of the agent run (`results/detail/b20-agent-detail.ndjson`) is written on the runner and
-    nothing keeps it. Table 2 needs it for the column "Null findings". **Solve this before the live run.**
+- [x] Consent that `brief-20/handover/sandbox-drills.yml` becomes `.github/workflows/sandbox-drills.yml` (given on
+  2026-12-26; the file waits for the row below).
+- [ ] Brief 16, before the drills: the row for `sandbox-drills.yml`, job `live`, in
+  `brief-16/docs/adr/0002-oidc-jobs.md` (a guard fails without it).
+- [ ] Brief 16, before the live run, with your approval as a shared file: `fetch-depth: 0` in the checkout of
+  `.github/workflows/evals-live.yml`. Without it both live suites refuse to start, because the tag is not there.
 
 ## 1. Bootstrap
 
@@ -192,13 +192,45 @@ The zips of deployment 1 already hold the whole analyst, the `dev` set included 
 package changed after deployment 1. Start a run as in 3.1 with the switch `false` and no drill or queue running.
 
 - `plan-20-sandbox` shows no changes: there is no deployment 2. Note that in `DECISIONS.md`.
-- It changes **only** `rl-ds-analyst` (1 to change): approve, then repeat 3.4 to 3.6.
+- It changes **only** `rl-ds-analyst` (1 to change): approve, then repeat 3.4 to 3.6 and run the checks below.
+  The demo of 3.6 has to give the same hash as after deployment 1.
 - **Stop** (reject) when it changes `rl-ds-sandbox` or anything else. The `sandbox` hash then differs from the one
   of deployment 1: a changed source, or a new runner image with another `strip` or `zlib`. Applying it needs a
   row in `DECISIONS.md` and a new demo.
 
-Every further deployment is a deviation in `DECISIONS.md`. Relations, `replay` and a refused contract cannot be
-called with the demo command; on Lambda they stay unverified until the drills and the live run.
+Every further deployment is a deviation in `DECISIONS.md`.
+
+**Checks of deployment 2:** one `dev` set, one relation, `replay` and a refused contract. (With the switch off the
+call is step 3.5.) First the hashes on `local` (no AWS):
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+loc() { PYTHONPATH=$HOME/.venvs/project52-site:.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 \
+  python3 -m b20_exec.run --backend local --question 0374c2245620c4c2 --script reference "$@"; echo "exit=$?"; }
+loc --set fixtures/labsim/v1/analysis-dev-v1 --question 02cc3ab4908f9f11
+loc --relation dup_rows
+loc --relation replay
+```
+
+Expected three times: `exit_status: ok`, `exit=0` and a line `result_vars_sha256: <hash>`; the last run also
+`replay_ok: true`. Then the same on Lambda, with these three hashes (`demo` is the function of step 3.5, `sw` that
+of step 3.6):
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+sw true
+sleep 15
+demo --set fixtures/labsim/v1/analysis-dev-v1 --question 02cc3ab4908f9f11 --expect <hash of the dev set>
+demo --relation dup_rows --expect <hash of the relation>
+demo --relation replay --expect <hash of the replay>
+demo --invalid-contract
+sw false
+```
+
+Expected: three times `exit=0` with the hash of `local`; `relation_info` with `"applicable": true` for the
+relation; `replay_ok: true`; for the last call `refused: contract_invalid` and `exit=3`. **Run `sw false` also
+after a failure.** **Stop** on anything else: `exit=6` means other numbers, a replay that differs, or an invalid
+contract that was not refused.
 
 ## 4. Drills
 
@@ -233,20 +265,15 @@ gh.exe workflow run sandbox-drills.yml --ref main
 gh.exe run list --workflow sandbox-drills.yml --limit 3
 ```
 
-After the run, switch off unless the live run follows at once, and copy the two files. The run ID
+After the run, switch off unless the live run follows at once, and take the two files. The run ID
 (`b20-…`) is in the last line of the step "keep the lines":
 
 ```bash
 cd /mnt/c/pokusy/project52
 WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region eu-north-1 \
   --name /rl/ds/agent/enabled --value false --overwrite
-acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
-for f in drills-local.ndjson drills-lambda.ndjson; do
-  WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3 cp --only-show-errors \
-    "s3://rl-ds-runs-$acc-eu-north-1/sandbox-drills/<run_id>/$f" "brief-20/results/detail/$f" \
-    2>&1 | python3 tools/mask.py
-done
-unset acc
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-16/tools/pull_results.py \
+  sandbox-drills/<run_id>/
 ```
 
 A drill that differs from the plan stays in the table. A `blocked` without a working control is
@@ -269,9 +296,27 @@ python3 tools/replay.py record --set "$set_dir" --mutants results/detail/mutants
 
 ## 6. Live run
 
-Before it: the tag is older than the freeze of the agent; the drills finished; deployment 2 done; the dry run
-of the session is green; the gate passed; no queue of `project52` or `project51` is running; briefs 16, 17 and
-18 are not waiting; the detail file of step 0 is solved.
+Before it: the tag is older than the freeze of the agent; the drills finished; deployment 2 done; the gate passed;
+`fetch-depth: 0` is in `evals-live.yml`; no queue of `project52` or `project51` is running; briefs 16, 17 and 18 are
+not waiting.
+
+**6.1 Freeze the agent** (no AWS; the session can run it for you). The two hashes are those of the entry
+`20-sandbox` in the job `build` of the deployment that stands:
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+python3 tools/freeze_agent.py write --sandbox-package-sha256 <hex> --analyst-package-sha256 <hex>
+```
+
+It writes `evals/agent-freeze-v1.json`. Commit it through the gate and merge it. Just before each live start, check
+that it still matches what is deployed (the live run itself compares only the sandbox package):
+
+```bash
+cd /mnt/c/pokusy/project52/brief-20
+python3 tools/freeze_agent.py check --sandbox-package-sha256 <hex> --analyst-package-sha256 <hex>
+```
+
+**6.2 Smoke, then contrast.**
 
 ```bash
 cd /mnt/c/pokusy/project52
@@ -293,7 +338,7 @@ After exit code 75, and only then, go on with the same run:
 gh.exe workflow run evals-live.yml --ref main -f brief=20 -f suite=agent-contrast -f resume_run_id=<run_id>
 ```
 
-Then switch off and take the rows (at most 3,600 calls for Brief 20 in `rl-ds-budget`):
+**6.3 Switch off and take the rows** (at most 3,600 calls for Brief 20 in `rl-ds-budget`):
 
 ```bash
 cd /mnt/c/pokusy/project52
@@ -302,6 +347,35 @@ WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe ssm put-parameter --region
 WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-16/tools/pull_results.py \
   runs/brief-20/<run_id>/
 ```
+
+**6.4 Take the detail records** of the same run (they are not result lines, so `pull_results.py` leaves them):
+
+```bash
+cd /mnt/c/pokusy/project52
+run=<run_id>
+acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3 cp --recursive --only-show-errors \
+  "s3://rl-ds-runs-$acc-eu-north-1/runs/brief-20/$run/side/" ".scratch/b20-side/$run" 2>&1 | python3 tools/mask.py
+unset acc
+python3 brief-20/tools/agent_detail.py --side ".scratch/b20-side/$run" --suite agent-contrast
+```
+
+For the smoke run repeat 6.3 and 6.4 with its run ID and `--suite agent-smoke`.
+
+**6.5 Check the manifests** (acceptance check 8). Copy `exec/` of the runs bucket into `.scratch/` (it holds code
+written by the model: do not run it and do not commit it), then check:
+
+```bash
+cd /mnt/c/pokusy/project52
+acc=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-identity --query Account --output text | tr -d '\r')
+WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3 cp --recursive --only-show-errors \
+  "s3://rl-ds-runs-$acc-eu-north-1/exec/" .scratch/b20-exec 2>&1 | python3 tools/mask.py
+unset acc
+cd brief-20
+python3 tools/check_ac8.py --run-id <run_id> --exec ../.scratch/b20-exec --records ../.scratch/b20-side/<run_id>
+```
+
+Exit 0 is met, 1 not met, 3 nothing to check.
 
 ## 7. Tables and evidence
 
@@ -319,6 +393,9 @@ are committed through the security gate.
 
 Order: evidence in Git, switch `false`, destroy `20-sandbox`, leftovers. The bootstrap comes last
 (`brief-16/ops/README.md`), because Lambda needs its role while it deletes network interfaces.
+
+`teardown.sh before` needs the drill, heavy, smoke and contrast result files committed. For a group that was never
+run, and only then, add `--without drills`, `--without heavy`, `--without smoke` or `--without contrast`.
 
 ```bash
 cd /mnt/c/pokusy/project52

@@ -1,5 +1,7 @@
 # Runbook: from today to the first running stack
 
+**Done on 2026-12-27 to 2026-12-29.** Kept as the record of the order; the state described below is the old one.
+
 Only the owner does the steps below, except the commit in step 1, which a session makes on the owner's word. Commands
 are WSL bash. State described: 2026-12-25. Nothing here has run yet: no workflow is on GitHub, no role of this lab is
 in AWS, and no stack was planned against the account.
@@ -171,7 +173,7 @@ its conditions hold:
 
 |Stack|Approve only when|Cost, an estimate of its brief|
 |---|---|---|
-|`17-serve` (not on `main` yet)|`16-base`, probe tests 1, 3, 4 and 5|about 0.6 USD for the whole brief, live calls included|
+|`17-serve`|`16-base`, probe tests 1, 3, 4 and 5|about 0.6 USD for the whole brief, live calls included|
 |`18-decide`|its certificate and policy exist (`brief-18/PLAN.md`, step 12), holdout window done|about 0.37 USD a month, without S3, DynamoDB and logs|
 |`19-monitor`|bootstrap, `16-base`, both probe waves|about 0.5 USD for the whole brief|
 |`20-sandbox`|frozen task set, `16-base`, its probe test 2 says "go", room for one more VPC|about 5 USD for the whole brief, cap 7|
@@ -197,6 +199,7 @@ Without `rl-ds-fn-probe` tests 1, 3 and 5 fail or are left out with `--test`.
 ## Not ready yet
 
 - `holdout-score.yml` and `drift-drills.yml` are handed over in the `handover/` folders of Briefs 18 and 19 and are not
-  installed. The first calls `tools/oidc_env.sh --claims-only`, which does not exist.
-- `model-release.yml` and `sandbox-drills.yml` are not written or not installed.
-- Live runs need the frozen holdout, the two `TO_FILL` hashes of the analysis plan and the tag `plan-b16-v1`.
+  installed.
+- `sandbox-drills.yml` is not installed.
+- The live runs of Brief 16 did not need the holdout: they needed the two hashes of the analysis plan and the tag
+  `plan-b16-v1`.

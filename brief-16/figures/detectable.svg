@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family="system-ui, sans-serif">
+<rect width="760" height="440" fill="#ffffff"/>
+<text x="70.0" y="26.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Smallest difference that can be detected</text>
+<text x="70.0" y="46.0" font-size="12" fill="#666666" text-anchor="start">Exact McNemar test, two-sided 0.05, power 0.80, one trial per task. Calculation, no data.</text>
+<text x="70.0" y="61.0" font-size="12" fill="#666666" text-anchor="start"></text>
+<text x="70.0" y="76.0" font-size="12" fill="#666666" text-anchor="start">points of pass rate</text>
+<text x="315.0" y="410.0" font-size="12" fill="#666666" text-anchor="middle">tasks</text>
+<line x1="70.0" y1="370.0" x2="560.0" y2="370.0" stroke="#e4e4e4"/>
+<text x="62.0" y="374.0" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="70.0" y1="330.0" x2="560.0" y2="330.0" stroke="#e4e4e4"/>
+<text x="62.0" y="334.0" font-size="12" fill="#666666" text-anchor="end">5</text>
+<line x1="70.0" y1="290.0" x2="560.0" y2="290.0" stroke="#e4e4e4"/>
+<text x="62.0" y="294.0" font-size="12" fill="#666666" text-anchor="end">10</text>
+<line x1="70.0" y1="250.0" x2="560.0" y2="250.0" stroke="#e4e4e4"/>
+<text x="62.0" y="254.0" font-size="12" fill="#666666" text-anchor="end">15</text>
+<line x1="70.0" y1="210.0" x2="560.0" y2="210.0" stroke="#e4e4e4"/>
+<text x="62.0" y="214.0" font-size="12" fill="#666666" text-anchor="end">20</text>
+<line x1="70.0" y1="170.0" x2="560.0" y2="170.0" stroke="#e4e4e4"/>
+<text x="62.0" y="174.0" font-size="12" fill="#666666" text-anchor="end">25</text>
+<line x1="70.0" y1="130.0" x2="560.0" y2="130.0" stroke="#e4e4e4"/>
+<text x="62.0" y="134.0" font-size="12" fill="#666666" text-anchor="end">30</text>
+<line x1="70.0" y1="90.0" x2="560.0" y2="90.0" stroke="#e4e4e4"/>
+<text x="62.0" y="94.0" font-size="12" fill="#666666" text-anchor="end">35</text>
+<text x="118.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle">30</text>
+<text x="166.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle">60</text>
+<text x="230.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle">100</text>
+<text x="390.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle">200</text>
+<text x="550.0" y="388.0" font-size="12" fill="#666666" text-anchor="middle">300</text>
+<line x1="70.0" y1="370.0" x2="560.0" y2="370.0" stroke="#666666"/>
+<polyline points="166.0,238.0 230.0,266.0 390.0,294.0 550.0,310.0" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="166.0" cy="238.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>60 tasks, disagreement 0.2: 16.5 points</title></circle>
+<circle cx="230.0" cy="266.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>100 tasks, disagreement 0.2: 13.0 points</title></circle>
+<circle cx="390.0" cy="294.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>200 tasks, disagreement 0.2: 9.5 points</title></circle>
+<circle cx="550.0" cy="310.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>300 tasks, disagreement 0.2: 7.5 points</title></circle>
+<line x1="584.0" y1="96.0" x2="604.0" y2="96.0" stroke="#257de0"/>
+<circle cx="594" cy="96" r="4" fill="#257de0"/>
+<text x="612.0" y="100.0" font-size="12" fill="#191919" text-anchor="start">disagreement 0.2</text>
+<polyline points="118.0,150.0 166.0,206.0 230.0,242.0 390.0,278.0 550.0,294.0" fill="none" stroke="#f47230" stroke-width="2"/>
+<circle cx="118.0" cy="150.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>30 tasks, disagreement 0.3: 27.5 points</title></circle>
+<circle cx="166.0" cy="206.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>60 tasks, disagreement 0.3: 20.5 points</title></circle>
+<circle cx="230.0" cy="242.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>100 tasks, disagreement 0.3: 16.0 points</title></circle>
+<circle cx="390.0" cy="278.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>200 tasks, disagreement 0.3: 11.5 points</title></circle>
+<circle cx="550.0" cy="294.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>300 tasks, disagreement 0.3: 9.5 points</title></circle>
+<line x1="584.0" y1="118.0" x2="604.0" y2="118.0" stroke="#f47230"/>
+<circle cx="594" cy="118" r="4" fill="#f47230"/>
+<text x="612.0" y="122.0" font-size="12" fill="#191919" text-anchor="start">disagreement 0.3</text>
+<polyline points="118.0,110.0 166.0,182.0 230.0,222.0 390.0,266.0 550.0,286.0" fill="none" stroke="#00b894" stroke-width="2"/>
+<circle cx="118.0" cy="110.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>30 tasks, disagreement 0.4: 32.5 points</title></circle>
+<circle cx="166.0" cy="182.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>60 tasks, disagreement 0.4: 23.5 points</title></circle>
+<circle cx="230.0" cy="222.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>100 tasks, disagreement 0.4: 18.5 points</title></circle>
+<circle cx="390.0" cy="266.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>200 tasks, disagreement 0.4: 13.0 points</title></circle>
+<circle cx="550.0" cy="286.0" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>300 tasks, disagreement 0.4: 10.5 points</title></circle>
+<line x1="584.0" y1="140.0" x2="604.0" y2="140.0" stroke="#00b894"/>
+<circle cx="594" cy="140" r="4" fill="#00b894"/>
+<text x="612.0" y="144.0" font-size="12" fill="#191919" text-anchor="start">disagreement 0.4</text>
+</svg>

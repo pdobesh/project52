@@ -153,8 +153,42 @@ def test_rename_refused_when_a_name_is_a_value():
     assert not apply("rename_columns", code="x = 1\n", tables=tables)["info"]["applicable"]
 
 
-def test_uses_random():
-    assert R.uses_random("from b20_rt import rng\n") and not R.uses_random("x = 1\n")
+@pytest.mark.parametrize("code", [
+    "x = 1\n",
+    "import random\nx = 1\n",
+    "import random as r\nimport numpy.random\nx = numpy.mean([1])\n",
+    "import numpy.random as npr\n",
+    "from random import choice, shuffle as mix\n",
+    "from numpy import random\n",
+    "from numpy.random import default_rng\n",
+    "from b20_rt import emit, rng\nemit(answer=1)\n",
+    "from b20_rt import *\nemit(answer=1)\n",
+    "random = 1\nrng = 2\nx = random + rng\n",
+])
+def test_an_unused_import_is_not_randomness(code):
+    assert not R.uses_random(code)
+
+
+@pytest.mark.parametrize("code", [
+    "import random\nx = random.choice([1, 2])\n",
+    "import random as r\nx = r.gauss(0, 1)\n",
+    "import random\nf = getattr(random, 'choice')\n",
+    "from random import choice\nx = choice([1, 2])\n",
+    "from random import shuffle as mix\ndef f(v):\n    mix(v)\n",
+    "from random import *\n",
+    "import numpy as np\nx = np.random.normal()\n",
+    "import numpy.random\nx = numpy.random.rand(3)\n",
+    "import numpy.random as npr\nx = npr.rand(3)\n",
+    "from numpy import random as rnd\nx = rnd.rand(3)\n",
+    "from numpy.random import default_rng\ng = default_rng(1)\n",
+    "from numpy.random import *\n",
+    "from b20_rt import rng\ng = rng()\n",
+    "from b20_rt import *\ng = rng(1)\n",
+    "import b20_rt\ng = b20_rt.rng()\n",
+    "y = df.sample(frac=0.5)\n",
+])
+def test_used_randomness_is_detected(code):
+    assert R.uses_random(code)
 
 
 def test_unknown_relation():

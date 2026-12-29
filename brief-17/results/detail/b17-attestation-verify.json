@@ -1,0 +1,1 @@
+{"artefact_sha256":"98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d","checks":[{"exit_code":0,"file":"model.onnx","output":"","sha256":"98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d"},{"exit_code":0,"file":"manifest.json","output":"","sha256":"e6ac2d458666dce5dac6b0333b957d6fe30aa3109ed66108d33f733e1fae5e38"}]}
