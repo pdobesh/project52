@@ -26,7 +26,7 @@ Check again before you act: `git.exe ls-remote origin refs/heads/main` and
 | 2 | Closed: the row of `drift-drills.yml` is in the ADR 0002 of Brief 16 (`25be17c`) | - | - |
 | 3 | Probe test `p5-lambda-package` is **not verified**: in wave 2 it ended with `NoSuchKey`, the zip was not uploaded. Memory and timeout of the function are unverified | nothing else | owner, when `rl-ds-operator` can be assumed |
 | 4 | `19-monitor` has no way to be destroyed (decision D, step 14) | step 14 | owner, Brief 16 |
-| 5 | `rl-ds-operator` cannot be assumed on the owner's computer at the moment. The switch, the alarm reads and the pull need it | steps 11 to 14 | owner |
+| 5 | `rl-ds-operator` cannot be assumed on the owner's computer; it can from CloudShell (see before step 11) | - | - |
 
 The row for gap 2:
 
@@ -148,9 +148,8 @@ cat brief-19/validation/evidence/stack-plan-summary.txt
 
 ### The AWS commands in CloudShell (steps 11, 12 and 14)
 
-**Not usable yet.** The owner cannot assume `rl-ds-operator` on their own computer, and assuming it from the
-console sign-in was refused on 2026-12-28 (reported by the Brief 16 session). Brief 16 proposes a bootstrap change
-that allows it; the owner has not approved it. Until it is applied, start no drill. Nothing below was run.
+Assuming `rl-ds-operator` from CloudShell works since the owner applied a bootstrap change (reported by the Brief 16
+session, not checked here). Nothing else below was run: the pull and `teardown.sh` in CloudShell are not verified.
 
 Sign in to the AWS console as usual, choose region `eu-north-1` and open CloudShell. Once:
 
