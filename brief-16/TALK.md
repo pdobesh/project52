@@ -10,9 +10,11 @@ the live comparison a longer prompt did not beat a short one, and a rule set wit
 data is synthetic.
 
 **Three figures**
-1. Detectable difference by number of tasks and disagreement (numbers in the README, first table; not drawn).
-2. Coverage by method against pass rate, with the two negative controls (data in `sim/results/`; not drawn).
-3. The path of the e-value over the planned task order (data in `results/`; not drawn).
+1. Detectable difference by number of tasks and disagreement (`figures/detectable.svg`; numbers in the README, first table).
+2. Coverage by method against pass rate, with a wrong method as the negative control (`figures/coverage.svg`).
+3. The path of the evidence over the planned task order, to the stop (`figures/evalue.svg`).
+
+The figures are drawn by `python -m analysis.figures`.
 
 **One failure:** the brief's power of 0.47 for a gain of 10 points holds only at a disagreement of 0.32, not at
 the design point of 0.35.
