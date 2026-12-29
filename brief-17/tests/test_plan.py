@@ -28,14 +28,18 @@ class PlanTest(unittest.TestCase):
         changed["canary"]["weight"] = 0.2
         self.assertNotEqual(planfile.plan_sha256(PLAN), planfile.plan_sha256(changed))
 
-    def test_placeholders_block_a_live_run(self):
-        found = planfile.problems(PLAN)
-        self.assertNotIn("unfilled field: golden.sha256", found)
-        self.assertIn("unfilled field: tasksets.triage-v1.taskset_sha256", found)
-        self.assertIn("unfilled field: tasksets.triage-llm-v1.taskset_sha256", found)
+    def test_plan_is_complete_and_matches_the_pinned_sets(self):
+        lock = json.loads((ROOT / "config" / "tasksets.lock.json").read_text(encoding="utf-8"))
+        for taskset_id, entry in PLAN["tasksets"].items():
+            self.assertEqual(entry, lock[taskset_id])
+            self.assertEqual(planfile.problems(PLAN, ROOT / entry["path"], taskset_id), [])
         golden = (ROOT / "handover" / "golden-ids-v1.txt").read_bytes()
         self.assertEqual(PLAN["golden"]["sha256"], hashlib.sha256(golden).hexdigest())
-        self.assertNotIn("rules file differs from the plan", found)
+
+    def test_placeholders_block_a_live_run(self):
+        changed = json.loads(json.dumps(PLAN))
+        changed["tasksets"]["triage-v1"]["taskset_sha256"] = "TO_FILL"
+        self.assertIn("unfilled field: tasksets.triage-v1.taskset_sha256", planfile.problems(changed))
 
     def test_no_open_proposal(self):
         self.assertEqual(PLAN["approval"]["not_approved"], [])
