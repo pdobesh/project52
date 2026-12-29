@@ -1,7 +1,7 @@
 # Claims of Brief 19, checked by b19_score/claims_check.py. Paths are relative to brief-19/.
 # The shape is a proposal until Brief 16 fixes it.
 # acceptance: A1 to A8 are the acceptance checks of BRIEF.md in their order, P is added by PLAN.md.
-# status: met | not met | not run. A check without its evidence is "not met". No CI run record is committed, no
+# status: met | not met | not run. A check without its evidence is "not met". No
 # AWS run is on record and the owner has not confirmed a status, so no row is "met".
 - id: C19-01
   acceptance: A1
@@ -12,7 +12,7 @@
   evidence_ids: []
   status: not met
   confirmed_by: ci
-  note: "No CI run is on record."
+  note: "The green CI run on e9b898f is recorded. The status is not confirmed yet."
 - id: C19-02
   acceptance: A1
   requirement: "The rebuilt subset equals its committed hashes"
@@ -22,7 +22,7 @@
   evidence_ids: []
   status: not met
   confirmed_by: ci
-  note: "results/detail/heavy-rebuild-v1.json records the full rebuild. No CI run record is committed."
+  note: "The full rebuild (heavy-rebuild-v1.json) and a CI run are recorded; job heavy was skipped in that run. Not confirmed yet."
 - id: C19-03
   acceptance: A1
   requirement: "A leak test: nothing the monitor reads names the answer"
@@ -32,7 +32,7 @@
   evidence_ids: []
   status: not met
   confirmed_by: ci
-  note: "The cases L1 to L10 exist. No CI run is on record."
+  note: "The cases L1 to L10 exist. The green CI run on e9b898f is recorded. Not confirmed yet."
 - id: C19-04
   acceptance: A1
   requirement: "Replay of the committed alarm log"
@@ -92,7 +92,7 @@
   evidence_ids: []
   status: not met
   confirmed_by: ci
-  note: "The tables (source sim) are committed. No CI run is on record."
+  note: "The tables (source sim) are committed. The green CI run on e9b898f is recorded. Not confirmed yet."
 - id: C19-10
   acceptance: A7
   requirement: "Live: 8 of 8 runs give the offline alarm batch and channel"
