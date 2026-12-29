@@ -28,7 +28,7 @@ One release path (`docs/adr/0001-release-path.md`, accepted):
 
 ## Metric and plan
 
-The plan is `plan/release-plan-v1.yaml`. The owner approved it on 2026-12-29; it is **not yet tagged**.
+The plan is `plan/release-plan-v1.yaml`. The owner approved it on 2026-12-29; the tag `plan-b17-v1` marks it (`results/detail/b17-plan-tag.txt`).
 No live call, drill or use of the protected labels may happen before the tag `plan-b17-v1`.
 
 - Release path: for each planted fault, where the release stopped, seconds to alarm, seconds from alarm
