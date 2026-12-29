@@ -1,0 +1,29 @@
+{
+  "alarm": null,
+  "alarm_at": null,
+  "approval_to_full_weight_s": 416.0,
+  "artefact_sha256": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d",
+  "errors": 0,
+  "evidence": "ev:model:triage-clf@98b1c496240922d7",
+  "full_weight_at": "2026-12-29T10:46:15Z",
+  "gate": {
+    "correct": 138,
+    "k": 130,
+    "n": 200,
+    "p0": 0.731,
+    "passed": true,
+    "reason": null
+  },
+  "new_answers": 58,
+  "outcome": "promoted",
+  "p0_source": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d",
+  "package_sha256": "5615c1c0184fa82db57c477eec9e4ab88bd5ed5189bcf39412dfec1c8bc9fa9b",
+  "previous_artefact_sha256": "a08fc872c6a6959a118fb403803e9e2c9b218cfcffde0bad3c5f8667c2d3ff2c",
+  "previous_version": "1",
+  "rolled_back_at": null,
+  "run_id": "b17-20261229T104006Z-1b9c324f",
+  "started_at": "2026-12-29T10:39:19Z",
+  "unlogged": 0,
+  "version": "3",
+  "weight_set_at": "2026-12-29T10:41:21Z"
+}
