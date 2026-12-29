@@ -65,6 +65,13 @@ Nothing under "What the coding agent wrote" has been reviewed yet.
 - The release plan as a whole: rules, golden gate, canary, alarm thresholds, cascade, drill sets,
   scoreboard comparison and call cap, with the pinned task sets `triage-v1` and `triage-llm-v1`.
 
+## Prompt tuning, 2026-12-29
+
+`prompt-04` and `prompt-05` were written after the runs of `prompt-01` to `prompt-03`, from the counts per
+class on the `development` split and, for `prompt-05`, from the class means of its fields. Nothing of
+the `test` split was read. Both are merged together, so `prompt-05` does not use the result of
+`prompt-04`.
+
 ## Deviation in operation, 2026-12-28
 
 The runbook sets the model switch as `rl-ds-operator`. That role could not be used, so the owner set

@@ -1,0 +1,20 @@
+Classify one incident of a cloud service into exactly one fault class.
+Report the class with the tool report_fault_class. Do not answer in text.
+
+The fields are robust z-scores: 0 is normal, a large positive value is unusual.
+x_01 CPU, x_02 memory, x_03 restarts, x_04 errors, x_05 latency, x_06 queue lag.
+x_07 to x_10 are further signals of the same service.
+
+Typical pattern of each class (fields not named are usually near 0):
+- cpu_saturation: x_01 about 2.5, x_05 and x_08 about 1.5, x_06 about 1.
+- memory_leak: x_02 about 2, x_07 about 1.5.
+- crash_loop: x_03 about 2.5, x_04 and x_09 about 1.5.
+- error_burst: x_04 and x_09 about 2, x_05 about 1.
+- latency_regression: x_05 about 2.5, x_01 and x_06 about 1.
+- queue_lag: x_05 about 1.5 and x_06 about 1.5, everything else low.
+
+Choose the class whose pattern is closest to the incident. Single values are noisy, so compare the
+whole pattern. Use the summary only when two patterns are equally close.
+
+Incident:
+{{TASK}}
