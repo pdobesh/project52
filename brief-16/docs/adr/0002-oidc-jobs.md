@@ -29,6 +29,7 @@ Only these jobs have `id-token: write`. Every one of them sets it on the job; th
 |`terraform.yml`|`claims-ds`|`rl-ds-ci-apply`|`environment:ds`|prints the claims of a token of the environment `ds`, started by hand; changes nothing|
 |`terraform.yml`|`destroy-plan-20-sandbox`|`rl-ds-ci-plan`|`ref:refs/heads/main`|plans the removal of the stack `20-sandbox` and keeps the plan, started by hand only|
 |`terraform.yml`|`destroy-20-sandbox`|`rl-ds-ci-apply`|`environment:ds`|removes what that saved plan names, after the approval; no other stack|
+|`terraform.yml`|`denied-read-18`|`rl-ds-ci-apply`|`environment:ds`|tries to read one byte of the holdout labels and expects the refusal of the bucket policy, started by hand only; changes nothing|
 |`evals-live.yml`|`evals-live`|`rl-ds-ci-eval`|`ref:refs/heads/main`|calls Nova Lite, holds the lease, counts the budget, writes `runs/`|
 |`model-release.yml`|`train`|`rl-ds-ci-train`|`ref:refs/heads/main`|writes snapshots, models and version items, started by hand only|
 |`model-release.yml`|`release`|`rl-ds-ci-release`|`environment:ds-release`|publishes a version and moves the alias, after the approval|

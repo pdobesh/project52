@@ -40,7 +40,7 @@ def commands(job):
 
 
 def test_every_stack_has_its_two_jobs():
-    extra = {"build", "comment", "claims-ds", "destroy-plan-20-sandbox", "destroy-20-sandbox"}
+    extra = {"build", "comment", "claims-ds", "denied-read-18", "destroy-plan-20-sandbox", "destroy-20-sandbox"}
     assert set(JOBS) == extra | {f"{kind}-{s}" for kind in ("plan", "apply") for s in STACKS}
     assert " ".join(STACKS) in (BRIEF / "ops/stack.sh").read_text(encoding="utf-8")
     for stack in STACKS:
@@ -53,7 +53,7 @@ def test_rights_of_the_jobs():
     assert WORKFLOW["permissions"] == {"contents": "read"}
     for name, job in JOBS.items():
         rights = job.get("permissions", {"contents": "read"})
-        if name.startswith(("plan-", "apply-", "claims-", "destroy-")):
+        if name.startswith(("plan-", "apply-", "claims-", "destroy-", "denied-")):
             assert rights == {"contents": "read", "id-token": "write"}, name
         elif name == "comment":
             assert rights == {"contents": "read", "pull-requests": "write"}
@@ -210,6 +210,18 @@ def test_which_jobs_run():
     assert jobs_that_run("pull_request", "refs/pull/1/merge", fork=True) == {"build"}
     assert jobs_that_run("workflow_dispatch", "refs/heads/other") == {"build"}
     assert jobs_that_run("workflow_dispatch", claims_only=True, destroy_stack="none") == {"claims-ds"}
+
+
+def test_the_denied_read_runs_alone_and_only_from_main():
+    check = {"claims_only": False, "destroy_stack": "none", "denied_read": True}
+    assert jobs_that_run("workflow_dispatch", **check) == {"denied-read-18"}
+    assert jobs_that_run("workflow_dispatch", **{**check, "destroy_stack": "20-sandbox"}) == {"denied-read-18"}
+    assert jobs_that_run("workflow_dispatch", "refs/heads/other", **check) == set()
+    assert jobs_that_run("push") & {"denied-read-18"} == set()
+    assert jobs_that_run("pull_request", "refs/pull/1/merge") & {"denied-read-18"} == set()
+    assert "--version-id=\"$VERSION_ID\"" in commands("denied-read-18") and "VERSION_ID" in JOBS["denied-read-18"]["env"]
+    checkout = JOBS["denied-read-18"]["steps"][0]
+    assert re.fullmatch(r"[0-9a-f]{40}", checkout["with"]["ref"])  # reviewed code only, never the newest
 
 
 def test_a_destroy_runs_alone():
