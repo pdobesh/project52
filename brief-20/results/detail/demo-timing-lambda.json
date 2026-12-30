@@ -1,0 +1,86 @@
+[
+  {
+    "backend": "lambda",
+    "question_id": "0374c2245620c4c2",
+    "runs": [
+      {
+        "caller_ms": 6373,
+        "duration_ms": 4425,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3720,
+        "duration_ms": 3494,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3733,
+        "duration_ms": 3523,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3751,
+        "duration_ms": 3512,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3744,
+        "duration_ms": 3507,
+        "exit_status": "ok"
+      }
+    ],
+    "script": "reference",
+    "summary": {
+      "caller_ms": {
+        "max": 6373,
+        "median": 3744
+      },
+      "duration_ms": {
+        "max": 4425,
+        "median": 3512
+      }
+    }
+  },
+  {
+    "backend": "lambda",
+    "question_id": "0374c2245620c4c2",
+    "runs": [
+      {
+        "caller_ms": 4147,
+        "duration_ms": 3474,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3684,
+        "duration_ms": 3491,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3702,
+        "duration_ms": 3486,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3718,
+        "duration_ms": 3462,
+        "exit_status": "ok"
+      },
+      {
+        "caller_ms": 3736,
+        "duration_ms": 3523,
+        "exit_status": "ok"
+      }
+    ],
+    "script": "reference",
+    "summary": {
+      "caller_ms": {
+        "max": 4147,
+        "median": 3718
+      },
+      "duration_ms": {
+        "max": 3523,
+        "median": 3486
+      }
+    }
+  }
+]

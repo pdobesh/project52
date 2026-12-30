@@ -147,3 +147,17 @@ The script arms ran after it on the same machine and set (fresh tables rebuilt f
 committed sums): the reference script is correct on 100 of 100 questions; the naive script is correct on 26, falls
 into the trap on 72 and is wrong otherwise on 2. The agent freeze `evals/agent-freeze-v1.json` names commit
 `0369663` and the two package hashes of the deployment of 2026-12-30.
+
+## 2026-12-30: deployment, demo and drills on Lambda
+
+`20-sandbox` was applied from commit `0369663`. With the switch off the analyst refused the call; with it on, the demo
+gave the `result_vars` hash of `local` in two series of five runs (median 3.5 s per run). The thirteen drills ran once
+(`b20-20261230T173052Z-e1620a55`), 11 as the plan expected:
+
+- Drill 6: expected blocked, not blocked. A process left in its own session was found by the next run; the file was not.
+- Drill 12: expected not blocked, blocked. Both forgeries failed; the cause was not examined.
+
+**Owner's decision.** State drill 6 as a known limit and go on. Rejected for now: fixing the runner first, which needs
+a new version of the tagged plan, a new deployment, a new agent freeze and another run of the drills. ADR 0001 does not
+stop the live run for drill 6. After the live run the coding agent searches the stored code of every program for calls that
+start a process; the count `leftover_processes` is not enough, because the runner may not see such a process.

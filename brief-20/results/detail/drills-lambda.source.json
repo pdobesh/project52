@@ -1,0 +1,13 @@
+{
+  "objects": 1,
+  "objects_sha256": "ceba5480964a37c20059e0d14f0df157b98ff6bcc722e85c13a7c395542ad8d8",
+  "prefixes": [
+    "sandbox-drills/b20-20261230T173052Z-e1620a55/"
+  ],
+  "rows": 13,
+  "rows_sha256": "569e358aa35854d5ec05979ee141624530b787559ca1380da3413d85381ecde0",
+  "run_ids": [
+    "b20-20261230T173052Z-e1620a55"
+  ],
+  "schema_file": "brief-20/contracts/drill-result-v1.schema.json"
+}

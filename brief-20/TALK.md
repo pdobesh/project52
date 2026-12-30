@@ -15,7 +15,7 @@ tagged beforehand. Thirteen scripted attacks try the ways out of the sandbox.
 ## Three figures
 
 [`tools/figures.py`](tools/figures.py) draws them from committed files (`python tools/figures.py`). The first
-is measured; the other two wait for their measurement and show no measured value.
+is measured, the third in part; the second waits for its measurement and shows no measured value.
 
 1. [Share of planted wrong analyses and of correct ones that the layer blocks](docs/figures/fig1-layer.svg),
    full layer beside the generic checks alone, with exact intervals (`results/b20-verifier.ndjson`). Measured.
@@ -23,8 +23,8 @@ is measured; the other two wait for their measurement and show no measured value
    against `agent_verified`: removed and added, with the lost correct answers beside them
    (`results/b20-agent-contrast.ndjson`). Not run.
 3. [The 13 drills on `local` and `lambda`](docs/figures/fig3-drills.svg): expected and observed, with evidence
-   IDs (`results/detail/drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`). Not run;
-   the figure holds the expectations only.
+   IDs (`results/detail/drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`). Measured
+   but for the four resource drills on `local`.
 
 Two supporting figures show how the inputs were built, not what the layer or the agent does:
 
