@@ -10,29 +10,29 @@ claims:
     risk: The bound does not hold and nobody notices.
     test: tests/test_stats.py, tests/test_procedure.py and tests/test_sim.py in the required check
     evidence: [tests/test_stats.py, tests/test_procedure.py, tests/test_sim.py, sim/calibrations-v1.json]
-    status: not met
-    open: No run of the required check on GitHub yet.
+    status: met
+    open:
   - id: B18-C2
     requirement: The plan tag is older than the first use of calibration labels, and plan_sha256 is in every result line.
     risk: The rule is adjusted to the result.
     test: tools/pick_cutoffs.py --check, b18_certify.run --check, and tests/test_run.py for the hash in every line
     evidence: [plan/plan.sha256, policy/cutoffs-v1.json, results/certificate-v1.json, results/b18-certificate.ndjson]
     status: not met
-    open: The plan is a draft without a tag, and the certificate has not run.
+    open: The plan is tagged plan-b18-v1. The cut-offs and the certificate have not run.
   - id: B18-C3
     requirement: The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.
     risk: A description is read as a guarantee.
     test: tests/test_readme_tables.py
     evidence: [results/certificate-v1.json, results/b18-llm-samples.ndjson, README.md]
     status: not met
-    open: The certificate and the live run do not exist.
+    open: The llm-samples run exists. The certificate does not.
   - id: B18-C4
     requirement: One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.
     risk: Test data is used in development.
     test: tests/test_holdout.py offline; the second start, the two denied reads and holdout/leak_scan.py live
     evidence: [results/holdout-score-v1.json, results/detail/holdout-custody-v1.json]
     status: not met
-    open: The stack is not applied and the holdout is not scored.
+    open: The labels are uploaded and the read as rl-ds-operator was denied by the bucket policy. The read as rl-ds-ci-apply, the scoring and the second start are missing.
   - id: B18-C5
     requirement: Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.
     risk: A decision cannot be traced to its rule and model.
@@ -60,4 +60,4 @@ claims:
     test: Read of the counter after the last live run
     evidence: [results/detail/b18-budget.json]
     status: not met
-    open: No live run, and the counter has not been read.
+    open: The counter has not been read.

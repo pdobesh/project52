@@ -1,7 +1,7 @@
 # Selective automation with a certified error bound
 
-Brief 18 of the lab series. **State: the code, the simulation and the draft plan exist. Nothing has run on the
-frozen task sets, the model of Brief 17 or AWS.** A block that says "Not run" is a result that does not exist yet.
+Brief 18 of the lab series. **State on 2026-12-30: the plan is tagged, the two live LLM runs are done and the stack is
+deployed with a placeholder policy that escalates everything. There is no certificate, holdout score or drill yet.** A block that says "Not run" is a result that does not exist yet.
 
 ## 1. Problem
 
@@ -31,8 +31,7 @@ the predictions that it is given.
   the 800 other calibration tasks each cut-off gets an exact binomial test in that fixed order. The first failure
   stops the procedure; the last accepted cut-off is the policy. If the first cut-off fails, the result is "nothing
   certified, escalate everything", and that is a valid result.
-- **Plan:** `plan/analysis-plan-v1.yaml` is a draft. It becomes pre-specified, hashed and tagged when the owner sets
-  the tag `plan-b18-v1`. Changes after that are in `plan/deviations.md`.
+- **Plan:** `plan/analysis-plan-v1.yaml` is pre-specified, hashed and tagged (tag `plan-b18-v1`). Changes after that are in `plan/deviations.md`.
 
 **Why the fixed order matters.** Picking the best-looking cut-off also picks lucky noise. With an order that is fixed
 before the labels, a bad policy needs the first bad cut-off to pass its test, and that happens with probability at
@@ -117,7 +116,7 @@ certified: the simulation with accuracy 0.70 and AUROC 0.73 on 200 tasks certifi
 (section 3). That simulation has a continuous score, so it is a guide and not a forecast for a score with four values.
 
 <!-- BEGIN table:llm -->
-**Not run.** `brief-18/results/b18-llm-samples.ndjson` does not exist yet.
+**Not run.** `brief-18/results/certificate-v1.json` does not exist yet.
 <!-- END table:llm -->
 
 ### Holdout
@@ -198,16 +197,16 @@ A failed run or a false alarm stays in its table. Deviations from the plan: `pla
 <!-- BEGIN table:acceptance -->
 |Check|Requirement|Status|What is missing|
 |---|---|---|---|
-|B18-C1|CI is green without AWS. The certificate matches the golden cases, the simulated procedure breaks the target in at most delta of the runs, and naive tuning fails.|not met|No run of the required check on GitHub yet.|
-|B18-C2|The plan tag is older than the first use of calibration labels, and plan_sha256 is in every result line.|not met|The plan is a draft without a tag, and the certificate has not run.|
-|B18-C3|The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.|not met|The certificate and the live run do not exist.|
-|B18-C4|One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.|not met|The stack is not applied and the holdout is not scored.|
+|B18-C1|CI is green without AWS. The certificate matches the golden cases, the simulated procedure breaks the target in at most delta of the runs, and naive tuning fails.|met|-|
+|B18-C2|The plan tag is older than the first use of calibration labels, and plan_sha256 is in every result line.|not met|The plan is tagged plan-b18-v1. The cut-offs and the certificate have not run.|
+|B18-C3|The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.|not met|The llm-samples run exists. The certificate does not.|
+|B18-C4|One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.|not met|The labels are uploaded and the read as rl-ds-operator was denied by the bucket policy. The read as rl-ds-ci-apply, the scoring and the second start are missing.|
 |B18-C5|Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.|not met|No live record exists.|
 |B18-C6|20 drill and 20 control streams with exact bounds, and live alarm positions equal to the offline ones in 40 of 40 streams.|not met|Neither the offline drill on the frozen set nor the live replay has run.|
 |B18-C7|With the parameter unreadable or the model digest changed, the function escalates everything, shown by a test and one live record.|not met|The live record is missing. The plan makes it for the changed digest only; the unreadable parameter has a test.|
-|B18-C8|rl-ds-budget shows at most 2,000 calls.|not met|No live run, and the counter has not been read.|
+|B18-C8|rl-ds-budget shows at most 2,000 calls.|not met|The counter has not been read.|
 
-Met: 0 of 8. Risk, test and evidence path: `brief-18/validation/claims.yaml`.
+Met: 1 of 8. Risk, test and evidence path: `brief-18/validation/claims.yaml`.
 <!-- END table:acceptance -->
 
 ## 8. What it does not show
