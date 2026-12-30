@@ -1,8 +1,8 @@
 # Brief 20: analysis agent in a sandbox
 
 Status: the instrument, the verification layer, the agent and the stack are written; the task set
-`analysis-v1` is frozen. The analysis plan is not tagged. No result of a measurement, of a run on AWS or
-of a model call is committed, so every result table below says "not run".
+`analysis-v1` is frozen. The analysis plan is tagged `plan-b20-v1`. The layer and the two scripts are measured;
+no result of a model call or of a drill is committed, so the agent and the drills below say "not run".
 
 ## Problem
 
@@ -23,8 +23,9 @@ code can run, and how often a wrong answer leaves silently.
 
 ## Metric and plan, before the score
 
-The plan is [`plan/analysis-plan-v1.yaml`](plan/analysis-plan-v1.yaml): written and filled, **not yet
-tagged**. Changes after the tag go to [`plan/deviations.md`](plan/deviations.md).
+The plan is [`plan/analysis-plan-v1.yaml`](plan/analysis-plan-v1.yaml): written, filled and
+tagged
+`plan-b20-v1`. Changes after the tag go to [`plan/deviations.md`](plan/deviations.md).
 
 | | Verification layer | Agent contrast |
 |---|---|---|
@@ -94,11 +95,28 @@ The block between the markers is written by `tools/make_tables.py` from the comm
 <!-- tables:begin -->
 ### Table 1. Verification layer
 
-Table 1 (verification layer): not run.
+|  | Analyses | Blocked | Blocked by generic checks alone |
+|---|---|---|---|
+| Mutants | 300 | 274 of 300 (87.6-94.3 %), treats mutants as independent | 2 |
+| of which the named mistake | 72 | 72 of 72 | - |
+| of which an error of execution | 228 | 202 of 228 | - |
+| Correct references | 100 | 0 of 100 (0.0-3.6 %) | 0 |
+
+Questions with every mutant blocked: 74 of 100 (64.3-82.3 %).
+
+Source: measured; synthetic data; run_id b20-20261230T075424Z-068eb518; plan_sha256 bc4320d10b0d03c1.
 
 ### Table 2. Answers on 100 questions
 
-Table 2 (scripts and agent): not run.
+| Arm | Questions | Correct | Took the trap | Other wrong | No answer or escalated | Silent wrong | Null findings | Correct in 3 of 3 |
+|---|---|---|---|---|---|---|---|---|
+| naive_script | 100 | 26 | 72 of 72 | 2 | 0 | 74 | - | 1 run, deterministic |
+| reference_script | 100 | 100 | 0 of 72 | 0 | 0 | 0 | - | 1 run, deterministic |
+
+Correct to No answer or escalated count the first trial and sum to the questions.
+
+Scripts: Source: measured; synthetic data; run_id b20-20261230T111843Z-60111f97; plan_sha256 bc4320d10b0d03c1. The screen chose the questions by these scripts, so no interval is given.
+Agent: not run.
 
 ### Table 3. Sandbox drills
 
@@ -164,7 +182,8 @@ a rerun ([`PLAN.md`](PLAN.md)).
 - 2 of 8 acceptance checks are met, both offline only (AC3 inert role and closed stack, AC6 switch and
   seventh call); 6 are not met. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
   draft framework; no regulated use; synthetic data.
-- Failures of the layer, of the agent and of the drills: not run.
+- The layer passed some wrong analyses; `results/detail/b20-verifier-detail.ndjson` holds one row per analysis.
+- Failures of the agent and of the drills: not run.
 
 ## What it does not show
 
