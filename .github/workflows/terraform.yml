@@ -9,6 +9,9 @@ name: terraform
 #   apply-<stack>   rl-ds-ci-apply, main only, environment ds: the owner approves. It uploads the packages and applies
 #                   the saved plan. The next stack is planned only then, because it reads what this one created.
 #   claims-ds       started by hand with claims_only: prints the claims of a token of the environment ds
+#   denied-read-18  started by hand from main with denied_read: after the approval in ds, rl-ds-ci-apply tries
+#                   to read one byte of the holdout labels and passes only when the bucket policy denies it
+#                   (brief-18/holdout/check_denied_read.py). Nothing is planned or applied in such a run.
 #   destroy-plan-20-sandbox, destroy-20-sandbox
 #                   started by hand from main with destroy_stack = 20-sandbox: shows the masked destroy plan, and after
 #                   the approval in ds removes what that plan names. No other stack can be destroyed here, and no
@@ -44,6 +47,10 @@ on:
         type: choice
         options: [none, 20-sandbox]
         default: none
+      denied_read:
+        description: Only check that rl-ds-ci-apply cannot read the holdout labels of Brief 18
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,7 +68,7 @@ defaults:
 jobs:
   build:
     name: build
-    if: ${{ !inputs.claims_only }}
+    if: ${{ !inputs.claims_only && !inputs.denied_read }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -490,3 +497,44 @@ jobs:
         env:
           ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
         run: bash tools/oidc_env.sh rl-ds-ci-apply
+
+  denied-read-18:
+    name: denied-read-18
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.denied_read && !inputs.claims_only &&
+      github.ref == 'refs/heads/main'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # The S3 version of the uploaded labels, as Brief 18 reported it; a new upload needs a new value here.
+      VERSION_ID: PjdBYiAPq_SdQz7IvOu1uAqhsVelhVH3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The code that runs with this role is the reviewed one: a later change in the folder of Brief 18 does not
+          # reach it. A new commit here is a new review.
+          ref: 7b7346c311f627e17d7c94ce084402db9151d01a
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      # Before the role, so that no credentials are there while packages are downloaded.
+      - name: install the client
+        run: >-
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps
+          -r brief-16/requirements-live.txt
+      - name: print the claims and assume rl-ds-ci-apply
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: bash tools/oidc_env.sh rl-ds-ci-apply
+      - name: try to read the holdout labels
+        env:
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        working-directory: brief-18
+        run: >-
+          HOLDOUT_BUCKET="rl-ds-holdout-${ACCOUNT_ID}-eu-north-1"
+          python -m holdout.check_denied_read --role rl-ds-ci-apply --version-id="$VERSION_ID"
