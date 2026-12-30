@@ -1,0 +1,34 @@
+{
+  "artefact_sha256": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d",
+  "cutoffs": [
+    1.887648,
+    1.760311,
+    1.509863,
+    0.867357,
+    0.608599,
+    0.346176
+  ],
+  "golden_ids_sha256": "fc71fc466c8f3bbdbfe097c73ec0c0ef5ad56dc3a430c904ea277fb4d315ff79",
+  "golden_passed": [
+    40,
+    70,
+    100,
+    130,
+    160,
+    190
+  ],
+  "n_golden": 200,
+  "plan_sha256": "e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed",
+  "predictions_sha256": "342692f5f3453989dc3d6445ff6cfa8f45b66cb54d8a85f5629b845f2df790ad",
+  "schema": "b18-cutoffs/v1",
+  "synthetic": true,
+  "targets": [
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8,
+    0.95
+  ],
+  "taskset_sha256": "2f2106b38761829d21680fbfc45e58843d5ba05a304393e70442050165018446"
+}
