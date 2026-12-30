@@ -30,6 +30,7 @@ only when the owner said so.
 |The plan keeps power 0.82|2026-12-28; the exact value is 0.826|
 |Manual destroy input for `20-sandbox` in `terraform.yml`|approved on 2026-12-24 for Brief 20|
 |EC2 exceptions in the bootstrap rules for the sandbox network of Brief 20: `Describe*` on `*`; `vpc/*`, `subnet/*`, `security-group/*` under both tags; one fixed statement on `*` for the sandbox function|approved on 2026-12-25; a departure from "exact resource names"|
+|The denied read of the holdout labels as `rl-ds-ci-apply` (2026-12-30)|the owner approved a hand-started job `denied-read-18` in `terraform.yml`. It runs the tool of Brief 18 from one pinned, reviewed commit, so a later change in that folder cannot run under this role|
 
 ## Open, waiting for the owner
 
@@ -51,6 +52,8 @@ only when the owner said so.
 |---|---|
 |The call cap of a suite of Brief 20 started again at 0 after `--resume`|fixed by Brief 20, commit `f275f3c`|
 |`pull_results.py` refused `drill-result/v1` of Brief 20|it takes these lines since commit `092bc5b`|
+|`18-decide` before the certificate of Brief 18 (2026-12-29)|the owner decided to apply it twice: with the placeholder policy, which escalates everything, and again after the certificate. An exception to step 9 of `docs/runbook-first-push.md`|
+|Who may assume `rl-ds-operator` (2026-12-29)|the owner added their console role to the trust, applied from CloudShell. The local connection could not be used, and the console sign-in alone was refused. The role's rights did not change|
 
 ## Alternatives rejected
 

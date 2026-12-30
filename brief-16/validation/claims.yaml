@@ -32,7 +32,7 @@ claims:
     risk: Overspending and throttling another repository.
     test: tests/test_evalqueue_queue.py
     evidence: contracts/live-call-cases-v1.json
-    status: not met (the tests with fakes passed in CI; live runs of 1,084 calls took the lease and the budget; no refusal was seen on AWS)
+    status: not met (the tests with fakes passed in CI; live runs of 1,084 calls took the lease and the budget; a second run was refused the held lease (GitHub run 52546145790, exit code 4, no model call); no refusal of a call over the cap was seen on AWS)
   - requirement: Every live result row carries the hash of a plan tagged before the first call.
     risk: The plan changes after the result is seen.
     test: tests/test_evals_run_live.py
@@ -46,5 +46,5 @@ claims:
   - requirement: The roles hold no wider right than listed.
     risk: A workflow changes more than its stack.
     test: tests/test_bootstrap_rules.py
-    evidence: none
-    status: not met (checked offline by bootstrap/rules.py; applied on 2026-12-27; no committed evidence of the rights in the account)
+    evidence: handover/bootstrap-check-2026-12-29.txt
+    status: met
