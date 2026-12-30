@@ -1,0 +1,8 @@
+{
+  "calls": 6,
+  "errors": 0,
+  "limit_s": 10,
+  "passed": true,
+  "seconds_to_fallback": 5.464213,
+  "started_at": "2026-12-30T15:50:26Z"
+}

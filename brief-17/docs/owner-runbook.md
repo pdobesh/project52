@@ -34,6 +34,33 @@ ACCT=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-iden
   --query Account --output text | tr -d '\r')
 ```
 
+## Where the operator steps run
+
+From the owner's computer `rl-ds-operator` cannot be used, so every command with that profile runs in
+**CloudShell** (AWS console, `eu-north-1`), where the profile exists since 2026-12-29. There the command has
+no `WSLENV`, `aws` instead of `aws.exe`, and `/tmp/p52venv/bin/python` instead of `.venv/Scripts/python.exe`.
+A command without `AWS_PROFILE` runs there as the console identity, which stands in for `tf-admin`. Plain
+reads (downloads of sections 5, 7 and 9, `get-item`) can also be done by the agent session as `claude-ro`.
+
+Setup, once per CloudShell session (`/tmp` is emptied when the session ends). `<commit>` is a
+commit of `main` that you reviewed; stop if the first command does not name `rl-ds-operator`:
+
+```bash
+AWS_PROFILE=rl-ds-operator aws sts get-caller-identity --query Arn --output text 2>&1 | sed -E 's/[0-9]{12}/<ACCT>/g'
+git clone -q https://github.com/pdobesh/project52.git /tmp/project52
+cd /tmp/project52 && git checkout -q --detach <commit> && git log -1 --oneline
+sudo dnf install -y -q python3.12 < /dev/null && python3.12 -m venv /tmp/p52venv
+/tmp/p52venv/bin/pip install -q --require-hashes --no-deps -r brief-16/requirements-live.txt < /dev/null
+ACCT=$(AWS_PROFILE=rl-ds-operator aws sts get-caller-identity --query Account --output text)
+echo "account digits: ${#ACCT}"
+```
+
+The last line must print 12. Without `< /dev/null`, `dnf` reads the pasted lines after it as its own input and
+they never run; this happened on 2026-12-30.
+
+An evidence file leaves CloudShell with **Actions, Download file**, never by copying its text. Compare the
+SHA-256 printed there with the one of the file in the repository.
+
 ## 0. Before anything
 
 1. No plan question is open: 9, 12, 13, 14 and 15 and ADR `docs/adr/0001-release-path.md` are approved.
@@ -241,29 +268,39 @@ The bucket policy lets only `rl-ds-ci-train` write `models/`, so the write-once 
 succeeds, the second must be refused with `PreconditionFailed`. The `update-item` must be refused
 with `ConditionalCheckFailedException`. `AccessDenied` shows neither and does not count.
 
+Both parts run in CloudShell after the setup above:
+
 ```bash
+cd /tmp/project52
 BUCKET="rl-ds-registry-$ACCT-eu-north-1"
 KEY="probe/b17-write-once-$(date -u +%Y%m%dT%H%M%SZ)"
 {
-  WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3api put-object --region eu-north-1 \
+  AWS_PROFILE=rl-ds-operator aws s3api put-object --region eu-north-1 \
     --bucket "$BUCKET" --key "$KEY" --if-none-match '*' > /dev/null &&
-  WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3api put-object --region eu-north-1 \
+  AWS_PROFILE=rl-ds-operator aws s3api put-object --region eu-north-1 \
     --bucket "$BUCKET" --key "$KEY" --if-none-match '*'
-  WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin aws.exe dynamodb update-item --region eu-north-1 \
+  aws dynamodb update-item --region eu-north-1 \
     --table-name rl-ds-registry --key '{"model_id":{"S":"triage-clf"},"item_id":{"S":"alias#live"}}' \
     --update-expression 'SET updated_at = updated_at' --condition-expression '#r = :r' \
     --expression-attribute-names '{"#r":"revision"}' \
     --expression-attribute-values '{":r":{"N":"-1"}}'
-} 2>&1 | tr -d '\r' | python3 brief-17/tools/mask_evidence.py > brief-17/results/detail/b17-conditional.txt
+} 2>&1 | /tmp/p52venv/bin/python brief-17/tools/mask_evidence.py > ~/b17-conditional.txt
+cat ~/b17-conditional.txt; sha256sum ~/b17-conditional.txt
 ```
 
 Switch drill, after the release. It turns the switch off and on again and must show at most 10 seconds
 (`"passed": true`, exit code 0). It does not overwrite an earlier result:
 
 ```bash
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-17/tools/switch_drill.py \
-  brief-16/fixtures/labsim/v1/triage-v1/tasks.ndjson
+cd /tmp/project52
+AWS_PROFILE=rl-ds-operator /tmp/p52venv/bin/python brief-17/tools/switch_drill.py \
+  brief-16/fixtures/labsim/v1/triage-v1/tasks.ndjson --out ~/b17-switch.json; echo "exit=$?"
+sha256sum ~/b17-switch.json
+aws ssm get-parameter --region eu-north-1 --name /rl/ds/model/enabled --query Parameter.Value --output text
 ```
+
+The last line must print `true`; it runs as the console identity, because `rl-ds-operator` may write the
+switch but not read it. Download both files to `brief-17/results/detail/`.
 
 ## 9. Rollback drill
 
