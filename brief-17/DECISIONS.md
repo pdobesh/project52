@@ -72,6 +72,11 @@ class on the `development` split and, for `prompt-05`, from the class means of i
 the `test` split was read. Both are merged together, so `prompt-05` does not use the result of
 `prompt-04`.
 
+The runs of 2026-12-30 on the 60 `development` tasks gave `prompt-04` 39 and `prompt-05` 35 correct,
+against 40 for `prompt-03`. After two iterations without improvement the rule ends tuning:
+`evals/prompt-lock.json` selects `prompt-03`. The differences between `prompt-02`, `prompt-03` and
+`prompt-04` are one or two tasks and are not interpreted.
+
 ## Deviation in operation, 2026-12-28
 
 The runbook sets the model switch as `rl-ds-operator`. That role could not be used, so the owner set
