@@ -1,0 +1,38 @@
+{
+  "prompt": "prompt-03",
+  "config_hash": "8b0de50b9d6066cd1cc4e530850c6bead0ba797c2003a87312bbf702755edb06",
+  "plan_sha256": "f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3",
+  "tuning_finished": true,
+  "iterations": [
+    {
+      "prompt": "prompt-01",
+      "correct": 34,
+      "n": 60,
+      "config_hash": "3bf87fa40d6d7d55e8c02b6e5a258de7fa64ce291c2fca4c83fb4fb9c2549951"
+    },
+    {
+      "prompt": "prompt-02",
+      "correct": 38,
+      "n": 60,
+      "config_hash": "8cb3258c5a522b23d18941ab32981b8fd6b7f9dc8ce0f9e8228e7846b988fccd"
+    },
+    {
+      "prompt": "prompt-03",
+      "correct": 40,
+      "n": 60,
+      "config_hash": "8b0de50b9d6066cd1cc4e530850c6bead0ba797c2003a87312bbf702755edb06"
+    },
+    {
+      "prompt": "prompt-04",
+      "correct": 39,
+      "n": 60,
+      "config_hash": "9306b0784ab5e66e3da4f862b8bd11f04b90d03ffe742fb5c4affaad8a5cfe62"
+    },
+    {
+      "prompt": "prompt-05",
+      "correct": 35,
+      "n": 60,
+      "config_hash": "fab9a15375283142cb3f33709c951793ae4571564207472f63cf9fd5d3144ab5"
+    }
+  ]
+}
