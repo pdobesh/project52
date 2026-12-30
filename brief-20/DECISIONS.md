@@ -130,3 +130,20 @@ the contract cases of the live-call queue. Changed: the masking of the agent's v
 
 **Open for the owner.** The two readings of the sensitivity analysis and the stricter rules of the AC8 check, as
 listed in `PLAN.md`.
+
+## 2026-12-30: the layer on the mutants and references of `analysis-v1`
+
+Run by the coding agent after the tag `plan-b20-v1`, on the owner's computer (WSL, one process, no AWS, no model),
+from commit `0369663`. The first process stopped after 28 of 400 analyses because one program hit the 30 s wall
+limit; that raises an error and is not counted as a block. A second process went on from the work folder and finished
+the other 372. The rows carry one `run_id`. A short local demo of one question ran beside it once. In the result,
+no analysis has a run error or a replay mismatch.
+
+Counts over the variants (not intervals over questions): 0 of 100 references blocked; of 217 analyses graded wrong
+22 passed, and of 83 graded trap 4 passed.
+`results/detail/b20-verifier-detail.ndjson` holds one row per analysis.
+
+The script arms ran after it on the same machine and set (fresh tables rebuilt from the seed and equal to the
+committed sums): the reference script is correct on 100 of 100 questions; the naive script is correct on 26, falls
+into the trap on 72 and is wrong otherwise on 2. The agent freeze `evals/agent-freeze-v1.json` names commit
+`0369663` and the two package hashes of the deployment of 2026-12-30.
