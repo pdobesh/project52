@@ -1,9 +1,9 @@
 # Brief 20: what is left for the owner
 
 State on 2026-12-30: the plan is tagged (step 2), `20-sandbox` is deployed from commit `0369663` with the switch
-`false` (steps 3.1 to 3.4), the layer and the scripts are measured (step 5, without the replay record) and the agent
-freeze is on `main` (6.1). Next: steps 3.5 and 3.6 in CloudShell, then the drills (step 4). Nothing of Brief 20 has
-run with a model, on the deployed functions or through its own workflow; those commands have not been tried.
+`false` and tried (steps 3.1 to 3.6), the layer and the scripts are measured (step 5, without the replay record) and the agent
+freeze is on `main` (6.1). The thirteen drills ran on Lambda (step 4): 11 as expected; drill 6 is a stated limit (ADR 0001).
+Next: the four resource drills on a runner (step 4) and the smoke run (6.2). Nothing of Brief 20 has run with a model.
 
 A profile is set for one command only. Output that is kept or passed on must not hold the account ID, also inside
 an ARN, a bucket name or an error message. `PLAN.md` wins over this file, the shared documents win over both.
@@ -43,7 +43,7 @@ paste the second block:
 
 ```bash
 cd /tmp/project52
-sudo dnf install -y python3.12
+sudo dnf install -y python3.12 </dev/null   # without this dnf swallows the rest of the paste
 python3.12 -m venv /tmp/p52venv
 /tmp/p52venv/bin/pip install --require-hashes --no-deps -r brief-20/requirements-dev.txt
 /tmp/p52venv/bin/pip install --require-hashes --no-deps -r brief-16/requirements-live.txt
@@ -200,7 +200,7 @@ refused. The question is the first of `analysis-v1`.
 ```bash
 cd /tmp/project52/brief-20
 demo() { PYTHONPATH=.:tools:../brief-16 PYTHONDONTWRITEBYTECODE=1 AWS_PROFILE=rl-ds-operator \
-  /tmp/p52venv/bin/python -m b20_exec.run --backend lambda --question 0374c2245620c4c2 --script reference "$@"
+  /tmp/p52venv/bin/python -m b20_exec.run --backend lambda --question 0374c2245620c4c2 --script reference "$@" </dev/null
   echo "exit=$?"; }
 demo
 ```

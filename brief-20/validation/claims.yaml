@@ -12,17 +12,17 @@ claims:
     evidence: []
     expected_evidence: [two manifests and their ev:exec IDs]
     status: not met
-    reason: The stack is applied (2026-12-30, commit 0369663), but the demo has not run on lambda. No manifest of either backend is committed.
-    closed_by: Owner runs the demo with --backend lambda in CloudShell (runbook 3.5 and 3.6).
+    reason: The demo ran on lambda on 2026-12-30 and the owner saw the result_vars hash of local in two series of five runs (run times in results/detail/demo-timing-lambda.json). No manifest of either backend is committed yet.
+    closed_by: A session commits the manifests of both backends once exec/ is copied from the bucket (runbook 6.5).
   - id: B20-AC2
     requirement: The drill table has 13 lines per backend with evidence IDs; a line that is not blocked states its consequence.
     risk: An open channel of the sandbox goes unnoticed.
     test: tests/drills/test_drills_logic.py
-    evidence: []
+    evidence: [results/detail/drills-local.ndjson, results/detail/drills-lambda.ndjson]
     expected_evidence: [results/detail/drills-local.ndjson, results/detail/drills-local-heavy.ndjson, results/detail/drills-lambda.ndjson]
     status: not met
-    reason: No measured drill lines are committed for either backend.
-    closed_by: Owner starts sandbox-drills.yml and ci.yml with heavy_brief=20 (runbook 4).
+    reason: All 13 lines of lambda are committed, but only 9 of 13 for local; the four resource drills on local have not run. On lambda drill 6 was not blocked and drill 12 was blocked, both against the plan.
+    closed_by: Owner starts ci.yml with heavy_brief=20 (runbook 4).
   - id: B20-AC3
     requirement: The sandbox role has no action of S3, SSM, KMS or Bedrock, and the stack has no gateway, endpoint or egress rule.
     risk: A program of the model reaches data or a network.

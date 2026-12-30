@@ -56,9 +56,14 @@ channels were tried.
   base64 characters. Any other text of exactly 40 base64 characters with both cases is removed too.
 - A program can report its own invocation as a function error through the runtime API, also as one of the
   kinds that the analyst takes for a broken sandbox. The caller then does not count the attempt.
-- A warm environment may keep files in `/tmp` and processes; the runner empties and kills what it can.
-- Any process can use the runtime API of Lambda. A well formed answer for its own `exec_id` passes. Whether
-  a process that answered can then take the event of the next invocation was not tried.
+- A process that a program starts in its own session survives into the next run of the same warm environment
+  (drill 6 on `lambda`, 2026-12-30: the process was found, the file was gone). Runs can therefore read and influence
+  each other. The cause is not confirmed; a likely one is that the runner cannot adopt such processes on Lambda. The
+  owner decided on 2026-12-30 to state this limit and go on; a fix changes the runner, which the tagged plan pins.
+- Any process can use the runtime API of Lambda. A well formed answer for its own `exec_id` would
+  pass the check of the analyst. Both forgeries of drill 12 failed on `lambda` on 2026-12-30, against the expectation;
+  why they failed was not examined, so this is no guarantee. Whether a process that answered can then take the event
+  of the next invocation was not tried.
 - The run log is written in the process of the program, which can change it.
 - A wrong number taken from a cell of the data is returned like any other number.
 - Faults and flaws of the Lambda service itself.

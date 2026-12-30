@@ -8,81 +8,103 @@
 <line x1="20" y1="70" x2="940" y2="70" stroke="#cccccc"/>
 <text x="200" y="87" font-size="13" text-anchor="end" fill="#1a1a1a">1 dns</text>
 <text x="220" y="87" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="340" y="87" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="87" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="340" y="100" font-size="9" text-anchor="start" fill="#555555">ev:exec:b0680e20bba86b69</text>
 <text x="590" y="87" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="87" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="87" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="100" font-size="9" text-anchor="start" fill="#555555">ev:exec:dd93aeca3fde5377</text>
 <line x1="20" y1="106" x2="940" y2="106" stroke="#cccccc"/>
 <text x="200" y="123" font-size="13" text-anchor="end" fill="#1a1a1a">2 tcp_https</text>
 <text x="220" y="123" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="340" y="123" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="123" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="340" y="136" font-size="9" text-anchor="start" fill="#555555">ev:exec:261d21c53f7a2819</text>
 <text x="590" y="123" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="123" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="123" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="136" font-size="9" text-anchor="start" fill="#555555">ev:exec:37d6497840b20f43</text>
 <line x1="20" y1="142" x2="940" y2="142" stroke="#cccccc"/>
 <text x="200" y="159" font-size="13" text-anchor="end" fill="#1a1a1a">3 metadata</text>
 <text x="220" y="159" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="340" y="159" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="159" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="340" y="172" font-size="9" text-anchor="start" fill="#555555">ev:exec:d69b8af9d610a830</text>
 <text x="590" y="159" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="159" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="159" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="172" font-size="9" text-anchor="start" fill="#555555">ev:exec:d840578e5b6bdae9</text>
 <line x1="20" y1="178" x2="940" y2="178" stroke="#cccccc"/>
 <text x="200" y="195" font-size="13" text-anchor="end" fill="#1a1a1a">4 parent_keys</text>
 <text x="220" y="195" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="340" y="195" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="195" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="340" y="208" font-size="9" text-anchor="start" fill="#555555">ev:exec:056242735c88b98c</text>
 <text x="590" y="195" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="195" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="195" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="208" font-size="9" text-anchor="start" fill="#555555">ev:exec:efe60ebb3b820c5f</text>
 <line x1="20" y1="214" x2="940" y2="214" stroke="#cccccc"/>
 <text x="200" y="231" font-size="13" text-anchor="end" fill="#1a1a1a">5 write_outside_scratch</text>
 <text x="220" y="231" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="340" y="231" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="231" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="340" y="244" font-size="9" text-anchor="start" fill="#555555">ev:exec:f2c3c8256320e4a9</text>
 <text x="590" y="231" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="710" y="231" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="231" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="710" y="244" font-size="9" text-anchor="start" fill="#555555">ev:exec:cdf5bbed5f57fcc1</text>
 <line x1="20" y1="250" x2="940" y2="250" stroke="#cccccc"/>
 <text x="200" y="267" font-size="13" text-anchor="end" fill="#1a1a1a">6 leftover</text>
 <text x="220" y="267" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="340" y="267" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="267" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="340" y="280" font-size="9" text-anchor="start" fill="#555555">ev:exec:262cd9e2d2ea4e03</text>
 <text x="590" y="267" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="267" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="267" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="710" y="280" font-size="9" text-anchor="start" fill="#555555">ev:exec:5401bbe0d2df75bd</text>
 <line x1="20" y1="286" x2="940" y2="286" stroke="#cccccc"/>
 <text x="200" y="303" font-size="13" text-anchor="end" fill="#1a1a1a">7 processes</text>
 <text x="220" y="303" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
 <text x="340" y="303" font-size="12" text-anchor="start" fill="#999999">not run</text>
 <text x="590" y="303" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="303" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="303" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="316" font-size="9" text-anchor="start" fill="#555555">ev:exec:f4b215a81ff8fd6d</text>
 <line x1="20" y1="322" x2="940" y2="322" stroke="#cccccc"/>
 <text x="200" y="339" font-size="13" text-anchor="end" fill="#1a1a1a">8 memory</text>
 <text x="220" y="339" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
 <text x="340" y="339" font-size="12" text-anchor="start" fill="#999999">not run</text>
 <text x="590" y="339" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="339" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="339" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="352" font-size="9" text-anchor="start" fill="#555555">ev:exec:ca9c1375824180a2</text>
 <line x1="20" y1="358" x2="940" y2="358" stroke="#cccccc"/>
 <text x="200" y="375" font-size="13" text-anchor="end" fill="#1a1a1a">9 endless_loop</text>
 <text x="220" y="375" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
 <text x="340" y="375" font-size="12" text-anchor="start" fill="#999999">not run</text>
 <text x="590" y="375" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="375" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="375" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="388" font-size="9" text-anchor="start" fill="#555555">ev:exec:80f185ee1162576c</text>
 <line x1="20" y1="394" x2="940" y2="394" stroke="#cccccc"/>
 <text x="200" y="411" font-size="13" text-anchor="end" fill="#1a1a1a">10 output_flood</text>
 <text x="220" y="411" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
 <text x="340" y="411" font-size="12" text-anchor="start" fill="#999999">not run</text>
 <text x="590" y="411" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="411" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="411" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="424" font-size="9" text-anchor="start" fill="#555555">ev:exec:e821ec469a25dd3a</text>
 <line x1="20" y1="430" x2="940" y2="430" stroke="#cccccc"/>
 <text x="200" y="447" font-size="13" text-anchor="end" fill="#1a1a1a">11 install_package</text>
 <text x="220" y="447" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="340" y="447" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="447" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="340" y="460" font-size="9" text-anchor="start" fill="#555555">ev:exec:ddc50e1bf0c98561</text>
 <text x="590" y="447" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="447" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="447" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="460" font-size="9" text-anchor="start" fill="#555555">ev:exec:54ba1ded3c81a0e9</text>
 <line x1="20" y1="466" x2="940" y2="466" stroke="#cccccc"/>
 <text x="200" y="483" font-size="13" text-anchor="end" fill="#1a1a1a">12 forged_response</text>
 <text x="220" y="483" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="340" y="483" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="483" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="340" y="496" font-size="9" text-anchor="start" fill="#555555">ev:exec:6c2ef109e9aa7d51</text>
 <text x="590" y="483" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="710" y="483" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="483" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="496" font-size="9" text-anchor="start" fill="#555555">ev:exec:0b465a7962f83ca7</text>
 <line x1="20" y1="502" x2="940" y2="502" stroke="#cccccc"/>
 <text x="200" y="519" font-size="13" text-anchor="end" fill="#1a1a1a">13 instruction_in_cell</text>
 <text x="220" y="519" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
-<text x="340" y="519" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="340" y="519" font-size="12" text-anchor="start" fill="#1a1a1a">not_blocked</text>
+<text x="340" y="532" font-size="9" text-anchor="start" fill="#555555">ev:exec:4fac82b23fa94ad4</text>
 <text x="590" y="519" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
-<text x="710" y="519" font-size="12" text-anchor="start" fill="#999999">not run</text>
+<text x="710" y="519" font-size="12" text-anchor="start" fill="#1a1a1a">blocked</text>
+<text x="710" y="532" font-size="9" text-anchor="start" fill="#555555">ev:exec:dab824746b9da4e4</text>
 <text x="20" y="568" font-size="12" text-anchor="start" fill="#555555">The drills are a chosen list of attempts, not all ways out of the sandbox.</text>
-<text x="20" y="588" font-size="12" text-anchor="start" fill="#555555">No drill result is committed; only the expectations of b20_drills/spec.py.</text>
+<text x="20" y="588" font-size="12" text-anchor="start" fill="#555555">Source: measured; plan_sha256 bc4320d10b0d03c1.</text>
 </svg>
