@@ -2,7 +2,7 @@
 
 **Title:** Silent wrong answers: checking the code an analysis agent ran, not what it said
 
-**State:** draft. The measurements it needs have not run; the numbers come from `README.md` when they do.
+**State:** draft. Only the measurement of the layer and of the scripts has run; the numbers come from `README.md`.
 
 ## Abstract
 

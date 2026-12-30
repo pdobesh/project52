@@ -1,9 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" font-family="sans-serif">
-<rect x="0" y="0" width="960" height="280" fill="#ffffff" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" font-family="sans-serif">
+<rect x="0" y="0" width="960" height="310" fill="#ffffff" stroke="none"/>
 <text x="20" y="30" font-size="18" text-anchor="start" fill="#1a1a1a">Figure 1. Analyses blocked by the verification layer</text>
-<rect x="20" y="50" width="920" height="180" fill="none" stroke="#999999"/>
-<text x="480" y="130" font-size="40" text-anchor="middle" fill="#999999">not run</text>
-<text x="480" y="170" font-size="14" text-anchor="middle" fill="#555555">mutants and references: full layer beside the generic checks alone</text>
-<text x="480" y="195" font-size="12" text-anchor="middle" fill="#555555">waits for results/b20-verifier.ndjson</text>
-<text x="20" y="260" font-size="12" text-anchor="start" fill="#555555">No value is drawn: the measurement has not happened.</text>
+<text x="250" y="77" font-size="13" text-anchor="end" fill="#1a1a1a">mutants, full layer</text>
+<rect x="260" y="60" width="457" height="24" fill="#1f5f99" stroke="none"/>
+<line x1="698" y1="72" x2="731" y2="72" stroke="#1a1a1a"/>
+<line x1="698" y1="66" x2="698" y2="78" stroke="#1a1a1a"/>
+<line x1="731" y1="66" x2="731" y2="78" stroke="#1a1a1a"/>
+<text x="775" y="77" font-size="13" text-anchor="start" fill="#1a1a1a">274 of 300</text>
+<text x="250" y="122" font-size="13" text-anchor="end" fill="#1a1a1a">mutants, generic checks alone</text>
+<rect x="260" y="105" width="3" height="24" fill="#999999" stroke="none"/>
+<line x1="260" y1="117" x2="272" y2="117" stroke="#1a1a1a"/>
+<line x1="260" y1="111" x2="260" y2="123" stroke="#1a1a1a"/>
+<line x1="272" y1="111" x2="272" y2="123" stroke="#1a1a1a"/>
+<text x="775" y="122" font-size="13" text-anchor="start" fill="#1a1a1a">2 of 300</text>
+<text x="250" y="167" font-size="13" text-anchor="end" fill="#1a1a1a">references, full layer</text>
+<rect x="260" y="150" width="0" height="24" fill="#1f5f99" stroke="none"/>
+<line x1="260" y1="162" x2="278" y2="162" stroke="#1a1a1a"/>
+<line x1="260" y1="156" x2="260" y2="168" stroke="#1a1a1a"/>
+<line x1="278" y1="156" x2="278" y2="168" stroke="#1a1a1a"/>
+<text x="775" y="167" font-size="13" text-anchor="start" fill="#1a1a1a">0 of 100</text>
+<text x="250" y="212" font-size="13" text-anchor="end" fill="#1a1a1a">references, generic checks alone</text>
+<rect x="260" y="195" width="0" height="24" fill="#999999" stroke="none"/>
+<line x1="260" y1="207" x2="278" y2="207" stroke="#1a1a1a"/>
+<line x1="260" y1="201" x2="260" y2="213" stroke="#1a1a1a"/>
+<line x1="278" y1="201" x2="278" y2="213" stroke="#1a1a1a"/>
+<text x="775" y="212" font-size="13" text-anchor="start" fill="#1a1a1a">0 of 100</text>
+<text x="20" y="270" font-size="12" text-anchor="start" fill="#555555">Bar: share of the count; whisker: exact 95 % interval. An interval over mutants treats mutants as independent.</text>
+<text x="20" y="290" font-size="12" text-anchor="start" fill="#555555">Source: measured; synthetic data; run_id b20-20261230T075424Z-068eb518; plan_sha256 bc4320d10b0d03c1.</text>
 </svg>
