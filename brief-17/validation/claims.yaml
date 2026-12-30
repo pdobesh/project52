@@ -32,7 +32,7 @@
       "risk": "an artefact or the alias is overwritten",
       "test": "tests/test_train.py and tests/test_release_jobs.py (offline); live outputs saved as in docs/owner-runbook.md",
       "evidence": "results/detail/b17-conditional.txt",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C05",
@@ -40,7 +40,7 @@
       "risk": "the model cannot be stopped",
       "test": "tests/test_serve.py (offline); live run of tools/switch_drill.py",
       "evidence": "results/detail/b17-switch.json",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C06",

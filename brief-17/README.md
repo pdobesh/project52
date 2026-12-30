@@ -2,9 +2,10 @@
 
 The skeleton demo (2026-12-28, `results/detail/b17-demo.json`) and the first release on `triage-v1`
 (2026-12-29) have run. The release was promoted to `live` after the golden gate and the canary on
-replayed requests, with 0 errors and no alarm (`results/detail/b17-release.json`). No rollback drill and
-no scoreboard run has happened. Two acceptance checks are met (B17-C01 CI, `results/detail/b17-ci.json`;
-B17-C02 first release), the other eight are **not met** (`validation/claims.yaml`).
+replayed requests, with 0 errors and no alarm (`results/detail/b17-release.json`). The live scoreboard run
+of the LLM arm is complete (2026-12-30, 600 of 600 calls, `results/b17-scoreboard.ndjson`); its comparison
+table is not built yet. No rollback drill has happened. Four acceptance checks are met (B17-C01 CI, B17-C02
+first release, B17-C04 refusals, B17-C05 switch), the other six are **not met** (`validation/claims.yaml`).
 The owner's remaining steps are in
 `docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that
 no file under `results/` holds the measurement.

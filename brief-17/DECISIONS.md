@@ -83,6 +83,18 @@ The runbook sets the model switch as `rl-ds-operator`. That role could not be us
 `/rl/ds/model/enabled` in CloudShell under the console role: `true` for the demo (version 2 of the
 parameter), `false` after it (version 3, read back). The demo ran between the two.
 
+## Refusals and switch drill, 2026-12-30
+
+The owner ran section 8 of the runbook in CloudShell. The first attempt of the write-once check ended in
+`NoSuchBucket`: a pasted setup line had not run and the bucket name lacked the account ID. It says nothing
+about the refusal and was run again. The second attempt is `results/detail/b17-conditional.txt`:
+`PreconditionFailed` for the second upload, `ConditionalCheckFailedException` for the alias item. The upload
+was made under `probe/` in the registry bucket, not under `models/`, which only the training role may write;
+so it shows the conditional write of S3, not a refused overwrite of a released model.
+
+The switch drill passed at its first run: the rules answered 5.5 s after the switch went off (limit 10 s, 6
+calls, 0 errors), one run. The switch was read back as `true` (version 6).
+
 ## Alternatives rejected
 
 - A YAML library for the plan: the plan uses the JSON subset of YAML, read by the standard library.
