@@ -1,0 +1,139 @@
+[
+[
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T15:23:58.874000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T15:08:58.875000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T13:53:58.874000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T13:38:58.875000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T13:23:58.875000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T13:08:58.875000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T12:53:58.874000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T12:38:58.876000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T11:53:58.875000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-data-drift",
+        "2026-12-30T11:38:58.875000+00:00",
+        "Alarm updated from OK to ALARM"
+    ]
+]
+,[
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T15:23:57.399000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T15:08:57.398000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T13:53:57.400000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T13:38:57.399000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T13:23:57.400000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T13:08:57.397000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T12:23:57.397000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-prediction-drift",
+        "2026-12-30T12:08:57.398000+00:00",
+        "Alarm updated from OK to ALARM"
+    ]
+]
+,[
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T14:53:39.164000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T14:38:39.164000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T14:23:39.165000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T14:08:39.164000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T13:53:39.163000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T13:38:39.163000+00:00",
+        "Alarm updated from OK to ALARM"
+    ],
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T13:23:39.164000+00:00",
+        "Alarm updated from ALARM to OK"
+    ],
+    [
+        "rl-ds-monitor-accuracy",
+        "2026-12-30T13:08:39.165000+00:00",
+        "Alarm updated from OK to ALARM"
+    ]
+]
+,[]
+]

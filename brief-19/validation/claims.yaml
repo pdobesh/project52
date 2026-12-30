@@ -1,8 +1,8 @@
 # Claims of Brief 19, checked by b19_score/claims_check.py. Paths are relative to brief-19/.
 # The shape is a proposal until Brief 16 fixes it.
 # acceptance: A1 to A8 are the acceptance checks of BRIEF.md in their order, P is added by PLAN.md.
-# status: met | not met | not run. A check without its evidence is "not met". A row is "met" only after the owner confirmed it. No
-# AWS run is on record, so no row that needs one is "met".
+# status: met | not met | not run. A check without its evidence is "not met". A row is "met" only after the owner confirmed it.
+# A row that the owner has not confirmed is not "met".
 - id: C19-01
   acceptance: A1
   requirement: "CI is green without AWS: detectors against scipy, bounds against golden cases"
@@ -100,9 +100,9 @@
   test: ["tests/test_drill.py::test_equal_alarms_are_correct_and_written_in_order", "tests/test_live_table.py", "manual: the owner starts drift-drills.yml"]
   evidence: [results/b19-live.ndjson]
   evidence_ids: []
-  status: not met
+  status: met
   confirmed_by: owner
-  note: "No live drill was run."
+  note: "Run 52741234920 on 2026-12-30: 8 of 8 equal to the offline replay. Confirmed by the owner on 2026-12-30."
 - id: C19-11
   acceptance: A7
   requirement: "With the switch off no drift alarm is raised and the heartbeat alarm fires"
@@ -110,9 +110,9 @@
   test: ["tests/test_drill.py::test_switch_off_wants_no_result", "manual: the ninth live run with the switch off"]
   evidence: [validation/evidence/alarm-history-live.json, validation/evidence/alarm-history-switch-off.json]
   evidence_ids: []
-  status: not met
+  status: met
   confirmed_by: owner
-  note: "No live drill was run."
+  note: "Run 52787240040: switch off, no result object, only the heartbeat alarm changed state. Confirmed by the owner on 2026-12-30."
 - id: C19-12
   acceptance: A8
   requirement: "The stack has at most 4 alarms and nothing billed by the hour"
@@ -120,9 +120,9 @@
   test: ["infra/19-monitor/tests/stack.tftest.hcl::alarms", "manual: the owner reads the plan summary of the applied stack"]
   evidence: [validation/evidence/stack-plan-summary.txt]
   evidence_ids: []
-  status: not met
+  status: met
   confirmed_by: owner
-  note: "The stack is not applied."
+  note: "The stack is applied; its plan summary is recorded (11 to add, four alarms). Confirmed by the owner on 2026-12-30."
 - id: C19-13
   acceptance: A8
   requirement: "rl-ds-budget shows 0 model calls"
@@ -130,9 +130,9 @@
   test: ["manual: the owner reads rl-ds-budget after the drills"]
   evidence: [validation/evidence/budget-read.txt]
   evidence_ids: []
-  status: not met
+  status: met
   confirmed_by: owner
-  note: "Not read."
+  note: "The counter of brief-19 has no item (null). Confirmed by the owner on 2026-12-30."
 - id: C19-14
   acceptance: P
   requirement: "Terraform tests pass, the stack is destroyed, leftovers are listed"
@@ -142,7 +142,7 @@
   evidence_ids: []
   status: not met
   confirmed_by: owner
-  note: "Nothing was applied or destroyed."
+  note: "The stack is applied and not destroyed."
 - id: C19-15
   acceptance: P
   requirement: "The owner can answer the five questions of the brief"
