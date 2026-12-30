@@ -1,0 +1,13 @@
+{
+  "commit": "03696637b0f68b3298cd6e3b4de5c0b9e98957e8",
+  "config_hash": {
+    "agent-contrast": "2f735d390032841e7c63642857441bc9862c8191c4dfdfaca3590b6db9779176",
+    "agent-smoke": "7ba79303973c30d69afe931cafcd15a46b6e2f356b72febe3450aea51cf55018"
+  },
+  "package_sha256": {
+    "analyst": "967661bf11a0d1ac76e539ac9a041058601aacf66c961dda206e4c31ffdf3931",
+    "sandbox": "7e80aa1b981a9162bdfa4dff7290236edd52e392bc0c4945deddf22f7e81b472"
+  },
+  "prompt_sha256": "1a5a9d11c36d4fc54dc8b307d0cd0cb1d358c85471d4d81ef5c57efe383d2189",
+  "schema": "b20-agent-freeze/v1"
+}
