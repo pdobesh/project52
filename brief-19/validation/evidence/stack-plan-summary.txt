@@ -1,0 +1,12 @@
+2026-12-30T08:18:25.2157276Z   # aws_cloudwatch_event_rule.monitor will be created
+2026-12-30T08:18:25.2162181Z   # aws_cloudwatch_event_target.monitor will be created
+2026-12-30T08:18:25.2166238Z   # aws_cloudwatch_log_group.monitor will be created
+2026-12-30T08:18:25.2172111Z   # aws_cloudwatch_metric_alarm.monitor["accuracy"] will be created
+2026-12-30T08:18:25.2179919Z   # aws_cloudwatch_metric_alarm.monitor["data-drift"] will be created
+2026-12-30T08:18:25.2188892Z   # aws_cloudwatch_metric_alarm.monitor["heartbeat"] will be created
+2026-12-30T08:18:25.2197148Z   # aws_cloudwatch_metric_alarm.monitor["prediction-drift"] will be created
+2026-12-30T08:18:25.2204714Z   # aws_lambda_function.monitor will be created
+2026-12-30T08:18:25.2221027Z   # aws_lambda_function_event_invoke_config.monitor will be created
+2026-12-30T08:18:25.2223896Z   # aws_lambda_permission.rule will be created
+2026-12-30T08:18:25.2227278Z   # aws_ssm_parameter.enabled will be created
+2026-12-30T08:18:25.2232887Z Plan: 11 to add, 0 to change, 0 to destroy.

@@ -4,12 +4,12 @@
 
 **Abstract**
 
-A drift monitor is trusted because it runs, not because anyone measured it. This lab measures it: a false-alarm budget is fixed first, limits are set on simulated control streams and checked on others, and the plan is tagged before scoring. Six seeded drift types estimate how often each monitor alarms in time, how late, and what it names. Every monitor kept its budget, and every expected cell detected 20 of 20 streams (lower bound 0.86). A concept swap was shown by late labels, not by the inputs. No live drill was run.
+A drift monitor is trusted because it runs, not because anyone measured it. This lab measures it: a false-alarm budget is fixed first, limits are set on simulated control streams and checked on others, and the plan is tagged before scoring. Six seeded drift types estimate how often each monitor alarms in time, how late, and what it names. Every monitor kept its budget, and every expected cell detected 20 of 20 streams (lower bound 0.86). A concept swap was shown by late labels, not by the inputs. Live, 8 of 8 runs matched offline.
 
 **Result behind the abstract**
 
 Results (source `measured`, simulated streams, run `b19-20261226T114601Z-f29147a9`): every monitor is
-within its budget on `control_b` and every expected cell detected 20 of 20 streams. No live drill was run.
+within its budget on `control_b` and every expected cell detected 20 of 20 streams. Live drills (2026-12-30): 8 of 8 gave the offline alarm batch and channel.
 
 ## Three figures
 
@@ -25,7 +25,7 @@ within its budget on `control_b` and every expected cell detected 20 of 20 strea
 ## One failure
 
 The order fixed before scoring is: a monitor over the budget, else an expected detection below the pass
-mark, else a live run that differs. Neither of the first two happened and no live run exists, so the
+mark, else a live run that differs. None of the three happened, so the
 failure shown is the design error found before any run: the per-test level of the brief beside the CUSUM
 would have missed the calibration target.
 
