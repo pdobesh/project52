@@ -195,7 +195,9 @@ def baseline(root: Path) -> str:
 
 def llm(root: Path) -> str:
     data = load(root, CERTIFICATE)
-    leg = _legs(data).get("llm") if data else None
+    if data is None:
+        return not_run(CERTIFICATE)
+    leg = _legs(data).get("llm")
     if leg is None:
         return not_run(LIVE[1])
     splits = {"calibration": (leg, leg["steps"]), "test": (leg["test"], leg["test"]["cutoffs"])}
