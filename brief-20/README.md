@@ -24,8 +24,7 @@ code can run, and how often a wrong answer leaves silently.
 ## Metric and plan, before the score
 
 The plan is [`plan/analysis-plan-v1.yaml`](plan/analysis-plan-v1.yaml): written, filled and
-tagged
-`plan-b20-v1`. Changes after the tag go to [`plan/deviations.md`](plan/deviations.md).
+tagged `plan-b20-v1`. Changes after the tag go to [`plan/deviations.md`](plan/deviations.md).
 
 | | Verification layer | Agent contrast |
 |---|---|---|
@@ -179,8 +178,8 @@ a rerun ([`PLAN.md`](PLAN.md)).
 
 - Screening dropped candidates, and the naive script was graded wrong on some of the kept null questions;
   the screening block above gives the counts and reasons.
-- 2 of 8 acceptance checks are met, both offline only (AC3 inert role and closed stack, AC6 switch and
-  seventh call); 6 are not met. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
+- 3 of 8 acceptance checks are met, all without AWS (AC3 inert role and closed stack, AC4 screened set and
+  first table, AC6 switch and seventh call); 5 are not met. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
   draft framework; no regulated use; synthetic data.
 - The layer passed some wrong analyses; `results/detail/b20-verifier-detail.ndjson` holds one row per analysis.
 - Failures of the agent and of the drills: not run.

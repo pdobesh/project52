@@ -1,8 +1,9 @@
 # Brief 20: what is left for the owner
 
-State on 2026-12-29: code and offline tests are on `main`; `20-sandbox` is not deployed. Nothing of Brief 20 has
-run with a model or through its own workflow. On AWS only your manual test 2: "go" on 2026-12-26, its resources
-deleted. The AWS and workflow commands below have not been tried.
+State on 2026-12-30: the plan is tagged (step 2), `20-sandbox` is deployed from commit `0369663` with the switch
+`false` (steps 3.1 to 3.4), the layer and the scripts are measured (step 5, without the replay record) and the agent
+freeze is on `main` (6.1). Next: steps 3.5 and 3.6 in CloudShell, then the drills (step 4). Nothing of Brief 20 has
+run with a model, on the deployed functions or through its own workflow; those commands have not been tried.
 
 A profile is set for one command only. Output that is kept or passed on must not hold the account ID, also inside
 an ARN, a bucket name or an error message. `PLAN.md` wins over this file, the shared documents win over both.

@@ -8,17 +8,17 @@
 
 An agent answers data questions by writing Python, and a wrong answer can look like a right one. We run
 its code in a sandbox, make it declare the analysis before it sees a table, and check the executed code
-before an answer leaves. The checks do not know the truth. We plan to measure them on planted wrong and
-correct analyses without a model, and on an agent with and without the checks, under a plan tagged
-beforehand. Thirteen scripted attacks try the ways out of the sandbox.
+before an answer leaves. The checks do not know the truth. We measured them on planted wrong and
+correct analyses without a model; an agent with and without the checks comes next, under the same plan,
+tagged beforehand. Thirteen scripted attacks try the ways out of the sandbox.
 
 ## Three figures
 
-[`tools/figures.py`](tools/figures.py) draws them from committed files (`python tools/figures.py`). All three
-wait for their measurement: today each file shows no measured value.
+[`tools/figures.py`](tools/figures.py) draws them from committed files (`python tools/figures.py`). The first
+is measured; the other two wait for their measurement and show no measured value.
 
 1. [Share of planted wrong analyses and of correct ones that the layer blocks](docs/figures/fig1-layer.svg),
-   full layer beside the generic checks alone, with exact intervals (`results/b20-verifier.ndjson`). Not run.
+   full layer beside the generic checks alone, with exact intervals (`results/b20-verifier.ndjson`). Measured.
 2. [Silent wrong answers on the same 100 questions](docs/figures/fig2-agent-contrast.svg), `agent_first`
    against `agent_verified`: removed and added, with the lost correct answers beside them
    (`results/b20-agent-contrast.ndjson`). Not run.
