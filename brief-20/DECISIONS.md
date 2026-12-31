@@ -189,3 +189,6 @@ the contrast and 18 in the smoke run import only `b20_rt`, numpy, pandas, scipy 
 that starts a process or a thread. Three programs of the contrast are not valid Python and never ran. This is a
 search by name whose output is not recorded in Git: it found no sign that the path of drill 6 was used, but it cannot
 exclude an indirect call. The limit itself stays.
+
+The scripts for the replay were recorded on 2026-12-31 on `local` (`tools/replay.py record`, 428 programs, third
+attempt; the first two stopped on programs that timed out while the computer was busy, 1 and 3 of 428, and wrote nothing).
