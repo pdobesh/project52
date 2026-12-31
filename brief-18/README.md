@@ -1,7 +1,7 @@
 # Selective automation with a certified error bound
 
-Brief 18 of the lab series. **State on 2026-12-30: the plan is tagged, the two live LLM runs are done and the stack is
-deployed with a placeholder policy that escalates everything. There is no certificate, holdout score or drill yet.** A block that says "Not run" is a result that does not exist yet.
+Brief 18 of the lab series. **State on 2026-12-30: the certificate ran once on 800 calibration tasks and certified nothing, so every task
+is escalated. There is no holdout score and no drill yet.** A block that says "Not run" is a result that does not exist yet.
 
 ## 1. Problem
 
@@ -87,7 +87,14 @@ Source: `sim`. Function `sim.calibrations.simulate`, intervals `cp_interval`, 95
 ## 4. Baseline
 
 <!-- BEGIN table:baseline -->
-**Not run.** `brief-18/results/certificate-v1.json` does not exist yet.
+Source: `measured`. The same 800 tasks for every arm. Intervals `cp_interval`, 95%. Description: no test between the arms.
+
+|Arm|Automated|Errors|95% interval|
+|---|---|---|---|
+|policy|0 of 800|none|none|
+|rules, automate all it answers|669 of 800|268 of 669|0.3632 to 0.4388|
+|majority, automate all it answers|800 of 800|591 of 800|0.7068 to 0.7689|
+|model, automate all|800 of 800|253 of 800|0.2841 to 0.3497|
 <!-- END table:baseline -->
 
 ## 5. Counts with intervals
@@ -95,7 +102,14 @@ Source: `sim`. Function `sim.calibrations.simulate`, intervals `cp_interval`, 95
 ### Certificate
 
 <!-- BEGIN table:certificate -->
-**Not run.** `brief-18/results/certificate-v1.json` does not exist yet.
+Source: `measured`. Function `b18_certify.procedure.certify`, bounds `cp_bound`, exact, one-sided, 95%. `policy_sha256` `aacbc429404095c2`, `plan_sha256` `e92d1d706d3efd72`.
+
+|Leg|Calibration tasks|X, delta|Cut-off chosen|Automated m of n|Errors k of m|Exact upper bound|Holdout errors k of m (lower, upper bound)|Naive tuning would choose|
+|---|---|---|---|---|---|---|---|---|
+|model|800|0.10, 0.05|nothing certified, escalate everything|0 of 800|none|none|not run|1.760311: 22 of 243|
+|Nova Lite (description)|200|0.10, 0.05|nothing certified, escalate everything|0 of 200|none|none|no holdout|not computed|
+
+Certified is "the error rate is at most X". The printed upper bound belongs to the chosen cut-off alone and is not adjusted for the choice.
 <!-- END table:certificate -->
 
 The bound is certified under the stated assumptions on this data: tasks exchangeable with the calibration set, one look, this model and these rules. It is an average over calibration sets, not a promise per task or per fault class, and it ends with any change of model, prompt, rules or fault mix.
@@ -106,7 +120,16 @@ the cut-offs depend on the 800 calibration labels.
 ### The six tests
 
 <!-- BEGIN table:steps -->
-**Not run.** `brief-18/results/certificate-v1.json` does not exist yet.
+Source: `measured`. Function `b18_certify.procedure.certify`.
+
+|Cut-off, strict to loose|Automated|Errors|p|Result|
+|---|---|---|---|---|
+|1.887648|171 of 800|13 of 171|0.180555|failed, stop|
+|1.760311|243 of 800|22 of 243|-|not tested|
+|1.509863|368 of 800|56 of 368|-|not tested|
+|0.867357|480 of 800|93 of 480|-|not tested|
+|0.608599|631 of 800|147 of 631|-|not tested|
+|0.346176|778 of 800|236 of 778|-|not tested|
 <!-- END table:steps -->
 
 ### LLM leg: description only
@@ -116,7 +139,26 @@ certified: the simulation with accuracy 0.70 and AUROC 0.73 on 200 tasks certifi
 (section 3). That simulation has a continuous score, so it is a guide and not a forecast for a score with four values.
 
 <!-- BEGIN table:llm -->
-**Not run.** `brief-18/results/certificate-v1.json` does not exist yet.
+Source: `measured`. Function `b18_certify.llm.llm_leg`, bounds `cp_bound`. The unit is the task: a task is wrong when any of its four samples is wrong. **Description.** The procedure runs on `calibration` only.
+
+|Split|Samples that agree with the first|Tasks|Errors|Exact upper bound|
+|---|---|---|---|---|
+|calibration|at least 3|183 of 200|68 of 183|0.4343|
+|calibration|at least 2|192 of 200|77 of 192|0.4627|
+|calibration|at least 1|195 of 200|80 of 195|0.4715|
+|calibration|at least 0|200 of 200|85 of 200|0.4855|
+|test|at least 3|184 of 200|77 of 184|0.4817|
+|test|at least 2|192 of 200|85 of 192|0.5046|
+|test|at least 1|196 of 200|89 of 196|0.5154|
+|test|at least 0|200 of 200|93 of 200|0.5256|
+
+LLM leg, description only, not a certificate and not part of the policy: nothing certified, escalate everything.
+
+Split `calibration`: errors without a model, automate all (`cp_interval`, 95%): `rules` 99 of 200 (0.4237 to 0.5664); `majority` 136 of 200 (0.6105 to 0.7440). Unreadable samples: 0 of 800.
+
+Split `test`: errors without a model, automate all (`cp_interval`, 95%): `rules` 105 of 200 (0.4534 to 0.5959); `majority` 140 of 200 (0.6314 to 0.7626). Unreadable samples: 0 of 800.
+
+Samples missing because the call cap was reached: 0.
 <!-- END table:llm -->
 
 ### Holdout
@@ -162,7 +204,37 @@ the simulated row for an automated share of 0.20 shows how many to expect.
 ### Calibration of the model
 
 <!-- BEGIN table:calibration -->
-**Not run.** `brief-18/results/detail/calibration-report-v1.json` does not exist yet.
+Source: `measured`. 800 tasks, 0 of them without a probability. Description, not a gate.
+
+Correct means: pred equals label_observed. Intervals: `cp_interval`, 95%.
+
+|p_max|Correct|Mean p_max|95% interval|
+|---|---|---|---|
+|0.0 to 0.1|0 of 0|-|-|
+|0.1 to 0.2|0 of 0|-|-|
+|0.2 to 0.3|4 of 9|0.270|0.137 to 0.788|
+|0.3 to 0.4|15 of 51|0.357|0.175 to 0.438|
+|0.4 to 0.5|41 of 91|0.452|0.346 to 0.558|
+|0.5 to 0.6|58 of 100|0.553|0.477 to 0.678|
+|0.6 to 0.7|76 of 113|0.646|0.578 to 0.758|
+|0.7 to 0.8|93 of 120|0.749|0.690 to 0.846|
+|0.8 to 0.9|91 of 111|0.855|0.736 to 0.886|
+|0.9 to 1.0|189 of 205|0.950|0.876 to 0.955|
+
+ECE (ten bins of equal width): 0.029. A perfectly calibrated model with these probabilities gives 0.031 on average and at most 0.046 in 95 of 100 draws. The brief states 0.022 for 1000 tasks.
+
+Brier score of the top class: 0.172, 95% interval 0.158 to 0.186 (bootstrap over tasks, 2000 resamples).
+
+Risk-coverage. Wrong means: pred differs from label_observed, or the task is ambiguous.
+
+|Cut-off|Automated|Errors|
+|---|---|---|
+|1.887648|171 of 800|13 of 171|
+|1.760311|243 of 800|22 of 243|
+|1.509863|368 of 800|56 of 368|
+|0.867357|480 of 800|93 of 480|
+|0.608599|631 of 800|147 of 631|
+|0.346176|778 of 800|236 of 778|
 <!-- END table:calibration -->
 
 ## 6. Cost
@@ -198,15 +270,15 @@ A failed run or a false alarm stays in its table. Deviations from the plan: `pla
 |Check|Requirement|Status|What is missing|
 |---|---|---|---|
 |B18-C1|CI is green without AWS. The certificate matches the golden cases, the simulated procedure breaks the target in at most delta of the runs, and naive tuning fails.|met|-|
-|B18-C2|The plan tag is older than the first use of calibration labels, and plan_sha256 is in every result line.|not met|The plan is tagged plan-b18-v1. The cut-offs and the certificate have not run.|
-|B18-C3|The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.|not met|The llm-samples run exists. The certificate does not.|
-|B18-C4|One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.|not met|The labels are uploaded and the read as rl-ds-operator was denied by the bucket policy. The read as rl-ds-ci-apply, the scoring and the second start are missing.|
+|B18-C2|The plan tag is older than the first use of calibration labels, and plan_sha256 is in every result line.|met|-|
+|B18-C3|The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.|met|-|
+|B18-C4|One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.|not met|The labels are uploaded and the read as rl-ds-operator was denied by the bucket policy. The read as rl-ds-ci-apply was denied too. The scoring, the second start and the custody record are missing.|
 |B18-C5|Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.|not met|No live record exists.|
 |B18-C6|20 drill and 20 control streams with exact bounds, and live alarm positions equal to the offline ones in 40 of 40 streams.|not met|Neither the offline drill on the frozen set nor the live replay has run.|
 |B18-C7|With the parameter unreadable or the model digest changed, the function escalates everything, shown by a test and one live record.|not met|The live record is missing. The plan makes it for the changed digest only; the unreadable parameter has a test.|
 |B18-C8|rl-ds-budget shows at most 2,000 calls.|not met|The counter has not been read.|
 
-Met: 1 of 8. Risk, test and evidence path: `brief-18/validation/claims.yaml`.
+Met: 3 of 8. Risk, test and evidence path: `brief-18/validation/claims.yaml`.
 <!-- END table:acceptance -->
 
 ## 8. What it does not show
