@@ -45,11 +45,11 @@ claims:
     requirement: The contrast ran from the tagged plan; every line carries plan_sha256; rl-ds-budget shows at most 3600 calls.
     risk: The analysis is chosen after the result is known.
     test: tests/b20_agent/test_agent_suite.py
-    evidence: []
+    evidence: [results/b20-agent-contrast.ndjson, results/b20-agent-contrast.source.json, results/detail/b20-agent-detail.ndjson]
     expected_evidence: [the tag plan-b20-v1, results/b20-agent-contrast.ndjson, the counter of rl-ds-budget]
     status: not met
-    reason: No live run. The plan is tagged and the agent freeze committed. The offline test covers the call caps only, not the tag or the counter.
-    closed_by: After the drills the owner starts evals-live.yml (agent-smoke, then agent-contrast), then reads rl-ds-budget.
+    reason: The run is done (evals-live run 52820202196, commit ec9eaab). All 600 lines carry the plan_sha256 of the tagged plan. A session read rl-ds-budget on 2026-12-31; it showed 999 calls, the sum of the smoke run (81) and the contrast (918). The counter itself is not a committed file.
+    closed_by: The owner accepts the reading of the counter as evidence, or a tool writes it to a committed file.
   - id: B20-AC6
     requirement: With the switch off or unreadable the analyst refuses; a seventh model call is refused in code.
     risk: The agent runs when it must not, or without a bound on cost.
@@ -75,5 +75,5 @@ claims:
     evidence: []
     expected_evidence: [a check of every manifest of the live run]
     status: not met
-    reason: No live run, so there is no manifest to check. tools/check_ac8.py checks the manifests of a run; it is tested on made-up manifests only.
-    closed_by: Owner runs agent-contrast and copies exec/ and the run's side/ records from the bucket; then tools/check_ac8.py --run-id ... --exec ... --records ... must report met.
+    reason: The contrast ran on 2026-12-30, but its manifests are not checked yet. tools/check_ac8.py is tested on made-up manifests only.
+    closed_by: Owner copies exec/ and the run's side/ records from the bucket; then tools/check_ac8.py --run-id ... --exec ... --records ... must report met.

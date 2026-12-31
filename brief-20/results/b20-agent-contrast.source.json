@@ -1,0 +1,18 @@
+{
+  "config_hashes": [
+    "2f735d390032841e7c63642857441bc9862c8191c4dfdfaca3590b6db9779176"
+  ],
+  "finished": true,
+  "objects": 300,
+  "objects_sha256": "00d10d4c681af0d69ca149773b9becd9e95c87ea37da55596809cdd8556e838b",
+  "plan_sha256": "bc4320d10b0d03c159b75e8805909b7729a402d54825e03d94edc8ac45bdec47",
+  "prefixes": [
+    "runs/brief-20/b20-20261230T190923Z-400d98fa/"
+  ],
+  "rows": 600,
+  "rows_sha256": "69d960381eb95fce1d82ebc7360b26760a8da6123e1e1fc1173551d8b899b0f8",
+  "run_ids": [
+    "b20-20261230T190923Z-400d98fa"
+  ],
+  "suite_id": "b20-agent-contrast"
+}
