@@ -54,9 +54,9 @@
       "id": "B17-C07",
       "requirement": "the budget item stays within the call cap and a script lists what is left after destroy",
       "risk": "unbounded cost or leftovers",
-      "test": "tests/test_drill.py (offline); the budget item and tools/check_leftovers.py, which writes results/detail/b17-leftovers.txt",
-      "evidence": "results/detail/b17-budget.json",
-      "status": "not met"
+      "test": "tests/test_drill.py (offline); the budget item in results/detail/b17-budget.json and the list written by tools/check_leftovers.py",
+      "evidence": "results/detail/b17-leftovers.txt",
+      "status": "met"
     },
     {
       "id": "B17-C08",
@@ -80,7 +80,7 @@
       "risk": "the account ID is published",
       "test": "tests/test_mask.py; tools/mask_evidence.py --gate",
       "evidence": "results/detail/b17-mask.json",
-      "status": "not met"
+      "status": "met"
     }
   ]
 }

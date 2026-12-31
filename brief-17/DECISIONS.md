@@ -122,6 +122,19 @@ the artefact of `predictions-v1` in state `live` (`results/detail/b17-alias-afte
   of `eu-north-1` from the AWS price list files of December 2026: S3 Standard 0.023 and CloudWatch Logs
   standard storage 0.028 USD per GB-month.
 
+## Tag and destroy, 2026-12-31
+
+- The tag `model-triage-clf-98b1c496240922d7` marks commit 302edae, the `git_commit` of the released manifest.
+- The owner destroyed `17-serve` through `terraform.yml` (`destroy_stack = 17-serve`, GitHub run
+  52931347660) and not with a local administrator profile, as the runbook had planned: the saved plan was read
+  first and exactly that plan was applied, 11 resources destroyed. Brief 16 made this path and retired the
+  stack, so no later run creates it again. The folder and its offline checks stay.
+- The model switch was `true` until the end. It is part of the stack and went with it.
+- The item `alias#live` and the buckets are not part of the stack. The item stays as it was after the drill,
+  because the holdout score of Brief 18 reads it; the function version it names no longer exists.
+- `tools/check_leftovers.py` ran as `claude-ro` in the agent session. Its first run, before the destroy, also
+  listed the functions' log groups, the alarms and the switch, so the script does find them.
+
 ## Alternatives rejected
 
 - A YAML library for the plan: the plan uses the JSON subset of YAML, read by the standard library.

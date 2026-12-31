@@ -6,10 +6,11 @@ planned releases (2026-12-30, `results/b17-drill.ndjson`). In the drill all 12 p
 stopped or rolled back and all 4 good ones went through. The released model answers more test tasks
 correctly than the fixed rules; the cascade with Nova Lite does not show a gain over the model alone.
 
-Eight acceptance checks are met. Two are **not met** (`validation/claims.yaml`): B17-C07 waits for the
-destroy of the stack and the list of leftovers, B17-C10 for the last masking report. The owner's remaining
-steps are in `docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run."
-means that no file under `results/` holds the measurement.
+All ten acceptance checks are met (`validation/claims.yaml`). The stack `17-serve` was destroyed on
+2026-12-31; `results/detail/b17-leftovers.txt` lists what is left: objects in the two shared buckets and
+11 registry items, of which Brief 18 still reads `alias#live`. The steps of the owner are in
+`docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that no
+file under `results/` holds the measurement.
 
 ## Problem
 
@@ -108,7 +109,7 @@ Task set triage-v1, source `measured`, interval `cp_interval`.
 |majority|293 of 1000|0.265 to 0.322|-221 of 1000 (149 better, 370 worse), 95 % t interval -26.4 to -17.8 points|none|707 of 1000 (`cp_interval` 0.678 to 0.735)|0.0000|0.001|
 |rules|514 of 1000|0.483 to 0.545|reference|none|486 of 1000 (`cp_interval` 0.455 to 0.517)|0.0000|0.004|
 |model|703 of 1000|0.674 to 0.731|+189 of 1000 (245 better, 56 worse), 95 % t interval +15.7 to +22.1 points, exact McNemar p = 2.39e-29|none|297 of 1000 (`cp_interval` 0.269 to 0.326)|0.0000|0.118|
-|cascade|no LLM answers|no LLM answers|no LLM answers|225 of 1000|170 of 775 (`cp_interval` 0.191 to 0.250)|0.0000|0.118|
+|cascade|no LLM answers|no LLM answers|no LLM answers|225 of 1000|170 of 775 (`cp_interval` 0.191 to 0.250)|no LLM answers|no LLM answers|
 
 Tasks are simulated; the order of the arms depends on the published noise settings. LLM rows rest on 200 tasks.
 
@@ -133,6 +134,7 @@ scoreboard. All are estimates from measured use and list prices, not a bill. The
 - The stored bytes were read after the drill, so they include the packages of its 16 releases.
 - The log bytes are the incoming bytes that CloudWatch counted; the stored size it reports lags behind.
 - Not included: log ingestion, requests to S3 and DynamoDB, and GitHub Actions.
+- The cost per idle day is that of the time with the stack. Since the destroy only stored data costs.
 
 The brief planned about 0.6 USD of model calls (an estimate from third-party token prices) with a cap of
 3 USD.
@@ -170,8 +172,9 @@ The brief planned about 0.6 USD of model calls (an estimate from third-party tok
   Nova Lite. There the cascade and the model differ by less than the detectable difference, so the
   difference is not interpreted.
 - The holdout score of the released model belongs to Brief 18 and is not here yet.
-- Write-once upload (probe test a3-3) is not verified: on 2026-12-28 it ran under a role that the bucket
-  policy refuses, so the answer says nothing about the second write. It waits for a run as `rl-ds-operator`.
+- The write-once rule was checked live with one object under `probe/` of the registry bucket
+  (`results/detail/b17-conditional.txt`), not with an overwrite of a released model. The probe test a3-3,
+  which failed on 2026-12-28 because of its role, was not repeated.
 - No regulated use; synthetic data.
 
 ## Run it

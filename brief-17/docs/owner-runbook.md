@@ -387,35 +387,31 @@ cd ..
 
 ## 11. Tag, destroy, evidence of CI and masking
 
-Tag the released model. `<commit>` is the `headSha` of the release run:
+Done on 2026-12-31. The tag marks the `git_commit` of the released manifest
+(`results/detail/b17-manifest.json`); it is never moved:
 
 ```bash
-gh.exe run list --workflow model-release.yml --branch main --limit 10 --json headSha,createdAt,url
-git.exe tag -a model-triage-clf-<first 16 hex of artefact_sha256> -m "Brief 17 released model" <commit>
+git.exe tag -a model-triage-clf-<first 16 hex of artefact_sha256> -m "Brief 17 released model" <git_commit>
 git.exe push origin model-triage-clf-<first 16 hex of artefact_sha256>
 ```
 
-Destroy `17-serve` when the evidence is in Git. `backend.hcl` comes from `backend.hcl.example` (replace
-`<ACCOUNT_ID>`) and is never committed. Read the plan before the apply; it cannot be undone. The
-`package_keys` values are the object keys under `packages/17-serve/`; a destroy only needs both names to
-be present.
+Destroy `17-serve` when the evidence is on `main` and the cost numbers of section 10 are taken: the log
+groups go with the stack. On GitHub: Actions, `terraform`, Run workflow, branch `main`, `destroy_stack` =
+`17-serve`. The run shows the plan in the log of `destroy-plan-17-serve` and waits. Expected: **0 to add, 0 to
+change, 11 to destroy** (two functions, the alias, two alarms, the rule with its target and permission, two log
+groups, the switch). Approve `ds` only then; it cannot be undone. The switch does not have to go to `false`
+first. The stack is retired in `brief-16/ops/stack.sh`: no later run plans it.
+
+The leftovers are only read, so the agent session runs this as `claude-ro`; in CloudShell use the form of
+"Where the operator steps run":
 
 ```bash
-cp -n brief-17/infra/17-serve/backend.hcl.example brief-17/infra/17-serve/backend.hcl
-notepad.exe brief-17/infra/17-serve/backend.hcl
-WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin terraform.exe -chdir=brief-17/infra/17-serve \
-  init -backend-config=backend.hcl -lockfile=readonly
-WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin terraform.exe -chdir=brief-17/infra/17-serve plan -destroy \
-  -var 'package_keys={"rl-ds-model"="x","rl-ds-model-rollback"="x"}' -out=tfplan
-WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin terraform.exe -chdir=brief-17/infra/17-serve apply tfplan
-rm brief-17/infra/17-serve/tfplan brief-17/infra/17-serve/backend.hcl
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-17/tools/check_leftovers.py \
-  --registry-bucket "rl-ds-registry-$ACCT-eu-north-1" --runs-bucket "rl-ds-runs-$ACCT-eu-north-1" \
-  | tr -d '\r' > brief-17/results/detail/b17-leftovers.txt
+python brief-17/tools/check_leftovers.py --registry-bucket "rl-ds-registry-$ACCT-eu-north-1" \
+  --runs-bucket "rl-ds-runs-$ACCT-eu-north-1" | tr -d '\r' > brief-17/results/detail/b17-leftovers.txt
 ```
 
-Keep the item `alias#live` while Brief 18 needs it. Until the stack folder leaves `main`, the next run
-of `terraform.yml` plans to create the stack again: reject that apply.
+Keep the item `alias#live` while Brief 18 needs it. The buckets and the registry table belong to `16-base`;
+`brief-16/ops/README.md` says how they are emptied before the account closes.
 
 Last, the CI and masking evidence, then the security gate and the commit:
 
