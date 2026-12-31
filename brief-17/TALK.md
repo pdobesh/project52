@@ -38,4 +38,6 @@ attested digest and does not count on building the same file again.
 
 ## Venue and deadline
 
-Owner's choice, open.
+- **Venue:** PyCon CZ 27, Pilsen, talks on 17 and 18 April 2027, 30 minutes, in English; track "PyData: Data,
+  Science, and AI", which names MLOps (https://cz.pycon.org/2027/cfp/).
+- **Deadline:** proposals until 17 January 2027, 23:59 AoE. Not submitted yet.
