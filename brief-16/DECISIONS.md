@@ -33,6 +33,7 @@ only when the owner said so.
 |The denied read of the holdout labels as `rl-ds-ci-apply` (2026-12-30)|the owner approved a hand-started job `denied-read-18` in `terraform.yml`. It runs the tool of Brief 18 from one pinned, reviewed commit, so a later change in that folder cannot run under this role|
 |Destroy of `19-monitor` through `terraform.yml` (2026-12-30)|the owner approved adding it to `destroy_stack`, with the approval in `ds` and the saved plan. `stack.sh` lists it as retired, so a later run does not create it again|
 |Destroy of `17-serve` the same way (2026-12-31)|the owner approved adding it, also retired; asked for by Brief 17|
+|`18-decide` retired in `stack.sh` (2026-12-31)|approved by the owner before the removal by hand. The README asked for `18-decide` before `17-serve`; `17-serve` went first by oversight, without effect: `rl-ds-decide` does not call its functions|
 
 ## Open, waiting for the owner
 

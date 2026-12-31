@@ -373,6 +373,16 @@ def test_a_retired_stack_is_not_planned_again_but_can_be_destroyed(runner, stack
     assert " -destroy " in (runner.folder / "calls.txt").read_text()
 
 
+def test_18_decide_is_retired_but_only_the_owner_removes_it(runner):
+    folder = runner.folder / "root/brief-18/infra/18-decide"
+    folder.mkdir(parents=True)
+    (folder / "main.tf").write_text("", encoding="utf-8")
+    assert "retired" in runner("plan", "18-decide", code=2).stdout
+    assert (runner.folder / "output").read_text() == "changes=false\n"
+    assert runner("plan-destroy", "18-decide", code=2).returncode == 1
+    assert not (runner.folder / "calls.txt").exists()
+
+
 def test_an_ordinary_plan_destroys_nothing(runner):
     assert runner("plan", "16-base", code=2).returncode == 0
     assert "-destroy" not in (runner.folder / "calls.txt").read_text()
