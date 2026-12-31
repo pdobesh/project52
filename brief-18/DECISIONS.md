@@ -51,8 +51,8 @@ the prompt, and the names outside `ds-interfaces-v1.md`.
 | Labels | Used by | State |
 |---|---|---|
 | 200 golden calibration tasks of `triage-v1` | Brief 17, release gate. Brief 18 uses only their scores | the statement of Brief 17 is not here yet |
-| 800 other calibration tasks | Brief 18, `b18_certify/run.py`, once | not used |
-| `calibration` and `test` of `triage-llm-v1` | Brief 18, grading of the live samples | not used |
+| 800 other calibration tasks | Brief 18, `b18_certify/run.py`, once | used once on 2026-12-30 |
+| `calibration` and `test` of `triage-llm-v1` | Brief 18, grading of the live samples | used on 2026-12-29 and 2026-12-30 |
 | Holdout of `triage-v1` | `holdout-score.yml`, once per artefact | not read |
 
 This table is a statement about the code and the sessions. The labels in Git are public, so it cannot be a measurement.
@@ -88,3 +88,12 @@ Differences from the tagged analysis plan are in `plan/deviations.md`.
 The owner pulls live results as `rl-ds-operator` (`brief-16/tools/pull_results.py`). The smoke run
 `b18-20261229T082251Z-c4c223e4` and the run `llm-samples` `b18-20261229T105509Z-290bcf11` were pulled by the Claude
 session as `claude-ro`, read-only, after the owner said yes to each on 2026-12-29. The tool and the checks were the same.
+
+## Failed run: the second apply of `18-decide`
+
+On 2026-12-31 `apply-18-decide` of `terraform.yml` run 52926862111 (commit 363053f) failed. The new code of
+`rl-ds-decide` was published as version 2 and is live, but the apply part of Brief 18 did not allow
+`lambda:GetFunctionConfiguration` on a function version, which the provider reads while it waits for the publish.
+The next plan on `main` (run 52927159237, reported by the Brief 16 session, not read here) showed no changes, so
+nothing was applied again. The right is added in `bootstrap/`; it takes effect only with a later apply of the
+bootstrap, which no planned step needs.
