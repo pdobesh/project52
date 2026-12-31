@@ -37,6 +37,7 @@ TRIES = 3             # of one batch
 ATTEMPTS = 3          # of one stream
 RECORD_FIELDS = (
     "seq_no", "task_id", "decision", "answer", "score", "reason", "certified", "mode", "decided_at",
+    "policy_sha256", "plan_sha256", "taskset_sha256", "artefact_sha256",
 )
 
 
@@ -320,7 +321,13 @@ def late_automations(records, state):
     )
 
 
-def live_stream(attempt, entry, expected, labels, length):
+def traced(records, digests):
+    """Records that name this policy, plan and task set and carry the digest of a model."""
+    return sum(all(row.get(name) == value for name, value in digests.items()) and bool(row.get("artefact_sha256"))
+               for row in records)
+
+
+def live_stream(attempt, entry, expected, labels, length, digests):
     """One finished attempt, checked twice: the state of the audit and a recount from the records."""
     recount = streams.advance(streams.open_state(attempt["run_id"], length), attempt["records"], labels)
     live = position(attempt["state"])
@@ -332,6 +339,8 @@ def live_stream(attempt, entry, expected, labels, length):
         "equals_offline": same,
         "automated_late": late_automations(attempt["records"], attempt["state"]),
         "certified_policy": any(row["certified"] for row in attempt["records"]),
+        "records": len(attempt["records"]),
+        "records_traced": traced(attempt["records"], digests),
     }
 
 
@@ -348,6 +357,7 @@ def report(offline, work, labels_by_id, order, policy_sha256, plan_sha256, tasks
     manifest = streams.drill_manifest(swap_after=len(order) // 2)
     index = streams.index_labels(streams.audit_labels(labels_by_id, orders, manifest))
     expected = {row["stream_id"]: row for row in offline}
+    digests = {"policy_sha256": policy_sha256, "plan_sha256": plan_sha256, "taskset_sha256": taskset_sha256}
     rows, details = [], []
     for entry in manifest:
         name = entry["stream_id"]
@@ -357,7 +367,7 @@ def report(offline, work, labels_by_id, order, policy_sha256, plan_sha256, tasks
             outcome = "no_answer"
             if attempt["status"] == "complete":
                 detail.update(live_stream(attempt, entry, expected[name],
-                                          index[streams.stream_key(name)], len(order)))
+                                          index[streams.stream_key(name)], len(order), digests))
                 outcome = outcome_of(entry["kind"], entry["swap_after"], detail["alarm_seq"])
             details.append(detail)
             rows.append({
@@ -374,6 +384,7 @@ def report(offline, work, labels_by_id, order, policy_sha256, plan_sha256, tasks
         "schema": "b18-drill-detail/v1", "synthetic": True, "policy_sha256": policy_sha256,
         "plan_sha256": plan_sha256, "taskset_sha256": taskset_sha256,
         "summary": summary(done, len(manifest), cp_bound),
+        "records": {"of": sum(row["records"] for row in done), "traced": sum(row["records_traced"] for row in done)},
         "offline_summary": summary(offline, len(manifest), cp_bound),
         "offline": offline, "streams": details,
     }

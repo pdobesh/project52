@@ -172,6 +172,13 @@ def test_live_positions_equal_offline_in_40_of_40(live):
     assert len(rows) == 40 and detail["summary"]["automated_late"] == 0
 
 
+def test_every_live_record_names_the_four_digests(live):
+    detail = report(live[0])[1]
+    assert detail["records"]["of"] > 0 and detail["records"]["traced"] == detail["records"]["of"]
+    other = replay.traced([{"policy_sha256": "x"}], {"policy_sha256": "y"})
+    assert other == 0
+
+
 def test_one_moved_position_is_found(live):
     moved = [dict(row) for row in OFFLINE]
     target = next(row for row in moved if row["alarm_seq"])
