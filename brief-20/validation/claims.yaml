@@ -65,8 +65,8 @@ claims:
     evidence: []
     expected_evidence: [a run of ci.yml, results/detail/drills-local-heavy.ndjson]
     status: not met
-    reason: The job brief-20 passed in ci run 51939658108, but it reports the replay as not run (no results/detail/recorded-scripts.ndjson), and the four resource drills and the grader test on the real runner (ci/heavy.sh) have no recorded run.
-    closed_by: A session records the scripts with tools/replay.py and commits them; owner pushes and starts ci.yml with heavy_brief=20 on the same commit.
+    reason: The job brief-20 passed in ci run 51939658108, but without the replay; the recorded scripts are committed since 2026-12-31 (results/detail/recorded-scripts.ndjson, 428 programs). The four resource drills and the grader test on the real runner (ci/heavy.sh) have no recorded run.
+    closed_by: Owner starts ci.yml with heavy_brief=20 on a commit that holds the recorded scripts.
   - id: B20-AC8
     requirement: No manifest of a program of the agent has the backend local.
     risk: Code written by a model runs outside the boundary.
