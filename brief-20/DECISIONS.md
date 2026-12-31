@@ -173,3 +173,14 @@ The model got no accepted declaration on 20 of 28 questions, so those ended as `
 shown to the model and the enforced one have the same required fields and values, except `seeds`, which the loop adds.
 So this is taken as a weakness of the model, not a fault of the tool. By the rule of the plan nothing is tuned after
 the smoke run and the contrast runs as planned; many questions without an answer leave less for it to compare.
+
+## 2026-12-31: contrast run of the agent
+
+Run `b20-20261230T190923Z-400d98fa` (`evals-live.yml`, started by the owner): 100 questions, 3 trials each, 600 rows, 918
+model calls, 2 h 26 min, no interruption, no discarded trial, no deviation from the plan. Silent wrong answers fell from
+23 to 7 of 100 questions (16 removed, none added), 13 questions lost a correct answer. By the rule fixed in the plan the
+fall is interpreted and the guardrail holds. The owner has not reviewed this reading yet.
+
+The coding agent replaced the README section that showed the empty shape of the tables by a reading of the contrast.
+Still open: the check of the manifests (AC8) and the search of the stored programs for calls that start a process, which
+the limit of drill 6 asks for. Until that search is done, an influence of one program on the next is not excluded.

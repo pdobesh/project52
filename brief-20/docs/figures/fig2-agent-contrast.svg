@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" font-family="sans-serif">
 <rect x="0" y="0" width="960" height="280" fill="#ffffff" stroke="none"/>
 <text x="20" y="30" font-size="18" text-anchor="start" fill="#1a1a1a">Figure 2. Silent wrong answers, agent_first against agent_verified</text>
-<rect x="20" y="50" width="920" height="180" fill="none" stroke="#999999"/>
-<text x="480" y="130" font-size="40" text-anchor="middle" fill="#999999">not run</text>
-<text x="480" y="170" font-size="14" text-anchor="middle" fill="#555555">removed, added and lost correct answers on the same questions</text>
-<text x="480" y="195" font-size="12" text-anchor="middle" fill="#555555">waits for results/b20-agent-contrast.ndjson</text>
-<text x="20" y="260" font-size="12" text-anchor="start" fill="#555555">No value is drawn: the measurement has not happened.</text>
+<text x="250" y="77" font-size="13" text-anchor="end" fill="#1a1a1a">silent wrong removed</text>
+<rect x="260" y="60" width="80" height="24" fill="#1f5f99" stroke="none"/>
+<text x="350" y="77" font-size="13" text-anchor="start" fill="#1a1a1a">16 of 100</text>
+<text x="250" y="122" font-size="13" text-anchor="end" fill="#1a1a1a">silent wrong added</text>
+<rect x="260" y="105" width="0" height="24" fill="#999999" stroke="none"/>
+<text x="270" y="122" font-size="13" text-anchor="start" fill="#1a1a1a">0 of 100</text>
+<text x="250" y="167" font-size="13" text-anchor="end" fill="#1a1a1a">lost correct answers</text>
+<rect x="260" y="150" width="65" height="24" fill="#999999" stroke="none"/>
+<text x="335" y="167" font-size="13" text-anchor="start" fill="#1a1a1a">13 of 100</text>
+<text x="20" y="220" font-size="12" text-anchor="start" fill="#555555">Exact McNemar p = 0.0000; 0 questions without all 3 trials are left out.</text>
+<text x="20" y="240" font-size="12" text-anchor="start" fill="#555555">The layer lowered the number of silent wrong answers by 16 of 100 questions.</text>
+<text x="20" y="260" font-size="12" text-anchor="start" fill="#555555">Source: measured; synthetic data; run_id b20-20261230T190923Z-400d98fa; plan_sha256 bc4320d10b0d03c1.</text>
 </svg>

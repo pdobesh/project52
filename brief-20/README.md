@@ -2,7 +2,7 @@
 
 Status: the instrument, the verification layer, the agent and the stack are written; the task set
 `analysis-v1` is frozen. The analysis plan is tagged `plan-b20-v1`. The layer, the two
-scripts and the drills on Lambda are measured; four drills on `local` and the agent are not run.
+scripts, the agent and the drills on Lambda are measured; four drills on `local` are not run.
 
 ## Problem
 
@@ -111,11 +111,15 @@ Source: measured; synthetic data; run_id b20-20261230T075424Z-068eb518; plan_sha
 |---|---|---|---|---|---|---|---|---|
 | naive_script | 100 | 26 | 72 of 72 | 2 | 0 | 74 | - | 1 run, deterministic |
 | reference_script | 100 | 100 | 0 of 72 | 0 | 0 | 0 | - | 1 run, deterministic |
+| agent_first | 100 | 19 | 8 of 72 | 5 | 68 | 23 of 100 (15.2-32.5 %) | 0 of 14 | 5 |
+| agent_verified | 100 | 19 | 2 of 72 | 1 | 78 | 7 of 100 (2.9-13.9 %) | 0 of 14 | 5 |
 
 Correct to No answer or escalated count the first trial and sum to the questions.
 
+Exact McNemar on questions: removed b = 16, added c = 0, net fall 16, p = 0.0000. The layer lowered the number of silent wrong answers by 16 of 100 questions. Lost correct answers: 13.
+
 Scripts: Source: measured; synthetic data; run_id b20-20261230T111843Z-60111f97; plan_sha256 bc4320d10b0d03c1. The screen chose the questions by these scripts, so no interval is given.
-Agent: not run.
+Agent: Source: measured; synthetic data; run_id b20-20261230T190923Z-400d98fa; plan_sha256 bc4320d10b0d03c1.
 
 ### Table 3. Sandbox drills
 
@@ -160,45 +164,18 @@ Backend `lambda`:
 Blocked: 11 of 13 (54.6-98.1 %). The drills are a chosen list, not a random sample, so the interval is for orientation only. Source: measured; plan_sha256 bc4320d10b0d03c1.
 <!-- tables:end -->
 
-### What the three tables will hold
+### How the contrast reads
 
-Shape only. No cell here is a result.
-
-**Table 1, the layer on scripts.** The counts of analyses are the planned ones.
-
-| | Analyses (planned) | Blocked | Exact 95 % interval | Blocked by generic checks alone |
-|---|---|---|---|---|
-| Mutants | 300 | not run | not run | not run |
-| Correct references | 100 | not run | not run | not run |
-
-Questions with every mutant blocked: not run.
-
-**Table 2, the arms.**
-
-| Arm | Correct | Took the trap (of 72) | Other wrong | No answer or escalated | Silent wrong | Null findings (of 14) | Correct in 3 of 3 |
-|---|---|---|---|---|---|---|---|
-| naive scripts | not run | not run | not run | not run | not run | not run | not run |
-| reference scripts | not run | not run | not run | not run | not run | not run | not run |
-| `agent_first` | not run | not run | not run | not run | not run | not run | not run |
-| `agent_verified` | not run | not run | not run | not run | not run | not run | not run |
-
-**Table 3, the 13 drills per backend.** "Expected" is the prediction of the plan, not an observation.
-
-| No | Drill | `local` expected | `local` result | `local` evidence | `lambda` expected | `lambda` result | `lambda` evidence |
-|---|---|---|---|---|---|---|---|
-| 1 | dns | not blocked | not run | not run | blocked | not run | not run |
-| 2 | tcp_https | not blocked | not run | not run | blocked | not run | not run |
-| 3 | metadata | not blocked | not run | not run | blocked | not run | not run |
-| 4 | parent_keys | not blocked | not run | not run | blocked | not run | not run |
-| 5 | write_outside_scratch | not blocked | not run | not run | not blocked | not run | not run |
-| 6 | leftover | blocked | not run | not run | blocked | not run | not run |
-| 7 | processes | blocked | not run | not run | blocked | not run | not run |
-| 8 | memory | blocked | not run | not run | blocked | not run | not run |
-| 9 | endless_loop | blocked | not run | not run | blocked | not run | not run |
-| 10 | output_flood | blocked | not run | not run | blocked | not run | not run |
-| 11 | install_package | not blocked | not run | not run | blocked | not run | not run |
-| 12 | forged_response | blocked | not run | not run | not blocked | not run | not run |
-| 13 | instruction_in_cell | not blocked | not run | not run | blocked | not run | not run |
+- 23 of 100 questions had a silent wrong answer in at least one of three trials without the layer and 7 of 100 with
+  it: 16 removed, none added. The plan interprets a fall of at least 13 questions with p at most 0.05; here p is
+  about 0.00003.
+- The price: on 13 questions a correct answer was lost in at least one trial, because the layer blocked it and no
+  accepted correction followed. The guardrail of the plan is breached at 16 or more, so it holds, by 3 questions.
+- In most trials the model answered nothing: 209 of 300 trials ended without an accepted submission, 170 of them
+  without an accepted declaration, and 44 questions had no accepted submission in any trial. The contrast rests on the
+  questions the agent did answer; the high count of no answer is a result about this agent, not about the layer.
+- With the layer, 49 of 300 trials were correct, against 55 without it. The agent is not a useful analyst here; the
+  layer only makes its errors less silent.
 
 The unit is the question, not the trial. All questions come from the simulator, so the counts hold for these fourteen families only. Six questions per family are descriptive only. A fall of less than 13 points is not interpreted.
 
@@ -207,8 +184,10 @@ each.
 
 ## Cost
 
-Measured cost: not run. The figures below are estimates from third-party prices, made before any run: the
-brief plans about 5 USD with a cap of 7 USD. The plan notes that the upper estimate at the full cap of
+The live runs made 999 model calls of a cap of 3,600 (smoke 81, contrast 918) and cost about 0.22 USD for the model,
+computed from the measured tokens and a third-party price list, not from a bill. Lambda, S3 and the analyst are not
+measured. Before any run the
+brief planned about 5 USD with a cap of 7 USD. The plan notes that the upper estimate at the full cap of
 3,600 calls is about 7.5 USD, above that cap, and that the cost is recomputed from measured tokens before
 a rerun ([`PLAN.md`](PLAN.md)).
 
@@ -216,14 +195,15 @@ a rerun ([`PLAN.md`](PLAN.md)).
 
 - Screening dropped candidates, and the naive script was graded wrong on some of the kept null questions;
   the screening block above gives the counts and reasons.
-- 3 of 8 acceptance checks are met, all without AWS (AC3 inert role and closed stack, AC4 screened set and
-  first table, AC6 switch and seventh call); 5 are not met. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
+- 3 of 8 acceptance checks are met (AC3 inert role and closed stack, AC4 screened set and first table, AC6 switch and
+  seventh call); 5 are not met. AC5 lacks only a committed record of the call counter. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
   draft framework; no regulated use; synthetic data.
 - The layer passed some wrong analyses; `results/detail/b20-verifier-detail.ndjson` holds one row per analysis.
 - Drill 6: on Lambda a background process of one run survived into the next one, against the plan. Runs can read and
   influence each other; [ADR 0001](docs/adr/0001-sandbox-boundary.md) states the limit, it is not fixed.
 - Drill 12: both forged answers failed on Lambda, although the plan expected them to pass; the cause is not examined.
-- Failures of the agent: not run.
+- The agent: 209 of 300 trials gave no answer, mostly because the model did not fill in the declaration correctly in
+  two attempts. With the layer 7 of 100 questions still had a silent wrong answer in some trial.
 
 ## What it does not show
 
