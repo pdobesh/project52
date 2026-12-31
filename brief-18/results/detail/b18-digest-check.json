@@ -1,0 +1,27 @@
+{
+  "escalated": true,
+  "record": {
+    "answer": null,
+    "artefact_sha256": "93dc44381b5260808085f4dd99e5d439f52b86f2938527faf30bd72eb21afbc1",
+    "certified": false,
+    "cutoff_applied": null,
+    "decided_at": "2026-12-31T11:51:53.353Z",
+    "decision": "escalate",
+    "mode": "certified",
+    "mode_version": 2,
+    "plan_sha256": "e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed",
+    "policy_artefact_sha256": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d",
+    "policy_sha256": "aacbc429404095c2088d768619f132ff5c1c8090be9485d6b58dbba3ce3ccaa5",
+    "reason": "model_digest_mismatch",
+    "run_id": "b18-20261231T115153Z-91199fce",
+    "schema": "decision-record/v1",
+    "score": null,
+    "source": "drill",
+    "synthetic": true,
+    "task_id": "02e7b5a06da426db",
+    "taskset_sha256": "2f2106b38761829d21680fbfc45e58843d5ba05a304393e70442050165018446"
+  },
+  "schema": "b18-digest-check/v1",
+  "source": "measured",
+  "synthetic": true
+}

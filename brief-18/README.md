@@ -1,7 +1,8 @@
 # Selective automation with a certified error bound
 
 Brief 18 of the lab series. **State on 2026-12-31: the certificate certified nothing, so every task is escalated. The holdout was read once
-and a second start was refused. There is no drill yet.** A block that says "Not run" is a result that does not exist yet.
+and a second start was refused. In the drill the alarm fired in 1 of 20 streams with swapped
+labels.** A block that says "Not run" is a result that does not exist yet.
 
 ## 1. Problem
 
@@ -197,12 +198,21 @@ Source: `sim`, 20,000 runs per row. Bernoulli CUSUM, in control at 0.10, tuned t
 <!-- END table:chart -->
 
 <!-- BEGIN table:drill -->
-**Not run.** `brief-18/results/detail/b18-drill.json` does not exist yet.
+Source: `measured`. Functions `ops.replay.report` and `b18_audit.cusum`, bounds `cp_bound`, exact, one-sided, 95%. Unit: the stream.
+
+|Run|Drill streams with an alarm after the swap (lower bound)|Drill streams with an alarm before the swap|Control streams with an alarm (upper bound)|Audited decisions from swap to alarm, median (range)|Automated after the alarm|
+|---|---|---|---|---|---|
+|live, `rl-ds-decide` and `rl-ds-audit`|1 of 20 (0.0026)|0|0 of 20 (0.1391)|24 (24 to 24), 1 streams|5 (at most 5 in one stream)|
+|offline, the mode never changes|1 of 20 (0.0026)|0|0 of 20 (0.1391)|24 (24 to 24), 1 streams|75 (at most 75 in one stream)|
+
+Finished live streams: 40 of 40. Live alarm positions equal to the offline ones: 40 of 40.
+
+**The drill ran with an uncertified policy: nothing was certified in the calibration step.**
 <!-- END table:drill -->
 
 All 40 streams are orders of the same 1,000 tasks. The bounds describe the order and the choice of audits; they do not
 hold for new data. If nothing is certified, the drill runs with the strictest cut-off as an uncertified policy. It then
-automates only about a fifth of the tasks, too few audits follow the swap, and many drill streams end without an alarm:
+automates only about a quarter of the tasks (247 of 1,000 here), too few audits follow the swap, and many drill streams end without an alarm:
 the simulated row for an automated share of 0.20 shows how many to expect.
 
 ### Calibration of the model
@@ -263,7 +273,7 @@ Source: `measured`. Sums of `cost_usd` in the result lines.
 |b18-smoke|40|0.0021|
 |b18-llm-samples|1,600|0.0832|
 
-Calls counted in `rl-ds-budget`, smoke calls and repeats included: not run.
+Calls counted in `rl-ds-budget`, smoke calls and repeats included: 1,640 of 2,000, read 2026-12-31T14:33:25Z.
 <!-- END table:cost -->
 
 ## 7. Failures and open checks
@@ -274,7 +284,9 @@ A failed run or a false alarm stays in its table. Deviations from the plan: `pla
 - The second apply of `18-decide` failed after the new code was published, for a missing read right
   (`DECISIONS.md`).
 - The first attempt at the second holdout start had empty inputs and stopped before any read (`DECISIONS.md`).
-- Offline drill: the alarm fires in 1 of 20 drill streams and in 0 of 20 control streams.
+- Drill: the alarm fires in 1 of 20 drill streams and in 0 of 20 control streams, offline and live alike: with
+  about a quarter of the tasks automated, most streams end before enough audits follow the swap.
+- One live attempt was cut off when CloudShell closed; it was repeated and stays in `results/b18-drill.ndjson`.
 
 <!-- BEGIN table:acceptance -->
 |Check|Requirement|Status|What is missing|
@@ -283,12 +295,12 @@ A failed run or a false alarm stays in its table. Deviations from the plan: `pla
 |B18-C2|The plan tag is older than the first use of calibration labels, and plan_sha256 is in every result line.|met|-|
 |B18-C3|The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.|met|-|
 |B18-C4|One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.|met|-|
-|B18-C5|Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.|not met|No live record exists.|
-|B18-C6|20 drill and 20 control streams with exact bounds, and live alarm positions equal to the offline ones in 40 of 40 streams.|not met|The offline drill on the frozen set has run; the live replay has not.|
-|B18-C7|With the parameter unreadable or the model digest changed, the function escalates everything, shown by a test and one live record.|not met|The live record is missing. The plan makes it for the changed digest only; the unreadable parameter has a test.|
-|B18-C8|rl-ds-budget shows at most 2,000 calls.|not met|The counter has not been read.|
+|B18-C5|Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.|met|-|
+|B18-C6|20 drill and 20 control streams with exact bounds, and live alarm positions equal to the offline ones in 40 of 40 streams.|met|-|
+|B18-C7|With the parameter unreadable or the model digest changed, the function escalates everything, shown by a test and one live record.|met|-|
+|B18-C8|rl-ds-budget shows at most 2,000 calls.|met|-|
 
-Met: 4 of 8. Risk, test and evidence path: `brief-18/validation/claims.yaml`.
+Met: 8 of 8. Risk, test and evidence path: `brief-18/validation/claims.yaml`.
 <!-- END table:acceptance -->
 
 ## 8. What it does not show
