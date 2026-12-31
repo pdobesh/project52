@@ -1,0 +1,12 @@
+function rl-ds-sandbox: none
+log group of rl-ds-sandbox: none
+function rl-ds-analyst: none
+log group of rl-ds-analyst: none
+parameter /rl/ds/agent/enabled: none
+network interfaces: none
+VPC: none
+subnet: none
+security group: none
+packages/20-sandbox/: 2 versions, 0 delete markers (kept; deleting them cannot be undone)
+exec/: 4236 versions, 0 delete markers (kept; deleting them cannot be undone)
+sandbox-drills/: 2 versions, 0 delete markers (kept; deleting them cannot be undone)

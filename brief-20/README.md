@@ -195,8 +195,8 @@ a rerun ([`PLAN.md`](PLAN.md)).
 
 - Screening dropped candidates, and the naive script was graded wrong on some of the kept null questions;
   the screening block above gives the counts and reasons.
-- 7 of 8 acceptance checks are met; AC5 is not met: the contrast ran from the tagged plan, but no committed file records
-  the call counter. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
+- All 8 acceptance checks are met. For AC5 the call counter (999 of 3,600) is not a committed file: a session read it and
+  the owner accepted the reading. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
   draft framework; no regulated use; synthetic data.
 - The layer passed some wrong analyses; `results/detail/b20-verifier-detail.ndjson` holds one row per analysis.
 - Drill 6: on Lambda a background process of one run survived into the next one, against the plan. Runs can read and
@@ -235,7 +235,8 @@ bash brief-20/ci/offline.sh
 ```
 
 It does not run the four resource drills (7 to 10) or the real-runner grader test; those are in
-`ci/heavy.sh`. Live runs and deployment are the owner's steps.
+`ci/heavy.sh`. Live runs and deployment are the owner's steps. The stack was removed on 2026-12-31 and nothing of it is left
+([`leftovers.txt`](results/detail/leftovers.txt)); the packages and the run records in S3 are kept.
 
 The job `brief-20` of the `ci` workflow passed on commit `41d775d` (run `51851698732`); its `heavy` job was
 skipped. This says nothing about later changes.
