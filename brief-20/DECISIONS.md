@@ -161,3 +161,15 @@ gave the `result_vars` hash of `local` in two series of five runs (median 3.5 s 
 a new version of the tagged plan, a new deployment, a new agent freeze and another run of the drills. ADR 0001 does not
 stop the live run for drill 6. After the live run the coding agent searches the stored code of every program for calls that
 start a process; the count `leftover_processes` is not enough, because the runner may not see such a process.
+
+## 2026-12-30: smoke run of the agent
+
+Run `b20-20261230T183725Z-51e659fa`: 28 development questions, one trial, 81 model calls (the budget counter and the
+side records agree), about 0.02 USD for the model, 12.5 minutes. The criteria of `PLAN.md` for going on are met: 28
+pairs of rows, at most 6 calls, no tool fault found, declarations, runs and submissions reached, no family name in the
+stored rows.
+
+The model got no accepted declaration on 20 of 28 questions, so those ended as `no_answer`; 7 submitted. The schema
+shown to the model and the enforced one have the same required fields and values, except `seeds`, which the loop adds.
+So this is taken as a weakness of the model, not a fault of the tool. By the rule of the plan nothing is tuned after
+the smoke run and the contrast runs as planned; many questions without an answer leave less for it to compare.
