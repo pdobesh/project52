@@ -237,7 +237,9 @@ def scoreboard(results, plan) -> str:
                 f"{len(sent)} of {len(task_ids)}" if arm == "cascade" else "none",
                 f"{sum(not outcomes[t] for t in kept)} of {len(kept)}"
                 + (f" ({_exact(sum(not outcomes[t] for t in kept), len(kept))})" if kept else ""),
-                f"{cost:.4f}",
+                # Without the LLM calls of the escalated tasks both numbers would look too good.
+                "no LLM answers" if ungraded else f"{cost:.4f}",
+                "no LLM answers" if ungraded else
                 f"{times[ceil(0.95 * len(times)) - 1]:g}" if times else "not measured",
             ])
         drawn = cascade.get("random_deferral", {}).get(taskset)

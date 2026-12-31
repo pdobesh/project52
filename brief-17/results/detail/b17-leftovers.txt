@@ -1,0 +1,18 @@
+registry bucket snapshots/: 9 object versions, 0 delete markers
+registry bucket models/: 50 object versions, 0 delete markers
+registry bucket releases/: 18 object versions, 0 delete markers
+registry bucket packages/17-serve/: 2 object versions, 0 delete markers
+runs bucket inference-log/: 11911 object versions, 0 delete markers
+runs bucket labels/: 13 object versions, 0 delete markers
+runs bucket release-log/: 58 object versions, 0 delete markers
+registry item alias#live
+registry item version#1a24f69f3cc5c267aaac2982721711c31689aa78bdf9c069677015aa9a587e61
+registry item version#5c2197af1d5da318b2ecd37e66283b19c21b9426d220e6506fdc00f3a77c9b2b
+registry item version#7492f11c7e66027c12f280d303e3aafc71eb3b763d95ca72d3b946c3cb83ac22
+registry item version#7e50cf62e41d2304253e3b0b4b5c551681ccc2cdc62718530133e9d2e6e8a333
+registry item version#869111874d8000099dab2414aaa3025336800fd1af6a0fb1d2cc5c5854c8ff55
+registry item version#8e86ce73d49423e4a656c375088282417c4b9d2a231f921bbe589f6a219a1c60
+registry item version#98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d
+registry item version#b515ab1801a811a49ee8a241dd02f05420890629d294b2047ca90477062ffc8f
+registry item version#befc3662d4dd9f4ac38b221a92a412e15eec4d91e62d0106b90fd874ec710bf5
+registry item version#f8022b5a713c9646818dd8e21a32dd9c410dcf0425995f2702822133507b554b

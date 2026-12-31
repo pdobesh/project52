@@ -387,16 +387,16 @@ Všechny jsou záměrné a zapíšou se do `DECISIONS.md` a ADR 0001.
 
 ## Hotovo, když
 Realizace Briefu 17 je hotová, když platí všech sedm akceptačních kontrol zadání a tři doplněné podle kontroly konzistence:
-- [ ] CI je zelené bez AWS přihlašovacích údajů: unit testy, parita, no-pickle brána, test překryvu skupin, leak test, validace schémat fixtures a předávek, Terraform testy, offline tamper drill s 5 z 5 odmítnutými (kroky 1–9 a 16).
-- [ ] Jeden release na `triage-v1` prošel tréninkem, schválením, bránou, vahou 0,10 a plnou vahou; uložený je manifest, výstup ověření, číslo verze a ID `ev:model` (krok 14).
-- [ ] Tabulka nácviků stojí na 16 uložených bězích: 12 vadných a 4 dobré (krok 15).
-- [ ] Druhý upload na stejný klíč artefaktu je odmítnut a položka aliasu se mění jen podmíněnou aktualizací; oba výstupy jsou uložené (krok 14).
-- [ ] S vypnutým přepínačem funkce do 10 sekund odpovídá pravidly a `fallback` je `true` (zkouška přepínače po kroku 14).
-- [ ] Scoreboard ukazuje každé rameno s počty, exaktními intervaly, leakage tabulkou a patičkou; počet shodných rebuildů je uveden (kroky 16–18).
-- [ ] Rozpočtová položka ukazuje nejvýš 1 800 živých volání; po `terraform destroy` skript vypíše, co zůstalo (krok 17, po Session B).
-- [ ] Tag `plan-b17-v1` je starší než první živé volání a první nácvik; každý řádek výsledků nese jeho `plan_sha256` (doplněno).
-- [ ] Po nácviku `alias#live` ukazuje na artefakt, ze kterého vznikly `predictions-v1` (doplněno).
-- [ ] V Gitu není nemaskované číslo účtu (doplněno).
+- [x] CI je zelené bez AWS přihlašovacích údajů: unit testy, parita, no-pickle brána, test překryvu skupin, leak test, validace schémat fixtures a předávek, Terraform testy, offline tamper drill s 5 z 5 odmítnutými (kroky 1–9 a 16).
+- [x] Jeden release na `triage-v1` prošel tréninkem, schválením, bránou, vahou 0,10 a plnou vahou; uložený je manifest, výstup ověření, číslo verze a ID `ev:model` (krok 14).
+- [x] Tabulka nácviků stojí na 16 uložených bězích: 12 vadných a 4 dobré (krok 15).
+- [x] Druhý upload na stejný klíč artefaktu je odmítnut a položka aliasu se mění jen podmíněnou aktualizací; oba výstupy jsou uložené (krok 14).
+- [x] S vypnutým přepínačem funkce do 10 sekund odpovídá pravidly a `fallback` je `true` (zkouška přepínače po kroku 14).
+- [x] Scoreboard ukazuje každé rameno s počty, exaktními intervaly, leakage tabulkou a patičkou; počet shodných rebuildů je uveden (kroky 16–18).
+- [x] Rozpočtová položka ukazuje nejvýš 1 800 živých volání; po `terraform destroy` skript vypíše, co zůstalo (krok 17, po Session B).
+- [x] Tag `plan-b17-v1` je starší než první živé volání a první nácvik; každý řádek výsledků nese jeho `plan_sha256` (doplněno).
+- [x] Po nácviku `alias#live` ukazuje na artefakt, ze kterého vznikly `predictions-v1` (doplněno).
+- [x] V Gitu není nemaskované číslo účtu (doplněno).
 
 Kontrola bez důkazu se počítá jako nesplněná, s uvedeným důvodem.
 
