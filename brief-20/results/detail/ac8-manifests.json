@@ -1,0 +1,19 @@
+{
+  "attempts_planned": 300,
+  "attempts_recorded": 300,
+  "check": "B20-AC8",
+  "executions_named": 948,
+  "executions_named_without_manifest": 0,
+  "folders_without_manifest": 0,
+  "manifests_invalid": 0,
+  "manifests_of_a_model_on_local": 0,
+  "manifests_of_run": 948,
+  "manifests_of_run_on_local": 0,
+  "manifests_of_run_sha256": "61a446ba4b9ecc9fc9eb8d7d3d1555711a15bbd4f5a65bd4f1c514ffc0369308",
+  "manifests_of_run_without_model": 0,
+  "manifests_read": 1059,
+  "reasons": [],
+  "records_unreadable": 0,
+  "run_id": "b20-20261230T190923Z-400d98fa",
+  "status": "met"
+}

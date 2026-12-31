@@ -195,12 +195,14 @@ a rerun ([`PLAN.md`](PLAN.md)).
 
 - Screening dropped candidates, and the naive script was graded wrong on some of the kept null questions;
   the screening block above gives the counts and reasons.
-- 3 of 8 acceptance checks are met (AC3 inert role and closed stack, AC4 screened set and first table, AC6 switch and
-  seventh call); 5 are not met. AC5 lacks only a committed record of the call counter. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
+- 5 of 8 acceptance checks are met (AC1 same result on both backends, AC3 inert role and closed stack, AC4 screened
+  set and first table, AC6 switch and seventh call, AC8 no program of the agent on `local`); 3 are not met. AC5 lacks only a committed record of the call counter. [`validation/claims.yaml`](validation/claims.yaml) says why. That file is a validation-style evidence pack modelled on draft EU GMP Annex 22 and the FDA
   draft framework; no regulated use; synthetic data.
 - The layer passed some wrong analyses; `results/detail/b20-verifier-detail.ndjson` holds one row per analysis.
 - Drill 6: on Lambda a background process of one run survived into the next one, against the plan. Runs can read and
-  influence each other; [ADR 0001](docs/adr/0001-sandbox-boundary.md) states the limit, it is not fixed.
+  influence each other; [ADR 0001](docs/adr/0001-sandbox-boundary.md) states the limit, it is not fixed. A search
+  by name in the stored programs of the live runs, not recorded in Git, found no call that starts a process; it cannot
+  exclude an indirect one.
 - Drill 12: both forged answers failed on Lambda, although the plan expected them to pass; the cause is not examined.
 - The agent: 209 of 300 trials gave no answer, mostly because the model did not fill in the declaration correctly in
   two attempts. With the layer 7 of 100 questions still had a silent wrong answer in some trial.
