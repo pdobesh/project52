@@ -96,6 +96,15 @@
       ]
     },
     {
+      "Sid": "B18FunctionVersions",
+      "Effect": "Allow",
+      "Action": "lambda:GetFunctionConfiguration",
+      "Resource": [
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-decide:*",
+        "arn:${partition}:lambda:${region}:${account_id}:function:rl-ds-audit:*"
+      ]
+    },
+    {
       "Sid": "B18AuditCaller",
       "Effect": "Allow",
       "Action": "lambda:AddPermission",

@@ -95,6 +95,15 @@
       "Sid": "B18Functions"
     },
     {
+      "Action": "lambda:GetFunctionConfiguration",
+      "Effect": "Allow",
+      "Resource": [
+        "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-decide:*",
+        "arn:aws:lambda:eu-north-1:<ACCT>:function:rl-ds-audit:*"
+      ],
+      "Sid": "B18FunctionVersions"
+    },
+    {
       "Action": "lambda:AddPermission",
       "Condition": {
         "StringEquals": {
