@@ -2,7 +2,7 @@
 # no regulated use; synthetic data. A record without evidence is "not met". Paths are relative to brief-20.
 # `evidence` lists committed files that show a part of the record; `reason` says what is still missing.
 # A test file under `evidence` is not a recorded run of it; `recorded_run` names the run that counts:
-# a successful `ci` run of the public repository, with the commit it ran on.
+# a successful `ci` run of the public repository (for the live contrast, the `evals-live` run), with the commit it ran on.
 brief: 20
 claims:
   - id: B20-AC1
@@ -46,9 +46,9 @@ claims:
     test: tests/b20_agent/test_agent_suite.py
     evidence: [results/b20-agent-contrast.ndjson, results/b20-agent-contrast.source.json, results/detail/b20-agent-detail.ndjson]
     expected_evidence: [the tag plan-b20-v1, results/b20-agent-contrast.ndjson, the counter of rl-ds-budget]
-    status: not met
-    reason: The run is done (evals-live run 52820202196, commit ec9eaab). All 600 lines carry the plan_sha256 of the tagged plan. A session read rl-ds-budget on 2026-12-31; it showed 999 calls, the sum of the smoke run (81) and the contrast (918). The counter itself is not a committed file.
-    closed_by: The owner accepts the reading of the counter as evidence, or a tool writes it to a committed file.
+    status: met
+    recorded_run: {workflow: evals-live.yml, run_id: 52820202196, commit: ec9eaab}
+    reason: All 600 lines carry the plan_sha256 of the tagged plan. A session read rl-ds-budget twice on 2026-12-31 and both times it showed 999 calls, the sum of the smoke run (81) and the contrast (918) in the committed detail files. The counter itself is not a committed file; the owner accepted this reading as evidence on 2026-12-31.
   - id: B20-AC6
     requirement: With the switch off or unreadable the analyst refuses; a seventh model call is refused in code.
     risk: The agent runs when it must not, or without a bound on cost.

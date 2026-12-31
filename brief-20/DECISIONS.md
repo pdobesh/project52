@@ -204,3 +204,15 @@ runbook and did not edit them. In the same run the replay reproduced 428 of 428 
 With the owner's approval `20-sandbox` is in `RETIRED` of `brief-16/ops/stack.sh`, as `17-serve` and `19-monitor` are:
 ordinary runs no longer plan it, so nothing creates it again after the destroy. Only the manual destroy with the approval
 of `ds` still reaches it. Rejected: removing the folder `infra/20-sandbox/`, because its offline checks would go with it.
+
+## 2026-12-31: AC5 and the removal of the stack
+
+**Owner's decision.** AC5 counts as met. The call counter `rl-ds-budget` is not a committed file; the coding agent read it
+twice on 2026-12-31 (999 of 3,600) and the owner accepted this reading. It equals the calls in the committed detail files
+of the smoke run (81) and the contrast (918).
+
+The owner started the destroy of `20-sandbox` (`terraform.yml`, run 52960057957, commit f3f32b1). The plan showed 0 to add,
+0 to change, 8 to destroy; the owner approved `ds` and the job ended green after 19 min 54 s.
+`tools/leftovers.py` then found nothing left of the stack (exit 0, `results/detail/leftovers.txt`); its first run stopped at a
+time limit of 500 s on a busy computer and gave no result. The packages and the records in S3 stay until the owner empties
+the buckets of `16-base`.
