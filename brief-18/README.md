@@ -284,7 +284,7 @@ A failed run or a false alarm stays in its table. Deviations from the plan: `pla
 |B18-C3|The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.|met|-|
 |B18-C4|One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.|met|-|
 |B18-C5|Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.|not met|No live record exists.|
-|B18-C6|20 drill and 20 control streams with exact bounds, and live alarm positions equal to the offline ones in 40 of 40 streams.|not met|Neither the offline drill on the frozen set nor the live replay has run.|
+|B18-C6|20 drill and 20 control streams with exact bounds, and live alarm positions equal to the offline ones in 40 of 40 streams.|not met|The offline drill on the frozen set has run; the live replay has not.|
 |B18-C7|With the parameter unreadable or the model digest changed, the function escalates everything, shown by a test and one live record.|not met|The live record is missing. The plan makes it for the changed digest only; the unreadable parameter has a test.|
 |B18-C8|rl-ds-budget shows at most 2,000 calls.|not met|The counter has not been read.|
 
