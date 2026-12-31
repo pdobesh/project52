@@ -358,7 +358,8 @@ Precondition: steps 14 and 20. The profile must be `rl-ds-operator`. `--work` li
 
 **The owner's computer cannot assume `rl-ds-operator`; run `send` in AWS CloudShell** (`eu-north-1`), with the profile
 `rl-ds-operator` configured there, a clone in `~/p18` and the venv `~/b18-venv` of `brief-16/requirements-live.txt`.
-`send` also needs numpy, which that file does not hold. Not run yet.
+`send` also needs numpy, which that file does not hold. Run on 2026-12-31. After CloudShell has closed, install
+`python3.12` again (`sudo dnf install -y python3.12`): the venv stays, the interpreter does not.
 
 ```bash
 cd ~/p18 && git checkout -q main && git pull --ff-only
@@ -442,7 +443,7 @@ PYTHON=~/.venvs/b18/bin/python bash ci/offline.sh
 ## Part C: teardown
 
 **From AWS CloudShell** (`eu-north-1`), if the owner's computer cannot run steps 24 to 26: the same steps with the
-console identity, that is with no `AWS_PROFILE`. Not run yet. Preconditions: the evidence of the live replay and
+console identity, that is with no `AWS_PROFILE`. Run on 2026-12-31 (`results/detail/b18-teardown.txt`). Preconditions: the evidence of the live replay and
 `results/holdout-score-v1.json` are in `main`, and `18-decide` is in `RETIRED` of `brief-16/ops/stack.sh`, otherwise
 the next push plans the stack again. Do not paste any output of step 25 (plan or errors): it holds the account ID.
 
