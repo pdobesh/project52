@@ -251,7 +251,7 @@ Found before any scoring:
   writes nothing. It has no fallback rules.
 
 <!-- b19:claims:begin -->
-Acceptance checks of the brief and of the plan, 15 claims in [`claims.yaml`](validation/claims.yaml): 12 met, 3 not met, 0 not run. A check without its evidence is not met.
+Acceptance checks of the brief and of the plan, 15 claims in [`claims.yaml`](validation/claims.yaml): 13 met, 2 not met, 0 not run. A check without its evidence is not met.
 <!-- b19:claims:end -->
 
 ## 8. What it does not show
