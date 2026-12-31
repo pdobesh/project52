@@ -131,7 +131,8 @@ the artefact of `predictions-v1` in state `live` (`results/detail/b17-alias-afte
   stack, so no later run creates it again. The folder and its offline checks stay.
 - The model switch was `true` until the end. It is part of the stack and went with it.
 - The item `alias#live` and the buckets are not part of the stack. The item stays as it was after the drill,
-  because the holdout score of Brief 18 reads it; the function version it names no longer exists.
+  because the holdout score of Brief 18 reads it (scored later that day); the function version it names no
+  longer exists.
 - `tools/check_leftovers.py` ran as `claude-ro` in the agent session. Its first run, before the destroy, also
   listed the functions' log groups, the alarms and the switch, so the script does find them.
 

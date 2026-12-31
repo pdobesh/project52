@@ -8,9 +8,9 @@ correctly than the fixed rules; the cascade with Nova Lite does not show a gain 
 
 All ten acceptance checks are met (`validation/claims.yaml`). The stack `17-serve` was destroyed on
 2026-12-31; `results/detail/b17-leftovers.txt` lists what is left: objects in the two shared buckets and
-11 registry items, of which Brief 18 still reads `alias#live`. The steps of the owner are in
-`docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means that no
-file under `results/` holds the measurement.
+11 registry items. `alias#live` stayed for the holdout score of Brief 18, which has run. The steps of the
+owner are in `docs/owner-runbook.md`. Result tables are written by `tools/build_readme.py`; "Not run." means
+that no file under `results/` holds the measurement.
 
 ## Problem
 
@@ -171,7 +171,9 @@ The brief planned about 0.6 USD of model calls (an estimate from third-party tok
 - On `triage-v1` the cascade has no score: only the 200 tasks of `triage-llm-v1` have stored answers of
   Nova Lite. There the cascade and the model differ by less than the detectable difference, so the
   difference is not interpreted.
-- The holdout score of the released model belongs to Brief 18 and is not here yet.
+- The holdout score of the released model was measured by Brief 18, in one read on 2026-12-31: 738 of 1,000
+  tasks correct, exact 95 % interval 0.710 to 0.765 (`brief-18/results/holdout-score-v1.json`, source
+  measured, synthetic tasks). The rules were not scored there, so it does not show a gain over them.
 - The write-once rule was checked live with one object under `probe/` of the registry bucket
   (`results/detail/b17-conditional.txt`), not with an overwrite of a released model. The probe test a3-3,
   which failed on 2026-12-28 because of its role, was not repeated.
