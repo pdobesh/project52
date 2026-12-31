@@ -182,5 +182,10 @@ model calls, 2 h 26 min, no interruption, no discarded trial, no deviation from 
 fall is interpreted and the guardrail holds. The owner has not reviewed this reading yet.
 
 The coding agent replaced the README section that showed the empty shape of the tables by a reading of the contrast.
-Still open: the check of the manifests (AC8) and the search of the stored programs for calls that start a process, which
-the limit of drill 6 asks for. Until that search is done, an influence of one program on the next is not excluded.
+
+Check after the run, on a copy of `exec/`: all 948 executions of the contrast and 71 of the smoke run were on `lambda`
+(AC8 met). A one-off script, not committed, parsed the stored programs without running them: 238 different programs in
+the contrast and 18 in the smoke run import only `b20_rt`, numpy, pandas, scipy and statsmodels, and none names a call
+that starts a process or a thread. Three programs of the contrast are not valid Python and never ran. This is a
+search by name whose output is not recorded in Git: it found no sign that the path of drill 6 was used, but it cannot
+exclude an indirect call. The limit itself stays.

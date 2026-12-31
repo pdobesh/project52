@@ -9,11 +9,10 @@ claims:
     requirement: The demo gives the same result_vars on local and lambda, and both manifests pass sandbox-run/v1.
     risk: A result measured on one backend does not hold on the other.
     test: tests/exec/test_b20_local.py
-    evidence: []
+    evidence: [results/detail/demo-manifest-local.json, results/detail/demo-manifest-lambda.json, results/detail/demo-timing-lambda.json]
     expected_evidence: [two manifests and their ev:exec IDs]
-    status: not met
-    reason: The demo ran on lambda on 2026-12-30 and the owner saw the result_vars hash of local in two series of five runs (run times in results/detail/demo-timing-lambda.json). No manifest of either backend is committed yet.
-    closed_by: A session commits the manifests of both backends once exec/ is copied from the bucket (runbook 6.5).
+    status: met
+    reason: One question, script reference. Both manifests pass sandbox-run/v1 and have the same code, contract, executor contract, inputs, seeds and result_vars (ev:exec:6e632398a0d5c309 on local, ev:exec:096cd954011602f2 on lambda). The run_log differs in the Python patch version, 3.12.3 against 3.12.16.
   - id: B20-AC2
     requirement: The drill table has 13 lines per backend with evidence IDs; a line that is not blocked states its consequence.
     risk: An open channel of the sandbox goes unnoticed.
@@ -72,8 +71,7 @@ claims:
     requirement: No manifest of a program of the agent has the backend local.
     risk: Code written by a model runs outside the boundary.
     test: tests/tools/test_b20_ac8.py
-    evidence: []
+    evidence: [results/detail/ac8-manifests.json, results/detail/b20-agent-detail.ndjson]
     expected_evidence: [a check of every manifest of the live run]
-    status: not met
-    reason: The contrast ran on 2026-12-30, but its manifests are not checked yet. tools/check_ac8.py is tested on made-up manifests only.
-    closed_by: Owner copies exec/ and the run's side/ records from the bucket; then tools/check_ac8.py --run-id ... --exec ... --records ... must report met.
+    status: met
+    reason: tools/check_ac8.py read the manifests of the contrast run on 2026-12-31. All 948 executions named by the 300 recorded attempts have a valid manifest, none on local. The copy of exec/ holds code of the model and is not committed.
