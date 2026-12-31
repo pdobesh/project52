@@ -25,7 +25,7 @@ Check again before you act: `git.exe ls-remote origin refs/heads/main` and
 | 1 | Closed: `ci` on `main` passed on `d1299fa` and `8d0f192` (run list read 2026-12-27) | - | - |
 | 2 | Closed: the row of `drift-drills.yml` is in the ADR 0002 of Brief 16 (`25be17c`) | - | - |
 | 3 | Probe test `p5-lambda-package` is **not verified**: in wave 2 it ended with `NoSuchKey`, the zip was not uploaded. Memory and timeout of the function are unverified | nothing else | owner, when `rl-ds-operator` can be assumed |
-| 4 | `19-monitor` has no way to be destroyed (decision D, step 14) | step 14 | owner, Brief 16 |
+| 4 | Closed: `19-monitor` was destroyed on 2026-12-31 through `terraform.yml` (step 14) | - | - |
 | 5 | `rl-ds-operator` cannot be assumed on the owner's computer; it can from CloudShell (see before step 11) | - | - |
 
 The row for gap 2:
@@ -332,10 +332,9 @@ WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator bash brief-19/tools/teardown.sh be
 
 Check: `before: all checks passed.` It reads the rows and evidence from `HEAD`, so step 13 is committed.
 
-**Decision D, open:** `terraform.yml` destroys only `20-sandbox` (`stack.sh`, `DESTROYABLE`), and there is
-no local profile for a stack. Proposal: Brief 16 adds `19-monitor` to the manual `destroy_stack` input,
-with the approval in `ds` and the saved destroy plan. The owner decides; until then nothing is destroyed.
-Leave the switch `false`: the stack still runs every 15 minutes and costs little.
+**Done on 2026-12-31:** the owner approved the manual `destroy_stack` input of `terraform.yml`; run 52931507272
+destroyed the 11 resources, and later runs do not create the stack again. `teardown.sh after` passed with the
+owner's read-only profile.
 
 After an approved destroy (`Plan: 0 to add, 0 to change, 11 to destroy`):
 
@@ -347,8 +346,8 @@ WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator bash brief-19/tools/teardown.sh af
 
 Check: every "expected gone" line says `nenalezeno`. `neověřeno` means a refused read, not absence; read
 that item with `tf-admin`. Objects under `drill/`, `monitor/` and `packages/19-monitor/` stay until the
-buckets are emptied with `16-base`. The next run of `terraform.yml` plans to create the stack again while
-`infra/19-monitor/` is on `main`: reject that apply.
+buckets are emptied with `16-base`. The stack is retired in `stack.sh`, so later runs do not create it again
+(reported by the Brief 16 session).
 
 ## Differences from `docs/plan/steps-12-15.md` (proposals)
 

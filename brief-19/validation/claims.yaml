@@ -140,9 +140,9 @@
   test: ["infra/19-monitor/tests/stack.tftest.hcl", "tools/teardown.sh"]
   evidence: [validation/evidence/teardown.txt]
   evidence_ids: []
-  status: not met
+  status: met
   confirmed_by: owner
-  note: "The stack is applied and not destroyed."
+  note: "19-monitor destroyed in run 52931507272 (11 resources); leftovers in teardown.txt. Confirmed by the owner on 2026-12-31."
 - id: C19-15
   acceptance: P
   requirement: "The owner can answer the five questions of the brief"

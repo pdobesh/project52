@@ -49,13 +49,15 @@ Decided by the owner on 2026-12-25 (defaults of `PLAN.md`, table "Rozhodnutí p�
 
 Still open:
 
-- D. How `19-monitor` is destroyed after the drills: not programmed until the owner approves a way.
+- D. How `19-monitor` is destroyed after the drills: closed. The owner approved the manual `destroy_stack` input of
+  `terraform.yml`; the stack was destroyed on 2026-12-31.
 
 Questions 8 and 9 of `PLAN.md` ("Otevřené otázky") are open too. Question 6 is answered by the accepted ADR 0002.
 
 - 2026-12-29: the owner confirmed the claims C19-01 to C19-03 and C19-05 to C19-09 from the list of evidence paths.
   C19-04 stays not met: CI does not replay the alarm log.
 - 2026-12-30: the owner confirmed the claims C19-10 to C19-13 (live drills, plan summary, budget read).
+- 2026-12-31: the owner confirmed the claim C19-14 (stack destroyed, leftovers listed).
 
 ## Data and results so far
 
@@ -109,7 +111,8 @@ Questions 8 and 9 of `PLAN.md` ("Otevřené otázky") are open too. Question 6 i
 
 ## Not run or not verified
 
-- Probe `p5-lambda-package`: not verified. Teardown: not run (owner step).
+- Probe `p5-lambda-package`: not verified. `19-monitor` destroyed on 2026-12-31 (run 52931507272),
+  leftovers in `validation/evidence/teardown.txt`.
 - Live drills: run on 2026-12-30 (runs 52741234920 and 52787240040, `results/b19-live.ndjson`).
 - Cost: not measured.
 - `ci/offline.sh` as a whole: passed on 2026-12-26 in a copy on the WSL disk (519 tests, 477 s). On GitHub the job

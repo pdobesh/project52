@@ -1,0 +1,19 @@
+function rl-ds-monitor: nenalezeno
+rule rl-ds-monitor: nenalezeno
+alarms rl-ds-monitor-*: nenalezeno
+parameter /rl/ds/monitor/enabled: nenalezeno
+log group of rl-ds-monitor: nenalezeno
+drill/ versions, count and bytes: found 1089 77675471 (stays until the buckets are emptied with 16-base; the owner decides, deletion cannot be undone)
+drill/ delete markers, count: nenalezeno
+monitor/ versions, count and bytes: found 40 846118 (stays until the buckets are emptied with 16-base; the owner decides, deletion cannot be undone)
+monitor/ delete markers, count: nenalezeno
+packages/19-monitor/ versions, count and bytes: found 1 44651925 (stays until the buckets are emptied with 16-base; the owner decides, deletion cannot be undone)
+packages/19-monitor/ delete markers, count: nenalezeno
+probe rule: nenalezeno
+probe alarm: nenalezeno
+probe function rl-ds-probe-lambda: nenalezeno
+probe log group: found /aws/lambda/rl-ds-probe-lambda (shared, may belong to Brief 17)
+probe/ versions, count and bytes: found 1 0 (shared prefix of the registry bucket)
+anomaly detectors in RL/DS: nenalezeno
+metrics in RL/DS: cannot be deleted; they expire and cost nothing without new points.
+Terraform state object and the roles: kept; the bootstrap of Brief 16 removes the roles.
