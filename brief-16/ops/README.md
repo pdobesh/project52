@@ -63,13 +63,16 @@ Brief 17 are on `main`. The item `alias#live` and the buckets belong to `16-base
 
 `20-sandbox` is retired in `stack.sh` as well: no later run plans it, although `brief-20/infra/20-sandbox/` stays in Git.
 
+`18-decide` is retired too, but it cannot be chosen here. The owner removes it by hand, as `brief-18/docs/runbook.md`,
+part C, says. A retired stack gets no more changes from `terraform.yml`, also while it is still up.
+
 ## Teardown, only by the owner
 
 Before the account closes on 9 May 2027. Everything here is final.
 
 1. Every result from `rl-ds-runs` is in Git and its SHA-256 matches. The site is built and merged.
 2. The other stacks are gone, by the teardown of their brief: `19-monitor` and `20-sandbox` at any time after their
-   drills, `18-decide` before `17-serve`.
+   drills, `17-serve` and `18-decide` in any order: `rl-ds-decide` does not call the functions of `17-serve`.
 3. See what is in the two buckets. This only counts:
 
    ```bash

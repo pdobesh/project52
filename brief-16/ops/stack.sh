@@ -14,10 +14,11 @@ root="${STACKS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
 # In the order of deployment. The bootstrap is not here on purpose: only the owner applies it, from the own machine.
 readonly STACKS="16-base 17-serve 18-decide 19-monitor 20-sandbox"
-# The owner allowed these only. 16-base holds the results of everybody and is removed by hand (README.md).
+# The owner allowed these only. 16-base holds the results of everybody and is removed by hand (README.md). So is
+# 18-decide: no CI role may delete the read counter and the sealed labels (brief-18/docs/adr/0002).
 readonly DESTROYABLE="17-serve 19-monitor 20-sandbox"
 # Finished for good: an ordinary plan has no changes, so a later run does not create the stack again.
-readonly RETIRED="17-serve 19-monitor 20-sandbox"
+readonly RETIRED="17-serve 18-decide 19-monitor 20-sandbox"
 
 fail() {
   echo "stack.sh: $*" >&2
