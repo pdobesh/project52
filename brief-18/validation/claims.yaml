@@ -31,8 +31,8 @@ claims:
     risk: Test data is used in development.
     test: tests/test_holdout.py offline; the second start, the two denied reads and holdout/leak_scan.py live
     evidence: [results/holdout-score-v1.json, results/detail/holdout-custody-v1.json]
-    status: not met
-    open: The labels are uploaded and the read as rl-ds-operator was denied by the bucket policy. The read as rl-ds-ci-apply was denied too. The scoring, the second start and the custody record are missing.
+    status: met
+    open:
   - id: B18-C5
     requirement: Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.
     risk: A decision cannot be traced to its rule and model.
