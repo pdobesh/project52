@@ -59,6 +59,9 @@ def test_scoreboard_and_leakage_reach_the_readme(tmp_path):
     rows, cascade = score_offline.score(tmp_path, plan, predict, oof, llm, "r", "2027-01-01T00:00:00Z")
     assert all(set(row) == SCHEMA_FIELDS for row in rows)
     assert len(rows) == 4 * (len(main.split("test")) + len(llm_set.split("test")))
+    assert {(row["suite_id"], row["taskset_sha256"]) for row in rows} == {
+        ("b17-scoreboard-offline-triage-v1", main.sha256),
+        ("b17-scoreboard-offline-triage-llm-v1", llm_set.sha256)}
     assert len(cascade["escalated"][llm_set.sha256]) == 3
     sent = [r for r in rows if r["arm"] == "cascade" and r["task_id"] in unsure]
     assert sorted(r["outcome"] == "escalated" for r in sent) == [False, False, False, True]
@@ -67,6 +70,13 @@ def test_scoreboard_and_leakage_reach_the_readme(tmp_path):
 
     results = tmp_path / "results"
     score_offline.write(results, rows, cascade)
+    scored, partial = (score_offline.read_ndjson(results / name) for name in (
+        "b17-scoreboard-offline.ndjson", "detail/b17-scoreboard-offline-partial.ndjson"))
+    assert len(scored) + len(partial) == len(rows)
+    assert not any(row["outcome"] == "escalated" for row in scored)
+    # The whole arm moves, not only its escalated tasks: what is left would look like a score.
+    assert {(row["arm"], row["taskset_sha256"]) for row in partial} == {("cascade", main.sha256)}
+    assert len(partial) == len(main.split("test"))
     (results / "b17-scoreboard.ndjson").write_text(
         "".join(json.dumps(row) + "\n" for row in llm), encoding="utf-8")
     table = leakage.leakage(tmp_path, plan)

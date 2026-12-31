@@ -1,0 +1,166 @@
+{
+  "drill_set": "b17-20261230T172350Z-5ed7d08f",
+  "interrupted": [],
+  "runs": [
+    {
+      "alarm": "rl-ds-model-errors",
+      "bad_version_requests": 64,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T172356Z-b49a37d7",
+      "fault": "fails_on_unknown_service",
+      "seconds_alarm_to_alias": 3.808044,
+      "seconds_to_alarm": 126.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": "rl-ds-model-duration",
+      "bad_version_requests": 30,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T173318Z-bf493257",
+      "fault": "slow",
+      "seconds_alarm_to_alias": 4.366065,
+      "seconds_to_alarm": 98.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T174711Z-bef9504a",
+      "fault": "silently_worse",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "gate"
+    },
+    {
+      "alarm": "rl-ds-model-errors",
+      "bad_version_requests": 53,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T174821Z-c7d8538b",
+      "fault": "fails_on_unknown_service",
+      "seconds_alarm_to_alias": 3.594889,
+      "seconds_to_alarm": 166.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T175816Z-fa4afdc2",
+      "fault": "good",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "none"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T180526Z-b2d5a1a7",
+      "fault": "good",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "none"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T181229Z-25b3f6f8",
+      "fault": "good",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "none"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T181933Z-c14e4d69",
+      "fault": "good",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "none"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T182635Z-00e1aa69",
+      "fault": "silently_worse",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "gate"
+    },
+    {
+      "alarm": "rl-ds-model-duration",
+      "bad_version_requests": 18,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T182747Z-da8b390a",
+      "fault": "slow",
+      "seconds_alarm_to_alias": 4.106804,
+      "seconds_to_alarm": 74.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": "rl-ds-model-errors",
+      "bad_version_requests": 63,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T184115Z-c4d0a81b",
+      "fault": "fails_on_unknown_service",
+      "seconds_alarm_to_alias": 3.731168,
+      "seconds_to_alarm": 168.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": "rl-ds-model-duration",
+      "bad_version_requests": 26,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T185115Z-a8c6f4a1",
+      "fault": "slow",
+      "seconds_alarm_to_alias": 4.385399,
+      "seconds_to_alarm": 105.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": "rl-ds-model-duration",
+      "bad_version_requests": 18,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T190459Z-a3753554",
+      "fault": "slow",
+      "seconds_alarm_to_alias": 4.159154,
+      "seconds_to_alarm": 61.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": "rl-ds-model-errors",
+      "bad_version_requests": 59,
+      "by_function": true,
+      "drill_run_id": "dr-20261230T191827Z-76c2c4f4",
+      "fault": "fails_on_unknown_service",
+      "seconds_alarm_to_alias": 3.868464,
+      "seconds_to_alarm": 161.0,
+      "stopped_at": "alarm"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T192820Z-788680b6",
+      "fault": "silently_worse",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "gate"
+    },
+    {
+      "alarm": null,
+      "bad_version_requests": 0,
+      "by_function": null,
+      "drill_run_id": "dr-20261230T192938Z-8cf4f169",
+      "fault": "silently_worse",
+      "seconds_alarm_to_alias": null,
+      "seconds_to_alarm": null,
+      "stopped_at": "gate"
+    }
+  ]
+}

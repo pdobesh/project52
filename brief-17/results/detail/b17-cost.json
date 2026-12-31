@@ -1,0 +1,12 @@
+{
+  "basis": {
+    "billed_ms": 45.41,
+    "log_bytes": 4065051,
+    "logs_usd_gb_month": 0.028,
+    "requests": 800,
+    "storage_usd_gb_month": 0.023,
+    "stored_bytes": 850415511
+  },
+  "usd_per_idle_day": "0.007322",
+  "usd_per_release": "0.000765"
+}

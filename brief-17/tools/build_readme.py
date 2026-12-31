@@ -4,6 +4,7 @@
 
 A missing file gives "Not run.", never a number. Inputs under results/:
     b17-scoreboard-offline.ndjson, b17-scoreboard.ndjson        eval-result-v1
+    detail/b17-scoreboard-offline-partial.ndjson                the same, an arm without a score on a set
     detail/b17-cascade.json    {"escalated": {<taskset_sha256>: [task_id, ...]}, "random_deferral": {...}}
                                written by tools/score_offline.py, as the offline rows are
     detail/b17-leakage.json    {"model", "rows": [{"split", "correct", "n"}]}, by tools/leakage.py
@@ -177,7 +178,9 @@ def sensitivity(rows, rules, task_ids, trials) -> str:
 
 
 def scoreboard(results, plan) -> str:
-    rows = _rows(results / "b17-scoreboard-offline.ndjson") + _rows(results / "b17-scoreboard.ndjson")
+    rows = (_rows(results / "b17-scoreboard-offline.ndjson")
+            + _rows(results / "detail" / "b17-scoreboard-offline-partial.ndjson")
+            + _rows(results / "b17-scoreboard.ndjson"))
     if not rows:
         return "\n\n".join([NOT_RUN] + leakage(results, plan))
     if any(r["plan_sha256"] != planfile.plan_sha256(plan) for r in rows):
