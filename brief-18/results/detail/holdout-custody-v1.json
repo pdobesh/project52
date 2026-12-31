@@ -1,0 +1,27 @@
+{
+  "artefact_sha256": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d",
+  "denied_reads": [
+    {
+      "current_version": "denied_by_bucket_policy",
+      "named_version": "denied_by_bucket_policy",
+      "role": "rl-ds-operator"
+    },
+    {
+      "current_version": "denied_by_bucket_policy",
+      "named_version": "denied_by_bucket_policy",
+      "role": "rl-ds-ci-apply"
+    }
+  ],
+  "leak_scan": {
+    "files": 3,
+    "findings": []
+  },
+  "schema": "b18-holdout-custody/v1",
+  "score_sha256": "3ea54f342909739a22c47ebfe75778ec25081f14b03eaec7164b5551ae88d09f",
+  "second_start": {
+    "log_sha256": "76c25e8a374300fa641088608642d1fda47059ffce917bb9f02d2e8b00d1c7e9",
+    "refused": true
+  },
+  "source": "measured",
+  "synthetic": true
+}

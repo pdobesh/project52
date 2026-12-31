@@ -53,7 +53,7 @@ the prompt, and the names outside `ds-interfaces-v1.md`.
 | 200 golden calibration tasks of `triage-v1` | Brief 17, release gate. Brief 18 uses only their scores | the statement of Brief 17 is not here yet |
 | 800 other calibration tasks | Brief 18, `b18_certify/run.py`, once | used once on 2026-12-30 |
 | `calibration` and `test` of `triage-llm-v1` | Brief 18, grading of the live samples | used on 2026-12-29 and 2026-12-30 |
-| Holdout of `triage-v1` | `holdout-score.yml`, once per artefact | not read |
+| Holdout of `triage-v1` | `holdout-score.yml`, once per artefact | read once on 2026-12-31 |
 
 This table is a statement about the code and the sessions. The labels in Git are public, so it cannot be a measurement.
 
@@ -97,3 +97,10 @@ On 2026-12-31 `apply-18-decide` of `terraform.yml` run 52926862111 (commit 36305
 The next plan on `main` (run 52927159237, reported by the Brief 16 session, not read here) showed no changes, so
 nothing was applied again. The right is added in `bootstrap/`; it takes effect only with a later apply of the
 bootstrap, which no planned step needs.
+
+## Holdout scoring: the runs
+
+All of `holdout-score.yml` on 2026-12-31, started by the owner. 52938843274 printed the claims and assumed no role.
+52940106963 scored the holdout, the one read. 52941806287 was meant as the second start but had empty hash inputs and
+stopped in the precheck (`input_not_a_hash`, nothing read). 52942776907 was the second start and was refused
+(`already_read`, 0 labels read).
