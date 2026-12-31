@@ -34,6 +34,33 @@ ACCT=$(WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe sts get-caller-iden
   --query Account --output text | tr -d '\r')
 ```
 
+## Where the operator steps run
+
+From the owner's computer `rl-ds-operator` cannot be used, so every command with that profile runs in
+**CloudShell** (AWS console, `eu-north-1`), where the profile exists since 2026-12-29. There the command has
+no `WSLENV`, `aws` instead of `aws.exe`, and `/tmp/p52venv/bin/python` instead of `.venv/Scripts/python.exe`.
+A command without `AWS_PROFILE` runs there as the console identity, which stands in for `tf-admin`. Plain
+reads (downloads of sections 5, 7 and 9, `get-item`) can also be done by the agent session as `claude-ro`.
+
+Setup, once per CloudShell session (`/tmp` is emptied when the session ends). `<commit>` is a
+commit of `main` that you reviewed; stop if the first command does not name `rl-ds-operator`:
+
+```bash
+AWS_PROFILE=rl-ds-operator aws sts get-caller-identity --query Arn --output text 2>&1 | sed -E 's/[0-9]{12}/<ACCT>/g'
+git clone -q https://github.com/pdobesh/project52.git /tmp/project52
+cd /tmp/project52 && git checkout -q --detach <commit> && git log -1 --oneline
+sudo dnf install -y -q python3.12 < /dev/null && python3.12 -m venv /tmp/p52venv
+/tmp/p52venv/bin/pip install -q --require-hashes --no-deps -r brief-16/requirements-live.txt < /dev/null
+ACCT=$(AWS_PROFILE=rl-ds-operator aws sts get-caller-identity --query Account --output text)
+echo "account digits: ${#ACCT}"
+```
+
+The last line must print 12. Without `< /dev/null`, `dnf` reads the pasted lines after it as its own input and
+they never run; this happened on 2026-12-30.
+
+An evidence file leaves CloudShell with **Actions, Download file**, never by copying its text. Compare the
+SHA-256 printed there with the one of the file in the repository.
+
 ## 0. Before anything
 
 1. No plan question is open: 9, 12, 13, 14 and 15 and ADR `docs/adr/0001-release-path.md` are approved.
@@ -241,33 +268,43 @@ The bucket policy lets only `rl-ds-ci-train` write `models/`, so the write-once 
 succeeds, the second must be refused with `PreconditionFailed`. The `update-item` must be refused
 with `ConditionalCheckFailedException`. `AccessDenied` shows neither and does not count.
 
+Both parts run in CloudShell after the setup above:
+
 ```bash
+cd /tmp/project52
 BUCKET="rl-ds-registry-$ACCT-eu-north-1"
 KEY="probe/b17-write-once-$(date -u +%Y%m%dT%H%M%SZ)"
 {
-  WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3api put-object --region eu-north-1 \
+  AWS_PROFILE=rl-ds-operator aws s3api put-object --region eu-north-1 \
     --bucket "$BUCKET" --key "$KEY" --if-none-match '*' > /dev/null &&
-  WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator aws.exe s3api put-object --region eu-north-1 \
+  AWS_PROFILE=rl-ds-operator aws s3api put-object --region eu-north-1 \
     --bucket "$BUCKET" --key "$KEY" --if-none-match '*'
-  WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin aws.exe dynamodb update-item --region eu-north-1 \
+  aws dynamodb update-item --region eu-north-1 \
     --table-name rl-ds-registry --key '{"model_id":{"S":"triage-clf"},"item_id":{"S":"alias#live"}}' \
     --update-expression 'SET updated_at = updated_at' --condition-expression '#r = :r' \
     --expression-attribute-names '{"#r":"revision"}' \
     --expression-attribute-values '{":r":{"N":"-1"}}'
-} 2>&1 | tr -d '\r' | python3 brief-17/tools/mask_evidence.py > brief-17/results/detail/b17-conditional.txt
+} 2>&1 | /tmp/p52venv/bin/python brief-17/tools/mask_evidence.py > ~/b17-conditional.txt
+cat ~/b17-conditional.txt; sha256sum ~/b17-conditional.txt
 ```
 
 Switch drill, after the release. It turns the switch off and on again and must show at most 10 seconds
 (`"passed": true`, exit code 0). It does not overwrite an earlier result:
 
 ```bash
-WSLENV=AWS_PROFILE AWS_PROFILE=rl-ds-operator .venv/Scripts/python.exe brief-17/tools/switch_drill.py \
-  brief-16/fixtures/labsim/v1/triage-v1/tasks.ndjson
+cd /tmp/project52
+AWS_PROFILE=rl-ds-operator /tmp/p52venv/bin/python brief-17/tools/switch_drill.py \
+  brief-16/fixtures/labsim/v1/triage-v1/tasks.ndjson --out ~/b17-switch.json; echo "exit=$?"
+sha256sum ~/b17-switch.json
+aws ssm get-parameter --region eu-north-1 --name /rl/ds/model/enabled --query Parameter.Value --output text
 ```
+
+The last line must print `true`; it runs as the console identity, because `rl-ds-operator` may write the
+switch but not read it. Download both files to `brief-17/results/detail/`.
 
 ## 9. Rollback drill
 
-About two and a half hours (estimate); one approval.
+Done on 2026-12-30 in 2 h 33 min, with one approval after the first quarter of an hour. To repeat it:
 
 ```bash
 gh.exe workflow run model-release.yml --ref main -f mode=drill
@@ -278,7 +315,9 @@ checked against the stored results. After a stop, start a new drill. The stopped
 `release-log/`. Download it too and record it, so that the README names it:
 `python3 brief-17/tools/write_drill_results.py --stopped ../b17-release-log/<run_id>`.
 A stopped drill is downloaded with the same command as the finished one. The run ID is printed by the
-job as `drill_set: b17-...`:
+job as `drill_set: b17-...`. The two AWS commands only read. On 2026-12-30 the agent session ran the same reads
+as `claude-ro` after the owner agreed to the download; in CloudShell use the form of "Where the operator steps
+run":
 
 ```bash
 DRILL=<run_id of the finished drill>
@@ -298,7 +337,8 @@ The last file must name the artefact of `handover/predictions-v1.ndjson` in stat
 
 Download the released `model.onnx` outside the repository; `score_offline.py` refuses another hash than
 the released one. `oof.jsonl` and the release log come from section 7. Without a scoreboard run leave out
-`--llm`; the README then shows no LLM rows.
+`--llm`; the README then shows no LLM rows. Both tools check the tag `plan-b17-v1`, so in WSL they need a
+clone made there: Git in WSL cannot follow a worktree made by Git for Windows.
 
 ```bash
 RUN=<run_id of the release>
@@ -313,9 +353,10 @@ cd ..
 ```
 
 `cost.py` needs measured numbers, taken before the destroy: the mean billed duration from the `REPORT`
-lines of `/aws/lambda/rl-ds-model` (`<ms>`; `rl-ds-operator` may not read these lines, so `tf-admin`, a
-read), stored bytes of the bucket prefixes (`<n>`, first number), bytes of the log groups (second
-number), and the storage and log prices of `eu-north-1` from the price pages.
+lines of `/aws/lambda/rl-ds-model` (`<ms>`; `rl-ds-operator` may not read these lines, `claude-ro` may),
+only for the time of the release run, because the drill has versions that wait on purpose; stored bytes of the bucket prefixes (`<n>`, first number), bytes of the log groups (second
+number), and the storage and log prices of `eu-north-1` from the price pages. `storedBytes` of a log group
+lags behind; after a busy day take the sum of the metric `IncomingBytes` (`AWS/Logs`) instead.
 
 ```bash
 WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin aws.exe logs filter-log-events --region eu-north-1 \

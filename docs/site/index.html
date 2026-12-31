@@ -59,6 +59,16 @@
 <tr><td>A</td><td>34 of 60</td><td>0.43 to 0.69</td><td>180</td><td>correct 103, wrong 77</td><td>0</td><td>0.004140</td></tr>
 <tr><td>B</td><td>30 of 60</td><td>0.37 to 0.63</td><td>180</td><td>correct 88, wrong 92</td><td>20</td><td>0.007162</td></tr>
 </table></div>
+<h3>b17-drill</h3>
+<p>Task data: synthetic. Analysis plan: <code>f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3</code>.</p>
+<div class="wide"><table>
+<caption>b17-drill. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>fails_on_unknown_service</td><td>4 of 4</td><td>0.40 to 1.00</td><td>4</td><td>correct 4</td><td>0</td><td>0.000000</td></tr>
+<tr><td>good</td><td>4 of 4</td><td>0.40 to 1.00</td><td>4</td><td>correct 4</td><td>0</td><td>0.000000</td></tr>
+<tr><td>silently_worse</td><td>4 of 4</td><td>0.40 to 1.00</td><td>4</td><td>correct 4</td><td>0</td><td>0.000000</td></tr>
+<tr><td>slow</td><td>4 of 4</td><td>0.40 to 1.00</td><td>4</td><td>correct 4</td><td>0</td><td>0.000000</td></tr>
+</table></div>
 <h3>b17-prompt-dev-00</h3>
 <p>3 lines from tuning a prompt. They are not a score, so none is shown.</p>
 <h3>b17-prompt-dev-01</h3>
@@ -71,6 +81,43 @@
 <p>60 lines from tuning a prompt. They are not a score, so none is shown.</p>
 <h3>b17-prompt-dev-05</h3>
 <p>60 lines from tuning a prompt. They are not a score, so none is shown.</p>
+<h3>b17-scoreboard</h3>
+<p>Task data: synthetic. Analysis plan: <code>f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3</code>.</p>
+<div class="wide"><table>
+<caption>b17-scoreboard. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>llm</td><td>124 of 200</td><td>0.55 to 0.69</td><td>600</td><td>correct 373, wrong 227</td><td>0</td><td>0.033151</td></tr>
+</table></div>
+<h3>b17-scoreboard-offline-triage-llm-v1</h3>
+<p>Task data: synthetic. Analysis plan: <code>f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3</code>.</p>
+<div class="wide"><table>
+<caption>b17-scoreboard-offline-triage-llm-v1. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>cascade</td><td>149 of 200</td><td>0.68 to 0.80</td><td>200</td><td>correct 149, wrong 51</td><td>0</td><td>0.008266</td></tr>
+<tr><td>majority</td><td>64 of 200</td><td>0.26 to 0.39</td><td>200</td><td>correct 64, wrong 136</td><td>0</td><td>0.000000</td></tr>
+<tr><td>model</td><td>153 of 200</td><td>0.70 to 0.82</td><td>200</td><td>correct 153, wrong 47</td><td>0</td><td>0.000000</td></tr>
+<tr><td>rules</td><td>102 of 200</td><td>0.44 to 0.58</td><td>200</td><td>correct 102, wrong 65, no_answer 33</td><td>0</td><td>0.000000</td></tr>
+</table></div>
+<h3>b17-scoreboard-offline-triage-v1</h3>
+<p>Task data: synthetic. Analysis plan: <code>f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3</code>.</p>
+<div class="wide"><table>
+<caption>b17-scoreboard-offline-triage-v1. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>majority</td><td>293 of 1000</td><td>0.26 to 0.32</td><td>1000</td><td>correct 293, wrong 707</td><td>0</td><td>0.000000</td></tr>
+<tr><td>model</td><td>703 of 1000</td><td>0.67 to 0.73</td><td>1000</td><td>correct 703, wrong 297</td><td>0</td><td>0.000000</td></tr>
+<tr><td>rules</td><td>514 of 1000</td><td>0.48 to 0.55</td><td>1000</td><td>correct 514, wrong 323, no_answer 163</td><td>0</td><td>0.000000</td></tr>
+</table></div>
+<h3>b18-certificate</h3>
+<p>Task data: synthetic. Analysis plan: <code>e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed</code>.</p>
+<div class="wide"><table>
+<caption>b18-certificate. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>majority</td><td>209 of 800</td><td>0.23 to 0.29</td><td>800</td><td>correct 209, wrong 591</td><td>0</td><td>0.000000</td></tr>
+<tr><td>naive</td><td>221 of 800</td><td>0.25 to 0.31</td><td>800</td><td>correct 221, wrong 22, escalated 557</td><td>0</td><td>0.000000</td></tr>
+<tr><td>policy</td><td>0 of 800</td><td>0.00 to 0.00</td><td>800</td><td>escalated 800</td><td>0</td><td>0.000000</td></tr>
+<tr><td>random_deferral</td><td>0 of 800</td><td>0.00 to 0.00</td><td>800</td><td>escalated 800</td><td>0</td><td>0.000000</td></tr>
+<tr><td>rules</td><td>401 of 800</td><td>0.47 to 0.54</td><td>800</td><td>correct 401, wrong 268, escalated 131</td><td>0</td><td>0.000000</td></tr>
+</table></div>
 <h3>b18-llm-samples</h3>
 <p>Task data: synthetic. Analysis plan: <code>e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed</code>.</p>
 <div class="wide"><table>
@@ -106,6 +153,14 @@
 <tr><td>prediction-drift</td><td>47 of 120</td><td>0.30 to 0.48</td><td>120</td><td>correct 47, wrong 73</td><td>3</td><td>0.000000</td></tr>
 <tr><td>psi</td><td>97 of 120</td><td>0.73 to 0.87</td><td>120</td><td>correct 97, wrong 23</td><td>1</td><td>0.000000</td></tr>
 <tr><td>static-limit</td><td>112 of 120</td><td>0.87 to 0.97</td><td>120</td><td>correct 112, wrong 8</td><td>113</td><td>0.000000</td></tr>
+</table></div>
+<h3>b19-live</h3>
+<p>Task data: synthetic. Analysis plan: <code>ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0</code>.</p>
+<div class="wide"><table>
+<caption>b19-live. Source: measured. Interval: cp_interval.</caption>
+<tr><th scope="col">Arm</th><th scope="col">Passed, k of n units</th><th scope="col">95% interval</th><th scope="col">Trials</th><th scope="col">Outcomes of the trials</th><th scope="col">Violations</th><th scope="col">Cost, USD</th></tr>
+<tr><td>live-equals-offline</td><td>8 of 8</td><td>0.63 to 1.00</td><td>8</td><td>correct 8</td><td>0</td><td>0.000000</td></tr>
+<tr><td>switch-off</td><td>1 of 1</td><td>0.03 to 1.00</td><td>1</td><td>correct 1</td><td>0</td><td>0.000000</td></tr>
 </table></div>
 <h3>b20-scripts</h3>
 <p>Task data: synthetic. Analysis plan: <code>bc4320d10b0d03c159b75e8805909b7729a402d54825e03d94edc8ac45bdec47</code>.</p>
@@ -152,16 +207,21 @@
 <tr><td>brief-16/results/b16-ab-rules.ndjson</td><td>200</td><td>26b572199486a3d4976fc12d2f615790838345a5301e1a6200ca86f2b89e0302</td></tr>
 <tr><td>brief-16/results/b16-ab.ndjson</td><td>320</td><td>abc09bccb78d3116ab0a095d153029e6b6848d5d70433bdb3b81cb945cd87ed8</td></tr>
 <tr><td>brief-16/results/b16-pilot.ndjson</td><td>360</td><td>8399e94aebaceaab3855c89f940ac31d0a9f96aa529f5abafe482aa140daff49</td></tr>
+<tr><td>brief-17/results/b17-drill.ndjson</td><td>16</td><td>f02d724828c5fe4a06163f522d39e39627472f7a191325deddbb7ecf464e5aec</td></tr>
 <tr><td>brief-17/results/b17-prompt-dev-00.ndjson</td><td>3</td><td>cdad2cee654957db54a0002435a7e627f223168606b0b6309673f1d94a3f320b</td></tr>
 <tr><td>brief-17/results/b17-prompt-dev-01.ndjson</td><td>60</td><td>096984a0c76d7c5bd021c0636145e5608be8d775b069fc3e6dfd9156421dfccd</td></tr>
 <tr><td>brief-17/results/b17-prompt-dev-02.ndjson</td><td>60</td><td>e4e103ce62d4b23a5152575c22dae53f7fcea8dd55d7b88bf01460bd896b9a06</td></tr>
 <tr><td>brief-17/results/b17-prompt-dev-03.ndjson</td><td>60</td><td>718f0480946b822d5f7859cf505b7fb045a57f4fe22b54722210976e0ee47f11</td></tr>
 <tr><td>brief-17/results/b17-prompt-dev-04.ndjson</td><td>60</td><td>4c91e614ca861522f67281b918b96d9074d7ec622c808cc161bb50b65154aee6</td></tr>
 <tr><td>brief-17/results/b17-prompt-dev-05.ndjson</td><td>60</td><td>e53212bdd4d3567f3e82d099a40b3088faa8b3ac15a515a399dbf2e80d8efd45</td></tr>
+<tr><td>brief-17/results/b17-scoreboard-offline.ndjson</td><td>3800</td><td>ebabcaedad3124e7bb31df4d5ab36ac968ae25fdab48a418e3a1715411636ff4</td></tr>
+<tr><td>brief-17/results/b17-scoreboard.ndjson</td><td>600</td><td>12ffdf01de68e04d67911f419099dec1b4af45ac6ff23620a330b65a68e258e3</td></tr>
+<tr><td>brief-18/results/b18-certificate.ndjson</td><td>4000</td><td>87d30aaa39f67e76c65661e7b702ba38003fafbe933a8663cda6de7dbec8a1df</td></tr>
 <tr><td>brief-18/results/b18-llm-samples.ndjson</td><td>1600</td><td>459bacab171e1f54b11e710c37ea8cac910aa57f06a8e27836c6f779f2a62cb7</td></tr>
 <tr><td>brief-18/results/b18-smoke.ndjson</td><td>40</td><td>4b7663d76d2ce7896f4df05d5e8dfc0ed97be9b85da5ba1f0b9700ad03ed8b00</td></tr>
 <tr><td>brief-19/results/b19-control.ndjson</td><td>150</td><td>e343cc1d2852585569accbec2d76175ab681f4798777cff45cc7a614888a8c21</td></tr>
 <tr><td>brief-19/results/b19-drift.ndjson</td><td>600</td><td>d2b6ee2e7b733fe541aeb0dfc6b0bf8c4051f875bdbfc3bc3c7740416ef93832</td></tr>
+<tr><td>brief-19/results/b19-live.ndjson</td><td>9</td><td>0abc5b0eec4c7171fe7b65ae44f46ba678b01d7229970ace7ebff8c7b6898cc8</td></tr>
 <tr><td>brief-20/results/b20-scripts.ndjson</td><td>200</td><td>5cf35127caa36f83137a6db494cf01e55d3d692908ab546e7d0f32b497f094e7</td></tr>
 <tr><td>brief-20/results/b20-verifier.ndjson</td><td>800</td><td>8cc6d02a31f40164ca45006d7aef69cd88832c57ad82bff08b4a724370ce546f</td></tr>
 <tr><td>brief-16/fixtures/real/b16-real-b05.ndjson</td><td>105</td><td>e301a99010f27855252208c20b667966207eb2e3f05f93047bf9d3723f2975fe</td></tr>

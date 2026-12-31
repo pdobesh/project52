@@ -24,7 +24,7 @@
       "risk": "rollback is assumed and not measured",
       "test": "tests/test_drill.py (offline, fake clients); live run of model-release.yml in mode drill",
       "evidence": "results/b17-drill.ndjson",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C04",
@@ -32,7 +32,7 @@
       "risk": "an artefact or the alias is overwritten",
       "test": "tests/test_train.py and tests/test_release_jobs.py (offline); live outputs saved as in docs/owner-runbook.md",
       "evidence": "results/detail/b17-conditional.txt",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C05",
@@ -40,15 +40,15 @@
       "risk": "the model cannot be stopped",
       "test": "tests/test_serve.py (offline); live run of tools/switch_drill.py",
       "evidence": "results/detail/b17-switch.json",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C06",
       "requirement": "the scoreboard shows every arm with counts, exact intervals, the leakage table and the footer, and the rebuild count",
       "risk": "a misleading comparison",
       "test": "tests/test_scoreboard_tools.py (offline); tools/build_readme.py on measured results",
-      "evidence": "results/b17-scoreboard.ndjson",
-      "status": "not met"
+      "evidence": "README.md",
+      "status": "met"
     },
     {
       "id": "B17-C07",
@@ -64,7 +64,7 @@
       "risk": "the plan is changed after the results are seen",
       "test": "tests/test_release_jobs.py, tests/test_evals.py and tests/test_scoreboard_tools.py (offline); the tag plan-b17-v1",
       "evidence": "results/detail/b17-plan-tag.txt",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C09",
@@ -72,7 +72,7 @@
       "risk": "the holdout score belongs to another model",
       "test": "tests/test_release_jobs.py (offline); final check of the live drill job",
       "evidence": "results/detail/b17-alias-after-drill.json",
-      "status": "not met"
+      "status": "met"
     },
     {
       "id": "B17-C10",

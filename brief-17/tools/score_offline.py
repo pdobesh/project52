@@ -4,7 +4,10 @@
 
 The model must be the released one of results/detail/b17-release.json. Each arm answers one task at a
 time and is timed. Writes results/b17-scoreboard-offline.ndjson (eval-result-v1) and
-results/detail/b17-cascade.json. Only labels of train (majority class) and of test are read.
+results/detail/b17-cascade.json. Only labels of train (majority class) and of test are read. Each task set
+has its own suite_id, b17-scoreboard-offline-<task set>, so that no table adds up two task sets. An arm
+with escalated tasks that have no stored answer has no score on that set: its rows go to
+results/detail/b17-scoreboard-offline-partial.ndjson, which the results page does not read.
 
 Cascade: a task escalates when the model's p_max is below the value at position floor(quantile * n) of
 the sorted out-of-fold p_max of train. An escalated task takes the stored answers of Nova Lite (correct
@@ -87,8 +90,10 @@ def score(root, plan, predict_proba, oof_rows, llm_rows, run_id, occurred_at):
     trials = plan["scoreboard"]["trials"]
     rows, cascade = [], {"threshold": threshold, "escalated": {}, "random_deferral": {}}
 
+    suites = {files.sha256: f"{SUITE}-{name}" for name, files in sets.items()}
+
     def add(files, task_id, arm, outcome, latency, cost="0"):
-        rows.append({"run_id": run_id, "suite_id": SUITE, "task_id": task_id, "arm": arm,
+        rows.append({"run_id": run_id, "suite_id": suites[files.sha256], "task_id": task_id, "arm": arm,
                      "source": "measured", "taskset_sha256": files.sha256, "plan_sha256": plan_hash,
                      "config_hash": None, "trial_no": 1, "outcome": outcome,
                      "is_correct": outcome == "correct", "violation": False, "synthetic": True,
@@ -145,8 +150,13 @@ def read_ndjson(path):
 
 def write(results, rows, cascade):
     (results / "detail").mkdir(parents=True, exist_ok=True)
-    (results / "b17-scoreboard-offline.ndjson").write_bytes(
-        "".join(dumps(row) + "\n" for row in rows).encode("utf-8"))
+    unscored = {(row["suite_id"], row["arm"]) for row in rows if row["outcome"] == "escalated"}
+    parts = {"b17-scoreboard-offline.ndjson": [], "detail/b17-scoreboard-offline-partial.ndjson": []}
+    scored, partial = parts.values()
+    for row in rows:
+        (partial if (row["suite_id"], row["arm"]) in unscored else scored).append(row)
+    for name, part in parts.items():
+        (results / name).write_bytes("".join(dumps(row) + "\n" for row in part).encode("utf-8"))
     (results / "detail" / "b17-cascade.json").write_bytes((dumps(cascade) + "\n").encode("utf-8"))
 
 

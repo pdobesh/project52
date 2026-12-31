@@ -1,8 +1,8 @@
 # Brief 19: Drift drills with a false-alarm budget
 
 <!-- b19:status:begin -->
-Status: the frozen set is committed; the two method tables are simulated (source `sim`); the limits are calibrated on `control_a`; `control_b` and the drift streams are scored.
-Not measured yet: live drills. A plan tag is recorded.
+Status: the frozen set is committed; the two method tables are simulated (source `sim`); the limits are calibrated on `control_a`; `control_b` and the drift streams are scored; the live drills are compared.
+A plan tag is recorded.
 <!-- b19:status:end -->
 
 Synthetic data, no regulated use.
@@ -184,7 +184,12 @@ decides as well. A broken budget stays in the table.
 ### Table 2: live equals offline
 
 <!-- b19:table2:begin -->
-Live drills: not run. No claim about the deployed monitor.
+| Live drill (source `measured`) | Result | Exact 95% interval |
+| --- | --- | --- |
+| Live equals offline | 8 of 8 (different 0, no answer 0, missing 0) | 0.631 to 1.000 |
+| Switch off (1 run) | no result object, as required | not computed |
+
+The live drills are too few for rates: they show only that the deployed monitor raises the same alarms. They are not pooled with the offline results.
 <!-- b19:table2:end -->
 
 The two method tables are simulations (source `sim`). They estimate properties of the chart, not of the
@@ -232,7 +237,7 @@ of USD 2.
 <!-- b19:failures:begin -->
 No expected cell is below 18 of 20 detected streams, and every monitor is within its budget.
 
-Live runs: not measured yet. This block does not list failed rebuilds, deviations from the plan or acceptance checks.
+This block does not list failed rebuilds, deviations from the plan or acceptance checks.
 <!-- b19:failures:end -->
 
 Seen in the score: data drift named the broken feature itself in 0 of 20 `broken_feature` streams; it
@@ -246,7 +251,7 @@ Found before any scoring:
   writes nothing. It has no fallback rules.
 
 <!-- b19:claims:begin -->
-Acceptance checks of the brief and of the plan, 15 claims in [`claims.yaml`](validation/claims.yaml): 0 met, 15 not met, 0 not run. A check without its evidence is not met.
+Acceptance checks of the brief and of the plan, 15 claims in [`claims.yaml`](validation/claims.yaml): 12 met, 3 not met, 0 not run. A check without its evidence is not met.
 <!-- b19:claims:end -->
 
 ## 8. What it does not show

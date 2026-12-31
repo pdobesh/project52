@@ -12,8 +12,8 @@ name: terraform
 #   denied-read-18  started by hand from main with denied_read: after the approval in ds, rl-ds-ci-apply tries
 #                   to read one byte of the holdout labels and passes only when the bucket policy denies it
 #                   (brief-18/holdout/check_denied_read.py). Nothing is planned or applied in such a run.
-#   destroy-plan-20-sandbox, destroy-20-sandbox
-#                   started by hand from main with destroy_stack = 20-sandbox: shows the masked destroy plan, and after
+#   destroy-plan-<stack>, destroy-<stack>   (17-serve, 19-monitor, 20-sandbox)
+#                   started by hand from main with destroy_stack = <stack>: shows the masked destroy plan, and after
 #                   the approval in ds removes what that plan names. No other stack can be destroyed here, and no
 #                   ordinary plan or apply runs beside it. The input is only compared, it never reaches a script.
 #
@@ -45,7 +45,7 @@ on:
       destroy_stack:
         description: Remove this stack for good, after an approval in the environment ds
         type: choice
-        options: [none, 20-sandbox]
+        options: [none, 17-serve, 19-monitor, 20-sandbox]
         default: none
       denied_read:
         description: Only check that rl-ds-ci-apply cannot read the holdout labels of Brief 18
@@ -362,11 +362,11 @@ jobs:
     env:
       STACK: 20-sandbox
       PACKAGES: ${{ needs.build.outputs.packages }}
-    outputs:
+    outputs: &destroy-plan-outputs
       changes: ${{ steps.plan.outputs.changes }}
       plan_key: ${{ steps.store.outputs.plan_key }}
       plan_sha256: ${{ steps.store.outputs.plan_sha256 }}
-    steps:
+    steps: &destroy-plan-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -414,7 +414,7 @@ jobs:
       STACK: 20-sandbox
       PLAN_KEY: ${{ needs.destroy-plan-20-sandbox.outputs.plan_key }}
       PLAN_SHA256: ${{ needs.destroy-plan-20-sandbox.outputs.plan_sha256 }}
-    steps:
+    steps: &destroy-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -446,6 +446,80 @@ jobs:
         run: >-
           if [ -n "${MASK_ACCOUNT_ID:-}" ]; then
           python brief-16/ops/plan_store.py delete --stack "$STACK" --key "$PLAN_KEY"; fi
+
+  destroy-plan-17-serve:
+    name: destroy-plan-17-serve
+    needs: build
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.destroy_stack == '17-serve' && needs.build.result == 'success' &&
+      contains(fromJSON(needs.build.outputs.deployed), '17-serve')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 17-serve
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs: *destroy-plan-outputs
+    steps: *destroy-plan-steps
+
+  destroy-17-serve:
+    name: destroy-17-serve
+    needs: destroy-plan-17-serve
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.destroy_stack == '17-serve' && needs.destroy-plan-17-serve.result == 'success' &&
+      needs.destroy-plan-17-serve.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session; Lambda may need 20 minutes for its network interfaces
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 17-serve
+      PLAN_KEY: ${{ needs.destroy-plan-17-serve.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.destroy-plan-17-serve.outputs.plan_sha256 }}
+    steps: *destroy-steps
+
+  destroy-plan-19-monitor:
+    name: destroy-plan-19-monitor
+    needs: build
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.destroy_stack == '19-monitor' && needs.build.result == 'success' &&
+      contains(fromJSON(needs.build.outputs.deployed), '19-monitor')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 19-monitor
+      PACKAGES: ${{ needs.build.outputs.packages }}
+    outputs: *destroy-plan-outputs
+    steps: *destroy-plan-steps
+
+  destroy-19-monitor:
+    name: destroy-19-monitor
+    needs: destroy-plan-19-monitor
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.destroy_stack == '19-monitor' && needs.destroy-plan-19-monitor.result == 'success' &&
+      needs.destroy-plan-19-monitor.outputs.changes == 'true'
+    environment: ds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50 # below the hour of the session; Lambda may need 20 minutes for its network interfaces
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STACK: 19-monitor
+      PLAN_KEY: ${{ needs.destroy-plan-19-monitor.outputs.plan_key }}
+      PLAN_SHA256: ${{ needs.destroy-plan-19-monitor.outputs.plan_sha256 }}
+    steps: *destroy-steps
 
   comment:
     name: comment

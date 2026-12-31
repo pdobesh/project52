@@ -76,7 +76,7 @@ def status_block(root):
         missing.append("live drills")
     tagged = any((root / name).is_file() for name in TAG_RECORDS)
     return (f"Status: {'; '.join(done) or 'skeleton'}.\n"
-            f"Not measured yet: {', '.join(missing)}. "
+            + (f"Not measured yet: {', '.join(missing)}. " if missing else "")
             + ("A plan tag is recorded." if tagged else "No record of a plan tag is committed."))
 
 

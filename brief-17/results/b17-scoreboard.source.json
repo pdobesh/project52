@@ -1,0 +1,20 @@
+{
+  "config_hashes": [
+    "8b0de50b9d6066cd1cc4e530850c6bead0ba797c2003a87312bbf702755edb06"
+  ],
+  "finished": true,
+  "objects": 600,
+  "objects_sha256": "7965b7158be898d86097829a2f8ad6081febab9703e2204c1a88ad59e8ef704c",
+  "plan_sha256": "f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3",
+  "predictions": 600,
+  "predictions_sha256": "1715cd71af9c2d0fe800e1085aa41bb1662e2e1f5fa5be1e7ae0b59b59db44d6",
+  "prefixes": [
+    "runs/brief-17/b17-20261230T144007Z-cf3a3d59/"
+  ],
+  "rows": 600,
+  "rows_sha256": "12ffdf01de68e04d67911f419099dec1b4af45ac6ff23620a330b65a68e258e3",
+  "run_ids": [
+    "b17-20261230T144007Z-cf3a3d59"
+  ],
+  "suite_id": "b17-scoreboard"
+}

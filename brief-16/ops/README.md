@@ -38,9 +38,14 @@ It looks for log groups, alarms, anomaly models, parameters, buckets, object ver
 functions, event rules, schedules, networks, roles, policies and stored plans. It does not see custom metrics (they
 expire by themselves), SageMaker model packages, or anything named outside `rl-ds-` and `/rl/ds/`.
 
-## Destroy `20-sandbox`, only by the owner
+## Destroy `20-sandbox`, `19-monitor` or `17-serve`, only by the owner
 
-`terraform.yml` can remove this one stack. The bootstrap, `16-base` and the other stacks cannot be chosen.
+`terraform.yml` can remove these three stacks. The bootstrap, `16-base` and the other stacks cannot be chosen.
+`19-monitor` is retired in `stack.sh`: ordinary runs no longer plan it. For it, run the steps below with
+`19-monitor` in the input and the job names (results of Brief 19 in Git, `/rl/ds/monitor/enabled` is `false`,
+`brief-19/tools/teardown.sh before` passes).
+`17-serve` is retired too: its folder and offline checks stay, and it is destroyed only after the results of
+Brief 17 are on `main`. The item `alias#live` and the buckets belong to `16-base` and stay.
 
 1. The results of Brief 20 are in Git, and `/rl/ds/agent/enabled` is `false`.
 2. On GitHub: Actions, `terraform`, Run workflow, branch `main`, `destroy_stack` = `20-sandbox`. Or in WSL:

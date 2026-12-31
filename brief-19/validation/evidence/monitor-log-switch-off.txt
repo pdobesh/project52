@@ -1,0 +1,14 @@
+1798646863919	{"event": "switch-off"}
+
+1798647763904	{"event": "switch-off"}
+
+1798648663835	{"event": "switch-off"}
+
+1798649563972	{"event": "switch-off"}
+
+1798650463881	{"event": "switch-off"}
+
+1798651363869	{"event": "switch-off"}
+
+1798652263880	{"event": "switch-off"}
+

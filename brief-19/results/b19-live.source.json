@@ -1,0 +1,29 @@
+{
+  "config_hashes": [
+    "a41900483e15cbd5db4ff565c9e69ef4b4e4e9d3eacc7c6fa8766221ab5d8dc7"
+  ],
+  "details": 9,
+  "details_sha256": "5c5d07f4caa810b342f5d602dcb283a1c66c81e8893c4cd6d9054b9474ebbfc6",
+  "finished": true,
+  "objects": 18,
+  "objects_sha256": "0f5d11862cfb76522c1075c2689ba54bc686c0a7508f3b258ef376d1a30ab426",
+  "plan_sha256": "ec116587a96f3cf3e26c6138551e6b053d3d26b5b9c6eb517365de4f8a3c7de0",
+  "prefixes": [
+    "drill/dr-20261230T113335Z-bee8dfbf/result/",
+    "drill/dr-20261230T115841Z-0139669f/result/",
+    "drill/dr-20261230T122848Z-01e31ec6/result/",
+    "drill/dr-20261230T125846Z-b27c9683/result/",
+    "drill/dr-20261230T132853Z-af0a8dd7/result/",
+    "drill/dr-20261230T135850Z-94cbf22b/result/",
+    "drill/dr-20261230T142831Z-cb98a5a5/result/",
+    "drill/dr-20261230T145843Z-3681bb10/result/",
+    "drill/dr-20261230T160413Z-06801409/result/"
+  ],
+  "rows": 9,
+  "rows_sha256": "0abc5b0eec4c7171fe7b65ae44f46ba678b01d7229970ace7ebff8c7b6898cc8",
+  "run_ids": [
+    "b19-20261230T113304Z-4cdfef87",
+    "b19-20261230T160340Z-aa5ac900"
+  ],
+  "suite_id": "b19-live"
+}

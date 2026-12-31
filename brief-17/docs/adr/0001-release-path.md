@@ -47,4 +47,5 @@ an automatic rollback.
 ## Consequences
 
 The demo of 2026-12-28 exercised the alias update with its revision and the verification of the
-attestations. Alarm history and the clean-up of a cancelled job are still assumptions.
+attestations. The drill of 2026-12-30 exercised the alarms, their history and the rollback function in 8 runs.
+The clean-up of a cancelled job is still an assumption.

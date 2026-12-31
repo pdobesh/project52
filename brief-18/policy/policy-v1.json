@@ -1,11 +1,11 @@
 {
-  "artefact_sha256": null,
+  "artefact_sha256": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d",
   "certified": false,
-  "cutoff": null,
+  "cutoff": 1.887648,
   "delta": 0.05,
-  "plan_sha256": null,
-  "rules_id": null,
+  "plan_sha256": "e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed",
+  "rules_id": "triage-rules-v1",
   "schema": "b18-policy/v1",
-  "taskset_sha256": null,
+  "taskset_sha256": "2f2106b38761829d21680fbfc45e58843d5ba05a304393e70442050165018446",
   "x": 0.1
 }

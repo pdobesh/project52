@@ -1,0 +1,317 @@
+{
+  "bound_fn": "cp_bound",
+  "created_at": "2026-12-30T19:34:13Z",
+  "delta": 0.05,
+  "legs": [
+    {
+      "artefact_sha256": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d",
+      "automate_all": {
+        "arm": "model",
+        "high": 0.349731664970989,
+        "k": 253,
+        "low": 0.28412929173927703,
+        "m": 800
+      },
+      "baselines": [
+        {
+          "abstained": 131,
+          "arm": "rules",
+          "high": 0.4388489019955473,
+          "k": 268,
+          "low": 0.3632278080425717,
+          "m": 669
+        },
+        {
+          "abstained": 0,
+          "arm": "majority",
+          "high": 0.768891053844185,
+          "k": 591,
+          "low": 0.7068380972519683,
+          "m": 800
+        }
+      ],
+      "chosen": null,
+      "golden_ids_sha256": "fc71fc466c8f3bbdbfe097c73ec0c0ef5ad56dc3a430c904ea277fb4d315ff79",
+      "leg": "model",
+      "n_golden_excluded": 200,
+      "n_tasks": 800,
+      "n_unscored": 0,
+      "naive": {
+        "cutoff": 1.760311,
+        "k": 22,
+        "m": 243
+      },
+      "predictions_sha256": "342692f5f3453989dc3d6445ff6cfa8f45b66cb54d8a85f5629b845f2df790ad",
+      "random_deferral": null,
+      "result": "nothing_certified",
+      "split": "calibration",
+      "status": "certificate",
+      "steps": [
+        {
+          "accepted": false,
+          "cutoff": 1.887648,
+          "k": 13,
+          "m": 171,
+          "p": 0.18055473523787535,
+          "tested": true,
+          "upper": 0.11815115269530775
+        },
+        {
+          "accepted": false,
+          "cutoff": 1.760311,
+          "k": 22,
+          "m": 243,
+          "p": null,
+          "tested": false,
+          "upper": 0.1267528553347864
+        },
+        {
+          "accepted": false,
+          "cutoff": 1.509863,
+          "k": 56,
+          "m": 368,
+          "p": null,
+          "tested": false,
+          "upper": 0.18641080452764455
+        },
+        {
+          "accepted": false,
+          "cutoff": 0.867357,
+          "k": 93,
+          "m": 480,
+          "p": null,
+          "tested": false,
+          "upper": 0.225842217179251
+        },
+        {
+          "accepted": false,
+          "cutoff": 0.608599,
+          "k": 147,
+          "m": 631,
+          "p": null,
+          "tested": false,
+          "upper": 0.26233686378537924
+        },
+        {
+          "accepted": false,
+          "cutoff": 0.346176,
+          "k": 236,
+          "m": 778,
+          "p": null,
+          "tested": false,
+          "upper": 0.33161835011174845
+        }
+      ],
+      "taskset_sha256": "2f2106b38761829d21680fbfc45e58843d5ba05a304393e70442050165018446",
+      "trials_per_task": 1
+    },
+    {
+      "artefact_sha256": null,
+      "baselines": [
+        {
+          "abstained": 32,
+          "arm": "rules",
+          "high": 0.5664133450249876,
+          "k": 99,
+          "low": 0.4237370503170781,
+          "m": 200
+        },
+        {
+          "abstained": 0,
+          "arm": "majority",
+          "high": 0.7440388123600418,
+          "k": 136,
+          "low": 0.6105301149383422,
+          "m": 200
+        }
+      ],
+      "chosen": null,
+      "config_hash": "7b247eac0d3ddd6106ab32331a9d2eb22adea39eb8f07f7c66c7c85760f1ee3c",
+      "leg": "llm",
+      "live_run_id": "b18-20261229T105509Z-290bcf11",
+      "missing_samples": 0,
+      "model_id": "amazon.nova-lite-v1:0",
+      "n_tasks": 200,
+      "predictions_sha256": "850f7507a6cbfb26a44e7149c9e690d12b0ea5bf711eb731eb6dbff2add77f7b",
+      "result": "nothing_certified",
+      "samples": 800,
+      "scores": [
+        {
+          "errors": 68,
+          "score": 3,
+          "share_interval": [
+            0.8673948341704486,
+            0.949704081369742
+          ],
+          "tasks": 183
+        },
+        {
+          "errors": 9,
+          "score": 2,
+          "share_interval": [
+            0.020780422227004935,
+            0.08370268807585342
+          ],
+          "tasks": 9
+        },
+        {
+          "errors": 3,
+          "score": 1,
+          "share_interval": [
+            0.0031041076215535535,
+            0.04320828191771226
+          ],
+          "tasks": 3
+        },
+        {
+          "errors": 5,
+          "score": 0,
+          "share_interval": [
+            0.00816616619084265,
+            0.05737435112684483
+          ],
+          "tasks": 5
+        }
+      ],
+      "split": "calibration",
+      "statement": "LLM leg, description only, not a certificate and not part of the policy: nothing certified, escalate everything.",
+      "status": "description",
+      "steps": [
+        {
+          "accepted": false,
+          "cutoff": 3,
+          "k": 68,
+          "m": 183,
+          "p": 1.0,
+          "tested": true,
+          "upper": 0.4343330791496208
+        },
+        {
+          "accepted": false,
+          "cutoff": 2,
+          "k": 77,
+          "m": 192,
+          "p": null,
+          "tested": false,
+          "upper": 0.4626788086671387
+        },
+        {
+          "accepted": false,
+          "cutoff": 1,
+          "k": 80,
+          "m": 195,
+          "p": null,
+          "tested": false,
+          "upper": 0.47149355247637886
+        },
+        {
+          "accepted": false,
+          "cutoff": 0,
+          "k": 85,
+          "m": 200,
+          "p": null,
+          "tested": false,
+          "upper": 0.4855475590923176
+        }
+      ],
+      "taskset_sha256": "2229f9a450a467759080eec6c6508d811bfc94f86ce99a2fae99aae0085047c3",
+      "test": {
+        "baselines": [
+          {
+            "abstained": 33,
+            "arm": "rules",
+            "high": 0.5958799665750208,
+            "k": 105,
+            "low": 0.4533680174703245,
+            "m": 200
+          },
+          {
+            "abstained": 0,
+            "arm": "majority",
+            "high": 0.7626103559245526,
+            "k": 140,
+            "low": 0.631350124541,
+            "m": 200
+          }
+        ],
+        "cutoffs": [
+          {
+            "cutoff": 3,
+            "k": 77,
+            "m": 184,
+            "upper": 0.4816814584495922
+          },
+          {
+            "cutoff": 2,
+            "k": 85,
+            "m": 192,
+            "upper": 0.5046333675156212
+          },
+          {
+            "cutoff": 1,
+            "k": 89,
+            "m": 196,
+            "upper": 0.5153517738053525
+          },
+          {
+            "cutoff": 0,
+            "k": 93,
+            "m": 200,
+            "upper": 0.5256095823395514
+          }
+        ],
+        "n_tasks": 200,
+        "samples": 800,
+        "scores": [
+          {
+            "errors": 77,
+            "score": 3,
+            "share_interval": [
+              0.8733351439779184,
+              0.9535823916001771
+            ],
+            "tasks": 184
+          },
+          {
+            "errors": 8,
+            "score": 2,
+            "share_interval": [
+              0.017424808994480734,
+              0.07729196822601599
+            ],
+            "tasks": 8
+          },
+          {
+            "errors": 4,
+            "score": 1,
+            "share_interval": [
+              0.005475565879556443,
+              0.05041360908989614
+            ],
+            "tasks": 4
+          },
+          {
+            "errors": 4,
+            "score": 0,
+            "share_interval": [
+              0.005475565879556443,
+              0.05041360908989614
+            ],
+            "tasks": 4
+          }
+        ],
+        "unreadable_samples": 0
+      },
+      "trials_per_task": 4,
+      "unreadable_samples": 0
+    }
+  ],
+  "plan_sha256": "e92d1d706d3efd72cdfe06aa16d1fba230193e92abe528c4ddcc11cf0a8531ed",
+  "policy_sha256": "aacbc429404095c2088d768619f132ff5c1c8090be9485d6b58dbba3ce3ccaa5",
+  "run_id": "b18-20261230T193413Z-ea076989",
+  "schema": "b18-certificate/v1",
+  "source": "measured",
+  "synthetic": true,
+  "test": "exact_binomial_one_sided",
+  "x": 0.1
+}

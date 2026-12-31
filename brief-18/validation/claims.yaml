@@ -17,22 +17,22 @@ claims:
     risk: The rule is adjusted to the result.
     test: tools/pick_cutoffs.py --check, b18_certify.run --check, and tests/test_run.py for the hash in every line
     evidence: [plan/plan.sha256, policy/cutoffs-v1.json, results/certificate-v1.json, results/b18-certificate.ndjson]
-    status: not met
-    open: The plan is tagged plan-b18-v1. The cut-offs and the certificate have not run.
+    status: met
+    open:
   - id: B18-C3
     requirement: The certificate table shows both legs as counts with exact bounds, the LLM leg marked as description, and says so when nothing is certified.
     risk: A description is read as a guarantee.
     test: tests/test_readme_tables.py
     evidence: [results/certificate-v1.json, results/b18-llm-samples.ndjson, README.md]
-    status: not met
-    open: The llm-samples run exists. The certificate does not.
+    status: met
+    open:
   - id: B18-C4
     requirement: One holdout read per artefact. A second start is refused, a read with another role is denied, and no holdout label is in Git, logs or artifacts.
     risk: Test data is used in development.
     test: tests/test_holdout.py offline; the second start, the two denied reads and holdout/leak_scan.py live
     evidence: [results/holdout-score-v1.json, results/detail/holdout-custody-v1.json]
     status: not met
-    open: The labels are uploaded and the read as rl-ds-operator was denied by the bucket policy. The read as rl-ds-ci-apply, the scoring and the second start are missing.
+    open: The labels are uploaded and the read as rl-ds-operator was denied by the bucket policy. The read as rl-ds-ci-apply was denied too. The scoring, the second start and the custody record are missing.
   - id: B18-C5
     requirement: Every decision record carries policy_sha256, plan_sha256, taskset_sha256 and the model digest.
     risk: A decision cannot be traced to its rule and model.

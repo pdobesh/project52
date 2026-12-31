@@ -1,0 +1,23 @@
+{
+  "model": "hgb {\"learning_rate\": 0.1, \"max_leaf_nodes\": 31}",
+  "plan_sha256": "f02745ac0eacd9df490a335c8fae0046562d74188592797d85867524e61ecdb3",
+  "rows": [
+    {
+      "correct": 2742,
+      "n": 3000,
+      "split": "random folds"
+    },
+    {
+      "correct": 2135,
+      "n": 3000,
+      "split": "group folds"
+    },
+    {
+      "correct": 677,
+      "n": 1000,
+      "split": "fresh groups"
+    }
+  ],
+  "source": "measured",
+  "taskset_sha256": "2f2106b38761829d21680fbfc45e58843d5ba05a304393e70442050165018446"
+}
