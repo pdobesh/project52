@@ -1,7 +1,7 @@
 # Decisions of Brief 18
 
-State on 2026-12-31: the certificate has run and certified nothing, the holdout was read once, and the drill is not yet
-run live. Rows are added when something is reviewed, changed or measured.
+State on 2026-12-31: the certificate has run and certified nothing, the holdout was read once, and the drill has run
+live. Rows are added when something is reviewed, changed or measured.
 
 ## What the coding agent wrote
 
@@ -48,7 +48,10 @@ ADR 0001 and ADR 0003 (both still proposed), and the names outside `ds-interface
 | 2026-12-31 | The one holdout read: the released model alone, 738 of 1,000 correct (95% interval 0.7096 to 0.7650). Nothing was certified, so there is no certificate to contradict | `results/holdout-score-v1.json` |
 | 2026-12-31 | Two denied reads of the labels, a refused second start, no finding of the leak scan | `results/detail/holdout-custody-v1.json` |
 
-Not run live: the shift drill and the live record of a changed model digest.
+The live replay ran on 2026-12-31 in AWS CloudShell, started by the owner: 40 of 40 streams finished, live positions
+equal to the offline ones in 40 of 40, the alarm in 1 of 20 drill streams and 0 of 20 control streams, and the record
+of a changed model digest escalated. One attempt was cut off when CloudShell closed (`aborted`, `interrupted`); it
+stays in `results/b18-drill.ndjson`. The counter of `rl-ds-budget` shows 1,640 calls of 2,000.
 
 ## Alternatives rejected
 

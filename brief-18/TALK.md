@@ -2,15 +2,15 @@
 
 **Title:** Automate or escalate: an error bound that knows when it ends
 
-**State:** draft. The certificate and the one holdout read are done; the shift drill is not yet run live.
+**State:** draft. The certificate and the one holdout read are done; the shift drill has run live.
 
 ## Abstract
 
 Which answers of a triage classifier may go out without a person? We fixed six cut-offs from scores without labels and
 tested them from strict to loose. The target: at most one in ten automated answers wrong. The strictest cut-off failed,
 with 13 errors in 171 automated tasks of 800, so nothing was certified and every task is escalated. A single read of
-the holdout scored the model alone: 738 of 1,000 correct. The data is synthetic. A drill that breaks an assumption is
-planned and not yet run live.
+the holdout scored the model alone: 738 of 1,000 correct. The data is synthetic. In a drill that swaps two
+classes the audit alarm fired in 1 of 20 streams.
 
 ## Three figures
 
@@ -21,9 +21,9 @@ planned and not yet run live.
    `measured`).
 2. How often naive tuning and the fixed order break the target
    ([`figures/target-breaks.svg`](figures/target-breaks.svg) from `sim/calibrations-v1.json`, `sim`).
-3. **Missing:** swap and alarm in one drill stream and one control stream. `figures/drill-streams.svg` does not exist,
-   because `results/detail/b18-drill.json` does not exist: the drill has not run. It would show positions, not the path
-   of the audit chart, which the result file does not hold.
+3. Swap and alarm in one drill stream and one control stream
+   ([`figures/drill-streams.svg`](figures/drill-streams.svg) from `results/detail/b18-drill.json`, `measured`). It
+   shows positions, not the path of the audit chart, which the result file does not hold.
 
 ## One failure
 
@@ -40,7 +40,7 @@ errors in 243: a choice that carries no bound.
 | Why not take the cut-off that looks best? | It picks lucky noise; the fixed order lets only the first bad cut-off do harm | 3 |
 | What can 200 labels certify, and what can 800? | The planning table | 3 |
 | Why read the holdout once? | After one look it can steer the next choice | 5, Holdout |
-| The fault mix changes. Who notices, and when? | By design the audit chart, after some audited decisions; not yet run live | 5, Shift drill |
+| The fault mix changes. Who notices, and when? | The audit chart, but rarely here: in 1 of 20 drill streams | 5, Shift drill |
 
 **Venue:** open; the owner decides. `brief-17/TALK.md` names a venue for the talk of Brief 17; nothing says it is also
 this talk's venue.

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" font-family="sans-serif" fill="#000000" role="img">
+<title>Swap and alarm in one drill stream and one control stream</title>
+<rect x="0" y="0" width="960" height="440" fill="#FFFFFF" stroke="none"/>
+<text x="20" y="30" font-size="19" text-anchor="start">Swap and alarm in one drill stream and one control stream</text>
+<text x="20" y="54" font-size="14" text-anchor="start">Source: measured. Synthetic data. Live replay. First finished stream of each kind in the file.</text>
+<text x="20" y="74" font-size="14" text-anchor="start">Positions only: the result file does not hold the path of the CUSUM chart.</text>
+<text x="20" y="155" font-size="14" text-anchor="start">drill stream</text>
+<text x="20" y="173" font-size="11" text-anchor="start">e2e9b41ff69dbe90</text>
+<line x1="130" y1="150" x2="920" y2="150" stroke="#0072B2" stroke-width="6"/>
+<line x1="525" y1="126" x2="525" y2="164" stroke="#000000" stroke-width="2"/>
+<text x="525" y="120" font-size="14" text-anchor="middle">swap after 500</text>
+<text x="130" y="184" font-size="14" text-anchor="start">no alarm; automated after the alarm: 0</text>
+<text x="130" y="202" font-size="14" text-anchor="start">audited up to the alarm or the end: 133, wrong: 17</text>
+<text x="20" y="275" font-size="14" text-anchor="start">control stream</text>
+<text x="20" y="293" font-size="11" text-anchor="start">3c7890cff1033249</text>
+<line x1="130" y1="270" x2="920" y2="270" stroke="#0072B2" stroke-width="6"/>
+<text x="130" y="304" font-size="14" text-anchor="start">no alarm; automated after the alarm: 0</text>
+<text x="130" y="322" font-size="14" text-anchor="start">audited up to the alarm or the end: 132, wrong: 15</text>
+<line x1="130" y1="345" x2="130" y2="350" stroke="#000000" stroke-width="1"/>
+<text x="130" y="368" font-size="14" text-anchor="middle">0</text>
+<line x1="327.5" y1="345" x2="327.5" y2="350" stroke="#000000" stroke-width="1"/>
+<text x="327.5" y="368" font-size="14" text-anchor="middle">250</text>
+<line x1="525" y1="345" x2="525" y2="350" stroke="#000000" stroke-width="1"/>
+<text x="525" y="368" font-size="14" text-anchor="middle">500</text>
+<line x1="722.5" y1="345" x2="722.5" y2="350" stroke="#000000" stroke-width="1"/>
+<text x="722.5" y="368" font-size="14" text-anchor="middle">750</text>
+<line x1="920" y1="345" x2="920" y2="350" stroke="#000000" stroke-width="1"/>
+<text x="920" y="368" font-size="14" text-anchor="middle">1000</text>
+<line x1="130" y1="345" x2="920" y2="345" stroke="#000000" stroke-width="1"/>
+<text x="525" y="390" font-size="14" text-anchor="middle">Position in the stream (decision number)</text>
+<text x="20" y="420" font-size="14" text-anchor="start">Solid blue: before any alarm. Dashed grey: after it. Diamond: alarm. Black tick: swap.</text>
+</svg>
