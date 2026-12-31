@@ -1,0 +1,18 @@
+{
+  "config_hashes": [
+    "7ba79303973c30d69afe931cafcd15a46b6e2f356b72febe3450aea51cf55018"
+  ],
+  "finished": true,
+  "objects": 28,
+  "objects_sha256": "78eb2dbd8ffcda8d146b85d75a76663b841a46e5f724f1ca5ed7fe1c994b187c",
+  "plan_sha256": "bc4320d10b0d03c159b75e8805909b7729a402d54825e03d94edc8ac45bdec47",
+  "prefixes": [
+    "runs/brief-20/b20-20261230T183725Z-51e659fa/"
+  ],
+  "rows": 56,
+  "rows_sha256": "e0ab90941fbaab87a0be66c019dd09e88ed9ad35d688782634dd1b5a04d0fd84",
+  "run_ids": [
+    "b20-20261230T183725Z-51e659fa"
+  ],
+  "suite_id": "b20-agent-smoke"
+}
