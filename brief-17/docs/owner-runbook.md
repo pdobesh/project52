@@ -410,7 +410,8 @@ python brief-17/tools/check_leftovers.py --registry-bucket "rl-ds-registry-$ACCT
   --runs-bucket "rl-ds-runs-$ACCT-eu-north-1" | tr -d '\r' > brief-17/results/detail/b17-leftovers.txt
 ```
 
-Keep the item `alias#live` while Brief 18 needs it. The buckets and the registry table belong to `16-base`;
+The item `alias#live` stayed for the holdout score of Brief 18, which ran on 2026-12-31. The buckets and the
+registry table belong to `16-base`;
 `brief-16/ops/README.md` says how they are emptied before the account closes.
 
 Last, the CI and masking evidence, then the security gate and the commit:
