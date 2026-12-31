@@ -2,7 +2,7 @@
 
 **Title:** Silent wrong answers: checking the code an analysis agent ran, not what it said
 
-**State:** draft. The numbers come from `README.md`; four drills on `local` are not run.
+**State:** draft. The numbers come from `README.md`.
 
 ## Abstract
 
@@ -14,8 +14,8 @@ correct analyses, then on an agent, under a plan tagged beforehand. Silent wrong
 
 ## Three figures
 
-[`tools/figures.py`](tools/figures.py) draws them from committed files (`python tools/figures.py`). The first
-and the second are measured, the third in part.
+[`tools/figures.py`](tools/figures.py) draws them from committed files (`python tools/figures.py`). All three
+are measured.
 
 1. [Share of planted wrong analyses and of correct ones that the layer blocks](docs/figures/fig1-layer.svg),
    full layer beside the generic checks alone, with exact intervals (`results/b20-verifier.ndjson`). Measured.
@@ -23,8 +23,7 @@ and the second are measured, the third in part.
    against `agent_verified`: removed and added, with the lost correct answers beside them
    (`results/b20-agent-contrast.ndjson`). Measured.
 3. [The 13 drills on `local` and `lambda`](docs/figures/fig3-drills.svg): expected and observed, with evidence
-   IDs (`results/detail/drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`). Measured
-   but for the four resource drills on `local`.
+   IDs (`results/detail/drills-local.ndjson`, `drills-local-heavy.ndjson`, `drills-lambda.ndjson`). Measured.
 
 Two supporting figures show how the inputs were built, not what the layer or the agent does:
 
