@@ -270,6 +270,12 @@ Calls counted in `rl-ds-budget`, smoke calls and repeats included: not run.
 
 A failed run or a false alarm stays in its table. Deviations from the plan: `plan/deviations.md`.
 
+- The certificate failed at the first cut-off (13 of 171 automated tasks wrong, p = 0.18): nothing is certified.
+- The second apply of `18-decide` failed after the new code was published, for a missing read right
+  (`DECISIONS.md`).
+- The first attempt at the second holdout start had empty inputs and stopped before any read (`DECISIONS.md`).
+- Offline drill: the alarm fires in 1 of 20 drill streams and in 0 of 20 control streams.
+
 <!-- BEGIN table:acceptance -->
 |Check|Requirement|Status|What is missing|
 |---|---|---|---|

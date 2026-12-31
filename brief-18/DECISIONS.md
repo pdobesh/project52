@@ -1,13 +1,14 @@
 # Decisions of Brief 18
 
-State: implementation before the first live run. Rows are added when something is reviewed, changed or measured.
+State on 2026-12-31: the certificate has run and certified nothing, the holdout was read once, and the drill is not yet
+run live. Rows are added when something is reviewed, changed or measured.
 
 ## What the coding agent wrote
 
 Everything in `brief-18/` except `BRIEF.md`, which is the assignment and stays unchanged: the plan of the work, the
 draft analysis plan, the certificate, the simulation, the decision and audit functions, the stack, the draft of
 `holdout-score.yml`, the tests and these texts. Several agents wrote parts in parallel from one shared list of
-interfaces.
+interfaces. The files under `results/` are written by the tools that measured them, not by hand.
 
 One agent broke the rule on denied commands. A shell command that wrote several files was refused without a reason,
 and the agent wrote `b18_audit/handler.py`, `tools/build_package.sh`, ADR 0002 and `tools/requirements-build.txt`
@@ -30,9 +31,24 @@ Source: `PLAN.md`, "Otevřené otázky", and the shared files.
 | 2026-12-24 | The tag protects the 800 calibration labels that are not golden; Brief 17 reads only the 200 golden ones before it |
 | 2026-12-24 | The name of the helper bucket of the probe |
 | 2026-12-24 | All 10,000 simulated calibrations per scenario stay in the required check |
+| 2026-12-26 | The prompt, the temperature, the limit of the smoke run, the replay pace and the opening batch were approved |
+| 2026-12-29 | ADR 0002 accepted |
+| 2026-12-29 | `18-decide` is applied twice: with the placeholder policy, which escalates everything, and again after the certificate (ADR 0002, `brief-16/DECISIONS.md`) |
+| 2026-12-31 | The owner started the runs of `holdout-score.yml` (below) |
 
-**Not yet reviewed by the owner:** the code, the draft analysis plan and its proposals (`plan/README.md`), the three ADRs,
-the prompt, and the names outside `ds-interfaces-v1.md`.
+**No review by the owner is recorded for:** the code, the proposals in `plan/README.md` that the rows above do not name,
+ADR 0001 and ADR 0003 (both still proposed), and the names outside `ds-interfaces-v1.md`.
+
+## What was measured
+
+| Date | Result | File |
+|---|---|---|
+| 2026-12-30 | Certificate: **nothing certified, escalate everything**. The strictest cut-off automated 171 of 800 tasks with 13 errors (p 0.181, exact upper bound 0.118, target 0.10); the looser five were not tested | `results/certificate-v1.json` |
+| 2026-12-30 | LLM leg, description only: nothing certified | `results/certificate-v1.json` |
+| 2026-12-31 | The one holdout read: the released model alone, 738 of 1,000 correct (95% interval 0.7096 to 0.7650). Nothing was certified, so there is no certificate to contradict | `results/holdout-score-v1.json` |
+| 2026-12-31 | Two denied reads of the labels, a refused second start, no finding of the leak scan | `results/detail/holdout-custody-v1.json` |
+
+Not run live: the shift drill and the live record of a changed model digest.
 
 ## Alternatives rejected
 
@@ -44,13 +60,14 @@ the prompt, and the names outside `ds-interfaces-v1.md`.
 | A learned combination of model, rules and LLM | Needs labels of its own; out of scope in the brief |
 | The policy points to the certificate | The hashes would form a circle; the certificate points to the policy |
 | Fill in the cut-offs in the policy before the certificate | The policy would have two valid hashes; the six cut-offs have a file of their own |
+| One apply of `18-decide`, after the certificate | The owner decided on two applies (2026-12-29) |
 | Predictions of the holdout scored per task in Git | With public inputs a verdict per task gives the label away |
 
 ## Who used which labels
 
 | Labels | Used by | State |
 |---|---|---|
-| 200 golden calibration tasks of `triage-v1` | Brief 17, release gate. Brief 18 uses only their scores | the statement of Brief 17 is not here yet |
+| 200 golden calibration tasks of `triage-v1` | Brief 17, release gate. Brief 18 uses only their scores | `brief-17/DECISIONS.md`: model, rules, p0 and cascade threshold used no calibration labels; checked by the coding agent, not reviewed by the owner |
 | 800 other calibration tasks | Brief 18, `b18_certify/run.py`, once | used once on 2026-12-30 |
 | `calibration` and `test` of `triage-llm-v1` | Brief 18, grading of the live samples | used on 2026-12-29 and 2026-12-30 |
 | Holdout of `triage-v1` | `holdout-score.yml`, once per artefact | read once on 2026-12-31 |
@@ -63,7 +80,7 @@ Differences from the tagged analysis plan are in `plan/deviations.md`.
 
 | No. | Brief | Built or planned | Why |
 |---|---|---|---|
-| 1 | The stack is the first step of session B | It comes after the certificate | The final policy is in the package, so one apply is enough |
+| 1 | The stack is the first step of session B | Planned after the certificate, with one apply; then applied twice | Decision of the owner on 2026-12-29: first with the placeholder policy |
 | 2 | The six cut-offs are numbers in the plan | The plan holds the rule; the numbers are in `policy/cutoffs-v1.json` | The plan is tagged before the first live call, and the golden scores come later |
 | 3 | `run_live.sh` and the CUSUM belong to session B | Written in session A | The live run lies between the sessions |
 | 4 | The probe of the log-probability field is in `brief-18/probe.yaml` | It runs in the suite `b16-probe` | Decision of the owner on model calls of the probe |
@@ -91,6 +108,9 @@ session as `claude-ro`, read-only, after the owner said yes to each on 2026-12-2
 
 ## Failed run: the second apply of `18-decide`
 
+The stack was applied twice. The committed files give no run number for the first apply, the one with the placeholder
+policy.
+
 On 2026-12-31 `apply-18-decide` of `terraform.yml` run 52926862111 (commit 363053f) failed. The new code of
 `rl-ds-decide` was published as version 2 and is live, but the apply part of Brief 18 did not allow
 `lambda:GetFunctionConfiguration` on a function version, which the provider reads while it waits for the publish.
@@ -104,3 +124,9 @@ All of `holdout-score.yml` on 2026-12-31, started by the owner. 52938843274 prin
 52940106963 scored the holdout, the one read. 52941806287 was meant as the second start but had empty hash inputs and
 stopped in the precheck (`input_not_a_hash`, nothing read). 52942776907 was the second start and was refused
 (`already_read`, 0 labels read).
+
+## Change of the replay tool before the live replay
+
+On 2026-12-31, after the plan tag and before the first live replay, `ops/replay.py` was changed to keep
+`policy_sha256`, `plan_sha256`, `taskset_sha256` and `artefact_sha256` of every live record and to count the records
+that carry them: without this B18-C5 had no evidence. Nothing that is estimated or tested changed.
