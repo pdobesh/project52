@@ -133,3 +133,11 @@ stopped in the precheck (`input_not_a_hash`, nothing read). 52942776907 was the 
 On 2026-12-31, after the plan tag and before the first live replay, `ops/replay.py` was changed to keep
 `policy_sha256`, `plan_sha256`, `taskset_sha256` and `artefact_sha256` of every live record and to count the records
 that carry them: without this B18-C5 had no evidence. Nothing that is estimated or tested changed.
+
+## Teardown of `18-decide`
+
+On 2026-12-31 the owner said yes to deleting the sealed holdout labels, deleted the one version of the holdout bucket
+and destroyed the 17 resources of the stack in AWS CloudShell, with the console identity (ADR 0002: no destroy job in
+CI; the owner's computer could not run it). The leftovers check ended with `nothing is left`
+(`results/detail/b18-teardown.txt`). Objects under `rl-ds-runs` and `rl-ds-registry` stay until `16-base` goes. The
+holdout cannot be scored again from that bucket.

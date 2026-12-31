@@ -1,0 +1,32 @@
+Teardown of 18-decide on 2026-12-31, run by the owner in AWS CloudShell with the console identity.
+The lines below are the tools' output as the owner pasted it into the session; nothing else was copied.
+The session assembled this file from that paste and added the section headings; the terraform output is abridged to
+its plan line and its completion line.
+
+== brief-18/tools/teardown.sh --delete-all-versions-of holdout
+holdout bucket: 1 versions, 0 delete markers
+This cannot be undone. To go on, type: delete 1
+delete 1
+The holdout bucket is empty. Next: the local destroy, see ADR 0002.
+
+== terraform destroy of brief-18/infra/18-decide
+Plan: 0 to add, 0 to change, 17 to destroy.
+Destroy complete! Resources: 17 destroyed.
+
+== brief-18/tools/check_leftovers.py
+function rl-ds-decide: not found
+function rl-ds-audit: not found
+rule rl-ds-audit: not found
+alarm rl-ds-decide-audit: not found
+parameter /rl/ds/cascade/mode: not found
+table rl-ds-holdout-reads: not found
+table rl-ds-escalations: not found
+log group of rl-ds-decide: not found
+log group of rl-ds-audit: not found
+holdout bucket: not found
+probe bucket b18: not found
+rl-ds-runs decisions/: 4129 objects, goes with 16-base
+rl-ds-runs audit/: 872 objects, goes with 16-base
+rl-ds-runs holdout-scores/: 1 objects, goes with 16-base
+rl-ds-registry packages/18-decide/: 3 objects, goes with 16-base
+nothing is left

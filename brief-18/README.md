@@ -2,7 +2,7 @@
 
 Brief 18 of the lab series. **State on 2026-12-31: the certificate certified nothing, so every task is escalated. The holdout was read once
 and a second start was refused. In the drill the alarm fired in 1 of 20 streams with swapped
-labels.** A block that says "Not run" is a result that does not exist yet.
+labels. The stack `18-decide` was destroyed the same day.** A block that says "Not run" is a result that does not exist yet.
 
 ## 1. Problem
 
