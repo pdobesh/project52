@@ -17,7 +17,7 @@ only when the owner said so.
 |ADR 0002, jobs that may ask for an ID token|accepted on 2026-12-25, with the known limit on build steps; the two rows of `model-release.yml` on 2026-12-26|
 |Holdout seed of at least 128 bits|the generator refuses a shorter one|
 |`evalruns-v1` without Brief 10|frozen now, Brief 10 later|
-|Prompt B differs from A by one explaining block|the prompt texts still need approval|
+|Prompt B differs from A by one explaining block|the texts were approved on 2026-12-28, see below|
 |Grid levels of the simulation|`sim/README.md`|
 |Order of live runs; a shared queue module|`contracts/live-call-contract-v1.md`|
 |Probe wave 2 of 2026-12-28 ran in AWS CloudShell under the owner's console identity, not under `rl-ds-operator`, because the local connection could not be used|a deviation from the plan. Consequence: `b17-if-none-match` was refused by the writer rule of the registry bucket and says nothing about the conditional write; `p5-lambda-package` had no package uploaded|
@@ -34,20 +34,19 @@ only when the owner said so.
 |Destroy of `19-monitor` through `terraform.yml` (2026-12-30)|the owner approved adding it to `destroy_stack`, with the approval in `ds` and the saved plan. `stack.sh` lists it as retired, so a later run does not create it again|
 |Destroy of `17-serve` the same way (2026-12-31)|the owner approved adding it, also retired; asked for by Brief 17|
 |`18-decide` retired in `stack.sh` (2026-12-31)|approved by the owner before the removal by hand. The README asked for `18-decide` before `17-serve`; `17-serve` went first by oversight, without effect: `rl-ds-decide` does not call its functions|
+|`16-base` and its two buckets stay until April 2027 (2026-12-31)|Git holds the results with checksums, but the raw records of single calls, drills and decisions exist only in the bucket `runs`. The account closes on 9 May 2027|
+|Rules of the simulation: 0.93 with its Monte Carlo error, the ranges of the claims, the control that looks after every task|accepted as built on 2026-12-31; `sim/README.md`|
+|Form of the package variable in `terraform.yml`, the registry sort key `item_id`, `tf-admin` for teardown|accepted as built on 2026-12-31; `ops/README.md`|
+|Names `run.json`, `finished.json`, `EVALQ_*`, `sim-result/v1`|accepted as built on 2026-12-31; `contracts/`|
+|`docs/site/` outside `brief-16/`|accepted on 2026-12-31; `site/build.py`|
+|A probe bucket with a digit in its name, for the operator only (Brief 18)|confirmed on 2026-12-31, after the probe had run: the answer of 2026-12-25 had been read as a yes|
+|A side record per attempt for Brief 20, and its detail files lost with the runner|closed on 2026-12-31 without a change of the queue: Brief 20 is finished|
+|More deny patterns in `.claude/settings.json` for owner-only tools of Brief 18|not added (2026-12-31): the stack is gone|
+|Build steps in jobs that may ask for a token|stays an accepted known limit (2026-12-31); the full fix needs a pinned artifact action that the lab settings do not list; ADR 0002|
 
 ## Open, waiting for the owner
 
-|Question|Where|
-|---|---|
-|The 0.93 rule with its Monte Carlo error, the ranges of the claims, the control that looks after every task|`sim/README.md`|
-|Form of the package variable in `terraform.yml`; the registry sort key `item_id`; `tf-admin` for teardown|`ops/README.md`|
-|New names: `run.json`, `finished.json`, `EVALQ_*`, `sim-result/v1`|`contracts/`|
-|`docs/site/` lies outside `brief-16/`|`site/build.py`|
-|A side record per attempt for Brief 20 (a new queue call and a change of `pull_results`), outside the plan of Brief 16|`evalqueue/`|
-|A probe bucket with a digit in its name, for the operator only (Brief 18): asked on 2026-12-25; the answer "continue to finish the brief" was taken as a yes and needs confirmation|Brief 18|
-|Reported by Brief 20, needed before its live run: the detail files (`brief-20/results/detail/*.ndjson`) written inside `evals-live.yml` are lost with the runner, because the workflow uploads nothing and `Queue.save_detail` takes only the suite `probe` (see the side record above)|`evalqueue/`, `evals-live.yml`|
-|`.claude/settings.json` deny patterns for owner-only tools (`teardown.sh`, `check_denied_read`), proposed by Brief 18|`.claude/`|
-|Build steps run in jobs that may ask for a token. Accepted as a known limit; the full fix needs a pinned artifact action that the lab settings do not list|ADR 0002|
+Nothing about the measurement or the stacks. The venue of the talk is not chosen (`TALK.md`).
 
 ## Closed without a decision of the owner
 

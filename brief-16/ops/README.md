@@ -70,6 +70,20 @@ part C, says. A retired stack gets no more changes from `terraform.yml`, also wh
 
 Before the account closes on 9 May 2027. Everything here is final.
 
+Planned for April 2027 (`DECISIONS.md`). If the owner's computer cannot reach AWS, do it in AWS CloudShell, signed in to
+the console with the owner's admin role, never as root. Start from a new clone, because CloudShell deletes a home folder that was not used for 120 days:
+
+```bash
+git clone https://github.com/pdobesh/project52.git ~/p52-teardown && cd ~/p52-teardown
+export AWS_CLI=aws TF_DATA_DIR=/tmp/tf-16-base   # the home folder holds 1 GB, too little for the provider
+```
+
+Then run the commands below without `WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin` and without `cd /mnt/c/pokusy/project52`,
+with `terraform` for `terraform.exe` and `aws` for `aws.exe`. Terraform has the version in `.terraform-version`, with its
+published SHA-256 checked. For the bootstrap set `TF_DATA_DIR=/tmp/tf-bootstrap`, and write its `backend.hcl` and
+`terraform.tfvars` (with `owner_operator_arns`) from the examples: the clone has neither. These files hold the account ID,
+so never commit them, and at the end remove the clone: `rm -rf ~/p52-teardown`.
+
 1. Every result from `rl-ds-runs` is in Git and its SHA-256 matches. The site is built and merged.
 2. The other stacks are gone, by the teardown of their brief: `19-monitor` and `20-sandbox` at any time after their
    drills, `17-serve` and `18-decide` in any order: `rl-ds-decide` does not call the functions of `17-serve`.

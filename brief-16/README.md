@@ -1,12 +1,13 @@
 # Brief 16: evaluation science for agents and models
 
-State on 2026-12-29:
+State on 2026-12-31:
 
-- The bootstrap roles and the base stack are applied. Two waves of probe calls ran
+- The bootstrap roles and the base stack are applied. They stay up until April 2027, so that the raw records of the live
+  runs can still be checked against the results in Git. The stacks of Briefs 17 to 20 are removed. Two waves of probe calls ran
   (`handover/probe/wave-1-2026-12-26.json`, `wave-2-2026-12-28.json`).
 - The analysis plan is tagged (`plan-b16-v1`). The pilot, the primary comparison and the A/A run are done
   (`results/`): **prompt B did not beat prompt A** (93 of 160 tasks each, decision `no_difference`).
-- The holdout split of `triage-v1` is frozen (2026-12-28) and not scored.
+- The holdout split of `triage-v1` is frozen (2026-12-28). Brief 18 read it once (`brief-18/`); nothing here scored it.
 - The full simulation grid is committed (`sim/results/full-grid.ndjson`).
 
 ## Problem
@@ -36,7 +37,7 @@ are the share of tasks on which the two configurations disagree. Exact calculati
 
 For a gain of 10 points at 100 tasks and one trial per task the power is 0.44 at a disagreement of 0.25
 (0.54 at 0.2, 0.37 at 0.3, 0.33 at 0.35). The brief expects three trials per task to lift it to between 0.64
-and 0.90; that is not verified yet and depends on what the pilot measures.
+and 0.90; the pilot does not support that (see Live comparison).
 
 The primary comparison, its stopping rule and its limits are in `plan/analysis-plan-v1.yaml`. It was tagged
 as `plan-b16-v1` before the first call of the pilot. At the design point (A 0.60, B 0.75, disagreement 0.35, an assumption of the brief) an exact calculation and a simulation (`plan/stopping_oc.py`) give a
@@ -147,7 +148,9 @@ memory).
 - Nothing about users, traffic or production. The data is synthetic.
 - Prompt B explains the measurements in a way close to how the generator makes them. Even so it did not help here,
   and the finding holds for this synthetic set only.
-- The rights of the roles in the account are not tested beyond what the runs used.
+- The rights of the roles were compared with the templates once (`handover/bootstrap-check-2026-12-29.txt`), not watched
+  over time.
+- No call over the cap was refused on AWS: that is covered by tests with a fake only.
 - The holdout is frozen and not scored by anything here.
 - The quotas and service lists of the probe wave are one reading of one day.
 
