@@ -1,0 +1,40 @@
+{
+    "Item": {
+        "alarm_at": {
+            "NULL": true
+        },
+        "artefact_sha256": {
+            "S": "98b1c496240922d7e66c01f7e2607cd935e48b12d8977f11b22bd4e0c1bbd58d"
+        },
+        "model_id": {
+            "S": "triage-clf"
+        },
+        "previous_artefact_sha256": {
+            "S": "a08fc872c6a6959a118fb403803e9e2c9b218cfcffde0bad3c5f8667c2d3ff2c"
+        },
+        "previous_version": {
+            "S": "1"
+        },
+        "revision": {
+            "N": "45"
+        },
+        "rolled_back_at": {
+            "NULL": true
+        },
+        "run_id": {
+            "S": "b17-20261230T172350Z-5ed7d08f"
+        },
+        "state": {
+            "S": "live"
+        },
+        "updated_at": {
+            "S": "2026-12-30T19:30:47Z"
+        },
+        "version": {
+            "S": "3"
+        },
+        "item_id": {
+            "S": "alias#live"
+        }
+    }
+}

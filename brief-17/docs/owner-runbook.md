@@ -304,7 +304,7 @@ switch but not read it. Download both files to `brief-17/results/detail/`.
 
 ## 9. Rollback drill
 
-About two and a half hours (estimate); one approval.
+Done on 2026-12-30 in 2 h 33 min, with one approval after the first quarter of an hour. To repeat it:
 
 ```bash
 gh.exe workflow run model-release.yml --ref main -f mode=drill
@@ -315,7 +315,9 @@ checked against the stored results. After a stop, start a new drill. The stopped
 `release-log/`. Download it too and record it, so that the README names it:
 `python3 brief-17/tools/write_drill_results.py --stopped ../b17-release-log/<run_id>`.
 A stopped drill is downloaded with the same command as the finished one. The run ID is printed by the
-job as `drill_set: b17-...`:
+job as `drill_set: b17-...`. The two AWS commands only read. On 2026-12-30 the agent session ran the same reads
+as `claude-ro` after the owner agreed to the download; in CloudShell use the form of "Where the operator steps
+run":
 
 ```bash
 DRILL=<run_id of the finished drill>
@@ -335,7 +337,8 @@ The last file must name the artefact of `handover/predictions-v1.ndjson` in stat
 
 Download the released `model.onnx` outside the repository; `score_offline.py` refuses another hash than
 the released one. `oof.jsonl` and the release log come from section 7. Without a scoreboard run leave out
-`--llm`; the README then shows no LLM rows.
+`--llm`; the README then shows no LLM rows. Both tools check the tag `plan-b17-v1`, so in WSL they need a
+clone made there: Git in WSL cannot follow a worktree made by Git for Windows.
 
 ```bash
 RUN=<run_id of the release>
@@ -350,9 +353,10 @@ cd ..
 ```
 
 `cost.py` needs measured numbers, taken before the destroy: the mean billed duration from the `REPORT`
-lines of `/aws/lambda/rl-ds-model` (`<ms>`; `rl-ds-operator` may not read these lines, so `tf-admin`, a
-read), stored bytes of the bucket prefixes (`<n>`, first number), bytes of the log groups (second
-number), and the storage and log prices of `eu-north-1` from the price pages.
+lines of `/aws/lambda/rl-ds-model` (`<ms>`; `rl-ds-operator` may not read these lines, `claude-ro` may),
+only for the time of the release run, because the drill has versions that wait on purpose; stored bytes of the bucket prefixes (`<n>`, first number), bytes of the log groups (second
+number), and the storage and log prices of `eu-north-1` from the price pages. `storedBytes` of a log group
+lags behind; after a busy day take the sum of the metric `IncomingBytes` (`AWS/Logs`) instead.
 
 ```bash
 WSLENV=AWS_PROFILE AWS_PROFILE=tf-admin aws.exe logs filter-log-events --region eu-north-1 \

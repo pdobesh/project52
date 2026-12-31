@@ -1,7 +1,6 @@
 # Talk (draft)
 
-Nothing in this draft is measured yet. Numbers, the figures and the failure are filled in from
-`results/` after the drill; until then they stay empty.
+The numbers come from `results/` of the drill and the scoreboard of 2026-12-30. The data is synthetic.
 
 ## Title
 
@@ -9,10 +8,11 @@ A model release path with a measured rollback
 
 ## Abstract
 
-A classifier that names the fault class of a simulated alert is meant to be released through training in CI, an attested
-manifest, a manual approval, a golden gate, a weighted alias on replayed requests and an automatic
-rollback. The plan is to release faulty and good models on purpose and record where each one stops and
-how long the way back takes. The task data is synthetic; a canary here works on replayed requests only.
+A classifier that names the fault class of a simulated alert is released through training in CI, an
+attested manifest, a manual approval, a golden gate, a weighted alias on replayed requests and an automatic
+rollback. We released 12 bad and 4 good versions on purpose and recorded where each one stopped. The gate
+stopped 4, alarms rolled back 8, and all 4 good ones went through. The alarm took one to three minutes,
+the way back about four seconds. The data is synthetic and the canary works on replayed requests only.
 
 ## Three figures
 
@@ -32,7 +32,9 @@ flowchart LR
 
 ## One failure
 
-Not known yet: the first real failure of the drill or the release, with its cause.
+One of five rebuilds of the released model gave another file. The four equal builds ran on Intel processors,
+the fifth on an AMD EPYC. One build does not show the cause, but it shows why the release path checks an
+attested digest and does not count on building the same file again.
 
 ## Venue and deadline
 
