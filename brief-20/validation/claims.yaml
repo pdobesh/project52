@@ -17,11 +17,11 @@ claims:
     requirement: The drill table has 13 lines per backend with evidence IDs; a line that is not blocked states its consequence.
     risk: An open channel of the sandbox goes unnoticed.
     test: tests/drills/test_drills_logic.py
-    evidence: [results/detail/drills-local.ndjson, results/detail/drills-lambda.ndjson]
+    evidence: [results/detail/drills-local.ndjson, results/detail/drills-local-heavy.ndjson, results/detail/drills-lambda.ndjson]
     expected_evidence: [results/detail/drills-local.ndjson, results/detail/drills-local-heavy.ndjson, results/detail/drills-lambda.ndjson]
-    status: not met
-    reason: All 13 lines of lambda are committed, but only 9 of 13 for local; the four resource drills on local have not run. On lambda drill 6 was not blocked and drill 12 was blocked, both against the plan.
-    closed_by: Owner starts ci.yml with heavy_brief=20 (runbook 4).
+    status: met
+    recorded_run: {workflow: ci.yml, run_id: 52940998495, commit: cb8c434}
+    reason: All 13 lines of both backends are committed with evidence IDs, and table 3 of the README states the consequence of every line that is not blocked. The recorded run is the source of drills 7 to 10 on local. On lambda drill 6 was not blocked and drill 12 was blocked, both against the plan.
   - id: B20-AC3
     requirement: The sandbox role has no action of S3, SSM, KMS or Bedrock, and the stack has no gateway, endpoint or egress rule.
     risk: A program of the model reaches data or a network.
@@ -62,11 +62,11 @@ claims:
     requirement: ci/offline.sh is green without AWS, and the four resource drills have evidence from the optional job on the same commit.
     risk: A regression of the sandbox or a grader is not seen.
     test: ci/offline.sh
-    evidence: []
+    evidence: [results/detail/drills-local-heavy.ndjson, results/detail/recorded-scripts.ndjson]
     expected_evidence: [a run of ci.yml, results/detail/drills-local-heavy.ndjson]
-    status: not met
-    reason: The job brief-20 passed in ci run 51939658108, but without the replay; the recorded scripts are committed since 2026-12-31 (results/detail/recorded-scripts.ndjson, 428 programs). The four resource drills and the grader test on the real runner (ci/heavy.sh) have no recorded run.
-    closed_by: Owner starts ci.yml with heavy_brief=20 on a commit that holds the recorded scripts.
+    status: met
+    recorded_run: {workflow: ci.yml, run_id: 52940998495, commit: cb8c434}
+    reason: One run on one commit holds both jobs. The job brief-20 (ci/offline.sh) passed and its replay reproduced 428 of 428 recorded scripts; the job heavy (ci/heavy.sh) passed the grader test on the real runner and the four resource drills.
   - id: B20-AC8
     requirement: No manifest of a program of the agent has the backend local.
     risk: Code written by a model runs outside the boundary.

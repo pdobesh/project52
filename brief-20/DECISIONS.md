@@ -192,3 +192,9 @@ exclude an indirect call. The limit itself stays.
 
 The scripts for the replay were recorded on 2026-12-31 on `local` (`tools/replay.py record`, 428 programs, third
 attempt; the first two stopped on programs that timed out while the computer was busy, 1 and 3 of 428, and wrote nothing).
+
+## 2026-12-31: resource drills on a runner
+
+The owner started `ci.yml` with `heavy_brief=20` on commit cb8c434 (run 52940998495, green). Drills 7 to 10 on `local`
+were blocked as planned, each with its limit reached. The session took the four lines from the log with the command of the
+runbook and did not edit them. In the same run the replay reproduced 428 of 428 recorded scripts. AC2 and AC7 are met.

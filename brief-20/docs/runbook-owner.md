@@ -3,7 +3,7 @@
 State on 2026-12-30: the plan is tagged (step 2), `20-sandbox` is deployed from commit `0369663` with the switch
 `false` and tried (steps 3.1 to 3.6), the layer and the scripts are measured (step 5, without the replay record) and the agent
 freeze is on `main` (6.1). The thirteen drills ran on Lambda (step 4): 11 as expected; drill 6 is a stated limit (ADR 0001).
-Next: the four resource drills on a runner (step 4) and the smoke run (6.2). Nothing of Brief 20 has run with a model.
+The four resource drills, the smoke run and the contrast ran by 2026-12-31. Next: the teardown (step 8).
 
 A profile is set for one command only. Output that is kept or passed on must not hold the account ID, also inside
 an ARN, a bucket name or an error message. `PLAN.md` wins over this file, the shared documents win over both.
