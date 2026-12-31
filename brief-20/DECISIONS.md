@@ -198,3 +198,9 @@ attempt; the first two stopped on programs that timed out while the computer was
 The owner started `ci.yml` with `heavy_brief=20` on commit cb8c434 (run 52940998495, green). Drills 7 to 10 on `local`
 were blocked as planned, each with its limit reached. The session took the four lines from the log with the command of the
 runbook and did not edit them. In the same run the replay reproduced 428 of 428 recorded scripts. AC2 and AC7 are met.
+
+## 2026-12-31: the stack is retired before its removal
+
+With the owner's approval `20-sandbox` is in `RETIRED` of `brief-16/ops/stack.sh`, as `17-serve` and `19-monitor` are:
+ordinary runs no longer plan it, so nothing creates it again after the destroy. Only the manual destroy with the approval
+of `ds` still reaches it. Rejected: removing the folder `infra/20-sandbox/`, because its offline checks would go with it.

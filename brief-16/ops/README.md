@@ -61,8 +61,7 @@ Brief 17 are on `main`. The item `alias#live` and the buckets belong to `16-base
    Lambda may need 20 minutes for its network interfaces.
 5. Run the leftover check above.
 
-The next run on `main` plans to create the stack again, as long as `brief-20/infra/20-sandbox/` is in Git. Reject that
-apply, or remove the folder by a pull request, but only after the destroy.
+`20-sandbox` is retired in `stack.sh` as well: no later run plans it, although `brief-20/infra/20-sandbox/` stays in Git.
 
 ## Teardown, only by the owner
 

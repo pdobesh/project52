@@ -129,6 +129,10 @@ A later change is a new plan version and a row in `plan/deviations.md`.
 
 ## 3. Deploy `20-sandbox` (manual test 2: go)
 
+**History since 2026-12-31:** `20-sandbox` is retired in `brief-16/ops/stack.sh`. No ordinary run of `terraform.yml` offers
+or updates it any more, so the steps of this section, 3.7 included, no longer work as written. A new deployment needs a
+pull request that takes the stack out of `RETIRED`.
+
 **What deployment 1 needs:** the room for one more VPC (check above), the bootstrap (step 1), `16-base` applied
 and the profile `rl-ds-operator` in CloudShell (see "Where the commands run").
 The frozen set is already on `main`. The stack folder is on `main` too, so
@@ -459,7 +463,6 @@ cd /mnt/c/pokusy/project52
 WSLENV=AWS_PROFILE AWS_PROFILE=default bash brief-20/tools/teardown.sh after
 ```
 
-The next run on `main` plans to create the stack again while `brief-20/infra/20-sandbox/` is in Git: reject it,
-or remove the folder by a pull request after the destroy. Keep the masked list as
+The stack is retired in `brief-16/ops/stack.sh`, so no later run on `main` creates it again; its folder stays in Git. Keep the masked list as
 `brief-20/results/detail/leftovers.txt`, also when it is empty. Object versions are deleted only by you, with
 the teardown of `16-base`.
