@@ -4,7 +4,7 @@
 #   bash brief-16/ops/stack.sh deployed          the stacks that exist, as a JSON list
 #   bash brief-16/ops/stack.sh folder <stack>    its folder
 #   bash brief-16/ops/stack.sh init|plan|apply <stack>
-#   bash brief-16/ops/stack.sh plan-destroy 20-sandbox   a saved plan that removes the stack; `apply` runs it
+#   bash brief-16/ops/stack.sh plan-destroy <stack>  17-serve, 19-monitor or 20-sandbox: a saved plan that removes it
 #
 # init, plan and apply write to $RUNNER_TEMP/tf.log, because the output holds the account ID. The workflow shows that
 # file through tools/mask.py.
@@ -14,8 +14,10 @@ root="${STACKS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
 # In the order of deployment. The bootstrap is not here on purpose: only the owner applies it, from the own machine.
 readonly STACKS="16-base 17-serve 18-decide 19-monitor 20-sandbox"
-# The owner allowed this one only. 16-base holds the results of everybody and is removed by hand (README.md).
-readonly DESTROYABLE="20-sandbox"
+# The owner allowed these only. 16-base holds the results of everybody and is removed by hand (README.md).
+readonly DESTROYABLE="17-serve 19-monitor 20-sandbox"
+# Finished for good: an ordinary plan has no changes, so a later run does not create the stack again.
+readonly RETIRED="17-serve 19-monitor"
 
 fail() {
   echo "stack.sh: $*" >&2
@@ -52,7 +54,13 @@ init() {
 plan() { # $1: stack, $2: -destroy or nothing
   local code=0
   local -a inputs=()
-  if [ -n "${2:-}" ]; then inputs+=("$2"); fi
+  if [ -n "${2:-}" ]; then
+    inputs+=("$2")
+  elif [[ " $RETIRED " == *" $1 "* ]]; then
+    echo "$1 is retired: no plan" | tee -a "$RUNNER_TEMP/tf.log"
+    echo "changes=false" >> "$GITHUB_OUTPUT"
+    return 0
+  fi
   if [ -f "$RUNNER_TEMP/packages.tfvars.json" ]; then inputs+=(-var-file="$RUNNER_TEMP/packages.tfvars.json"); fi
   terraform -chdir="$root/$(folder_of "$1")" plan -input=false -no-color -lock=false -detailed-exitcode \
     "${inputs[@]}" -out="$RUNNER_TEMP/tfplan" >> "$RUNNER_TEMP/tf.log" 2>&1 || code=$?
@@ -64,7 +72,7 @@ plan() { # $1: stack, $2: -destroy or nothing
 }
 
 plan_destroy() {
-  [ "$1" = "$DESTROYABLE" ] || fail "only $DESTROYABLE may be destroyed here"
+  [[ " $DESTROYABLE " == *" $1 "* ]] || fail "only $DESTROYABLE may be destroyed here"
   plan "$1" -destroy
 }
 

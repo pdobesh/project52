@@ -29,6 +29,10 @@ Only these jobs have `id-token: write`. Every one of them sets it on the job; th
 |`terraform.yml`|`claims-ds`|`rl-ds-ci-apply`|`environment:ds`|prints the claims of a token of the environment `ds`, started by hand; changes nothing|
 |`terraform.yml`|`destroy-plan-20-sandbox`|`rl-ds-ci-plan`|`ref:refs/heads/main`|plans the removal of the stack `20-sandbox` and keeps the plan, started by hand only|
 |`terraform.yml`|`destroy-20-sandbox`|`rl-ds-ci-apply`|`environment:ds`|removes what that saved plan names, after the approval; no other stack|
+|`terraform.yml`|`destroy-plan-17-serve`|`rl-ds-ci-plan`|`ref:refs/heads/main`|the same for the stack `17-serve`|
+|`terraform.yml`|`destroy-17-serve`|`rl-ds-ci-apply`|`environment:ds`|the same for the stack `17-serve`|
+|`terraform.yml`|`destroy-plan-19-monitor`|`rl-ds-ci-plan`|`ref:refs/heads/main`|the same for the stack `19-monitor`|
+|`terraform.yml`|`destroy-19-monitor`|`rl-ds-ci-apply`|`environment:ds`|the same for the stack `19-monitor`|
 |`terraform.yml`|`denied-read-18`|`rl-ds-ci-apply`|`environment:ds`|tries to read one byte of the holdout labels and expects the refusal of the bucket policy, started by hand only; changes nothing|
 |`evals-live.yml`|`evals-live`|`rl-ds-ci-eval`|`ref:refs/heads/main`|calls Nova Lite, holds the lease, counts the budget, writes `runs/`|
 |`model-release.yml`|`train`|`rl-ds-ci-train`|`ref:refs/heads/main`|writes snapshots, models and version items, started by hand only|
@@ -46,7 +50,7 @@ Rules that go with the table:
   `pull-requests: write`; neither is combined with a role.
 - A pull request from a fork gets no role. No workflow uses `pull_request_target`, and none of these files may offer
   `workflow_call`.
-- The apply jobs, `destroy-20-sandbox` and `claims-ds` run in the environment `ds`: the owner approves, only `main`, no admin bypass.
+- The apply jobs, `destroy-17-serve`, `destroy-19-monitor`, `destroy-20-sandbox` and `claims-ds` run in the environment `ds`: the owner approves, only `main`, no admin bypass.
 
 The two rows of `model-release.yml` (17) were accepted by the owner on 2026-12-26.
 

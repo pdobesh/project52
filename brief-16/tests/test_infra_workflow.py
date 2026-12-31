@@ -19,6 +19,7 @@ TEXT = (ROOT / ".github/workflows/terraform.yml").read_text(encoding="utf-8")
 WORKFLOW = yaml.safe_load(TEXT)
 JOBS = WORKFLOW["jobs"]
 STACKS = ["16-base", "17-serve", "18-decide", "19-monitor", "20-sandbox"]
+DESTROYABLE = ["17-serve", "19-monitor", "20-sandbox"]
 FAKE_ACCOUNT = "0" * 12
 
 
@@ -40,7 +41,7 @@ def commands(job):
 
 
 def test_every_stack_has_its_two_jobs():
-    extra = {"build", "comment", "claims-ds", "denied-read-18", "destroy-plan-20-sandbox", "destroy-20-sandbox"}
+    extra = {"build", "comment", "claims-ds", "denied-read-18"} | DESTROY
     assert set(JOBS) == extra | {f"{kind}-{s}" for kind in ("plan", "apply") for s in STACKS}
     assert " ".join(STACKS) in (BRIEF / "ops/stack.sh").read_text(encoding="utf-8")
     for stack in STACKS:
@@ -116,12 +117,12 @@ def test_the_bootstrap_is_not_a_stack():
     assert done.returncode == 1 and "unknown stack" in done.stderr
 
 
-# The way to destroy 20-sandbox. The conditions of the jobs are evaluated, so a planted fault shows as a job that runs.
+# The way to destroy a stack. The conditions of the jobs are evaluated, so a planted fault shows as a job that runs.
 
 
 MAIN = "refs/heads/main"
 ORDINARY = {f"{kind}-{stack}" for kind in ("plan", "apply") for stack in STACKS}
-DESTROY = {"destroy-plan-20-sandbox", "destroy-20-sandbox"}
+DESTROY = {f"{kind}-{stack}" for kind in ("destroy-plan", "destroy") for stack in DESTROYABLE}
 
 
 def value_of(expression, context):
@@ -169,23 +170,24 @@ def needs_of(job):
 
 
 def destroy_findings(workflow):
-    """What would let something be destroyed without the owner, or something else than 20-sandbox."""
+    """What would let something be destroyed without the owner, or something else than DESTROYABLE."""
     found = []
     choice = workflow[True]["workflow_dispatch"]["inputs"]["destroy_stack"]
-    if (choice["type"], choice["options"], choice["default"]) != ("choice", ["none", "20-sandbox"], "none"):
-        found.append("the input offers something else than 20-sandbox")
+    if (choice["type"], choice["options"], choice["default"]) != ("choice", ["none", *DESTROYABLE], "none"):
+        found.append("the input offers something else")
     destroying = set()
     for name, job in workflow["jobs"].items():
         text = json.dumps(job)
         if "plan-destroy" in text or name.startswith("destroy-") or "needs.destroy-plan" in text:
             destroying.add(name)
-            if job["env"].get("STACK") != "20-sandbox":
+            stack = name.removeprefix("destroy-").removeprefix("plan-")
+            if stack not in DESTROYABLE or job["env"].get("STACK") != stack:
                 found.append(f"{name}: another stack")
             applies = "stack.sh apply" in text or "rl-ds-ci-apply" in text
             if applies and job.get("environment") != "ds":
                 found.append(f"{name}: no approval")
             if applies and not (0 < text.find("plan_store.py get") < text.find("stack.sh apply")
-                                and "needs.destroy-plan-20-sandbox.outputs.plan_sha256" in text):
+                                and f"needs.destroy-plan-{stack}.outputs.plan_sha256" in text):
                 found.append(f"{name}: not the approved plan")
         if re.search(r"terraform\S*\s[^\"]*destroy|inputs\.", json.dumps(job.get("steps"))):
             found.append(f"{name}: a destroy or an input in a step")
@@ -193,6 +195,7 @@ def destroy_findings(workflow):
             ("workflow_dispatch", MAIN, {"destroy_stack": "none"}),
             ("workflow_dispatch", "refs/heads/other", {"destroy_stack": "20-sandbox"}),
             ("workflow_dispatch", MAIN, {"destroy_stack": "16-base"}),
+            ("workflow_dispatch", "refs/heads/other", {"destroy_stack": "19-monitor"}),
             # An input cannot come with these events; the conditions must not rely on it.
             ("push", MAIN, {"destroy_stack": "20-sandbox"}),
             ("pull_request", "refs/pull/1/merge", {"destroy_stack": "20-sandbox"})]
@@ -225,7 +228,9 @@ def test_the_denied_read_runs_alone_and_only_from_main():
 
 
 def test_a_destroy_runs_alone():
-    assert jobs_that_run("workflow_dispatch", claims_only=False, destroy_stack="20-sandbox") == DESTROY | {"build"}
+    for stack in DESTROYABLE:
+        jobs = {f"destroy-plan-{stack}", f"destroy-{stack}", "build"}
+        assert jobs_that_run("workflow_dispatch", claims_only=False, destroy_stack=stack) == jobs
     assert jobs_that_run("workflow_dispatch", claims_only=False, destroy_stack="16-base") == {"build"}
 
 
@@ -272,7 +277,8 @@ def plant_other_event_and_branch(w):
 
 def plant_any_value(w):
     for name in DESTROY:
-        without(w["jobs"][name], "inputs.destroy_stack == '20-sandbox'", "inputs.destroy_stack != 'none'")
+        stack = w["jobs"][name]["env"]["STACK"]
+        without(w["jobs"][name], f"inputs.destroy_stack == '{stack}'", "inputs.destroy_stack != 'none'")
 
 
 def plant_input_in_a_script(w):
@@ -342,9 +348,9 @@ def test_a_failed_plan_gives_no_output(runner):
     assert done.returncode == 1 and not (runner.folder / "output").exists()
 
 
-def test_only_the_sandbox_gets_a_destroy_plan(runner):
+def test_only_the_listed_stacks_get_a_destroy_plan(runner):
     done = runner("plan-destroy", "16-base", code=2)
-    assert done.returncode == 1 and "only 20-sandbox" in done.stderr
+    assert done.returncode == 1 and "only 17-serve 19-monitor 20-sandbox" in done.stderr
     assert not (runner.folder / "calls.txt").exists()
     folder = runner.folder / "root/brief-20/infra/20-sandbox"
     folder.mkdir(parents=True)
@@ -352,6 +358,19 @@ def test_only_the_sandbox_gets_a_destroy_plan(runner):
     assert runner("plan-destroy", "20-sandbox", code=2).returncode == 0
     assert " -destroy " in (runner.folder / "calls.txt").read_text()
     assert runner("plan-destroy", "bootstrap").returncode == 1
+
+
+@pytest.mark.parametrize("stack", ["17-serve", "19-monitor"])
+def test_a_retired_stack_is_not_planned_again_but_can_be_destroyed(runner, stack):
+    folder = runner.folder / f"root/brief-{stack[:2]}/infra/{stack}"
+    folder.mkdir(parents=True)
+    (folder / "main.tf").write_text("", encoding="utf-8")
+    done = runner("plan", stack, code=2)
+    assert done.returncode == 0 and "retired" in done.stdout
+    assert (runner.folder / "output").read_text() == "changes=false\n"
+    assert not (runner.folder / "calls.txt").exists()
+    assert runner("plan-destroy", stack, code=2).returncode == 0
+    assert " -destroy " in (runner.folder / "calls.txt").read_text()
 
 
 def test_an_ordinary_plan_destroys_nothing(runner):
