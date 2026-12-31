@@ -441,6 +441,61 @@ PYTHON=~/.venvs/b18/bin/python bash ci/offline.sh
 
 ## Part C: teardown
 
+**From AWS CloudShell** (`eu-north-1`), if the owner's computer cannot run steps 24 to 26: the same steps with the
+console identity, that is with no `AWS_PROFILE`. Not run yet. Preconditions: the evidence of the live replay and
+`results/holdout-score-v1.json` are in `main`, and `18-decide` is in `RETIRED` of `brief-16/ops/stack.sh`, otherwise
+the next push plans the stack again. Do not paste any output of step 25 (plan or errors): it holds the account ID.
+
+Step 24, empty the holdout bucket. First the checks:
+
+```bash
+cd ~/p18 && git checkout -q main && git pull --ff-only
+grep -q '^readonly RETIRED=.*18-decide' brief-16/ops/stack.sh && echo retired
+sudo dnf install -y python3.12
+AWS_CLI=aws python3.12 brief-18/tools/check_leftovers.py --before
+AWS_CLI=aws bash brief-18/tools/teardown.sh
+```
+
+Go on only after `retired`, `everything is there` and the number of versions. This cannot be undone:
+
+```bash
+AWS_CLI=aws bash brief-18/tools/teardown.sh --delete-all-versions-of holdout
+```
+
+Step 25, destroy the stack. Terraform 1.17.0 and its providers go to `/tmp`, the home folder is too small:
+
+```bash
+base=https://releases.hashicorp.com/terraform/1.17.0
+mkdir -p /tmp/tf18 && cd /tmp/tf18
+curl -fsSLO "$base/terraform_1.17.0_linux_amd64.zip" && curl -fsSLO "$base/terraform_1.17.0_SHA256SUMS"
+sha256sum -c --ignore-missing terraform_1.17.0_SHA256SUMS && unzip -o terraform_1.17.0_linux_amd64.zip terraform
+cd ~/p18
+```
+
+Go on only after `terraform_1.17.0_linux_amd64.zip: OK`.
+
+```bash
+account=$(aws sts get-caller-identity --query Account --output text)
+export TF_DATA_DIR=/tmp/tf18/data
+/tmp/tf18/terraform -chdir=brief-18/infra/18-decide init -lockfile=readonly \
+  -backend-config="bucket=tfstate-$account-eu-north-1" \
+  -backend-config="key=project52/brief-18/18-decide/terraform.tfstate" \
+  -backend-config="region=eu-north-1" -backend-config="encrypt=true" -backend-config="use_lockfile=true"
+key="packages/18-decide/$(printf '0%.0s' {1..64}).zip"
+/tmp/tf18/terraform -chdir=brief-18/infra/18-decide destroy \
+  -var="package_keys={\"rl-ds-audit\":\"$key\",\"rl-ds-decide\":\"$key\"}"
+```
+
+Read the list before `yes`: it must hold only resources of `18-decide`.
+
+Step 26, what is left (expected `nothing is left`):
+
+```bash
+AWS_CLI=aws python3.12 brief-18/tools/check_leftovers.py
+```
+
+The steps below are the same for a computer with local profiles.
+
 ### 24. Owner: empty the holdout bucket
 
 - Precondition: `results/holdout-score-v1.json` is in `main`, evidence is saved and masked (open question 11).
