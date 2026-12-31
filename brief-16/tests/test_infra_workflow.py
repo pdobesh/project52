@@ -360,7 +360,7 @@ def test_only_the_listed_stacks_get_a_destroy_plan(runner):
     assert runner("plan-destroy", "bootstrap").returncode == 1
 
 
-@pytest.mark.parametrize("stack", ["17-serve", "19-monitor"])
+@pytest.mark.parametrize("stack", ["17-serve", "19-monitor", "20-sandbox"])
 def test_a_retired_stack_is_not_planned_again_but_can_be_destroyed(runner, stack):
     folder = runner.folder / f"root/brief-{stack[:2]}/infra/{stack}"
     folder.mkdir(parents=True)

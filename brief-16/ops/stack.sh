@@ -17,7 +17,7 @@ readonly STACKS="16-base 17-serve 18-decide 19-monitor 20-sandbox"
 # The owner allowed these only. 16-base holds the results of everybody and is removed by hand (README.md).
 readonly DESTROYABLE="17-serve 19-monitor 20-sandbox"
 # Finished for good: an ordinary plan has no changes, so a later run does not create the stack again.
-readonly RETIRED="17-serve 19-monitor"
+readonly RETIRED="17-serve 19-monitor 20-sandbox"
 
 fail() {
   echo "stack.sh: $*" >&2
