@@ -46,7 +46,7 @@ claims:
     test: ops/replay.py report, tests/test_replay.py
     evidence: [results/b18-drill.ndjson, results/detail/b18-drill.json]
     status: not met
-    open: Neither the offline drill on the frozen set nor the live replay has run.
+    open: The offline drill on the frozen set has run; the live replay has not.
   - id: B18-C7
     requirement: With the parameter unreadable or the model digest changed, the function escalates everything, shown by a test and one live record.
     risk: A failure ends in automation.
