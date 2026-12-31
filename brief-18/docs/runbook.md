@@ -1,7 +1,7 @@
 # Runbook of Brief 18: from apply to teardown
 
-Nothing in this runbook has been run. The commands were written from the argument parsing of the scripts in `brief-18/`,
-not from a test against AWS or GitHub. Order and rules: `PLAN.md`; the hashed rules: `plan/analysis-plan-v1.yaml`.
+The commands were first written from the argument parsing of the scripts in `brief-18/`, before any run. What has run
+since, and how it differed, is in `DECISIONS.md`. Order and rules: `PLAN.md`; the hashed rules: `plan/analysis-plan-v1.yaml`.
 
 **"not verified here"** marks a step that uses a tool, workflow or resource of Brief 16. Its files were not read for
 this runbook, so no command or argument is given. Ask the Brief 16 session.
@@ -355,6 +355,28 @@ cd /mnt/c/pokusy/project52
 ### 21. Owner: live replay
 
 Precondition: steps 14 and 20. The profile must be `rl-ds-operator`. `--work` lies outside Git.
+
+**The owner's computer cannot assume `rl-ds-operator`; run `send` in AWS CloudShell** (`eu-north-1`), with the profile
+`rl-ds-operator` configured there, a clone in `~/p18` and the venv `~/b18-venv` of `brief-16/requirements-live.txt`.
+`send` also needs numpy, which that file does not hold. Not run yet.
+
+```bash
+cd ~/p18 && git checkout -q main && git pull --ff-only
+awk '/^numpy==/{p=1;print;next} p&&/^[A-Za-z]/{exit} p' brief-18/requirements.txt > ~/b18-numpy.txt
+~/b18-venv/bin/pip install --require-hashes --no-deps -r ~/b18-numpy.txt
+mkdir -p ~/b18-work
+AWS_PROFILE=rl-ds-operator ~/b18-venv/bin/python brief-18/ops/replay.py send \
+  --taskset brief-16/fixtures/labsim/v1/triage-v1 \
+  --predictions brief-17/handover/predictions-v1.ndjson \
+  --policy brief-18/policy/policy-v1.json \
+  --golden brief-17/handover/golden-ids-v1.txt \
+  --work ~/b18-work
+```
+
+CloudShell ends a session after 20 to 30 minutes without input: press Enter from time to time. Then
+`tar czf ~/b18-work.tgz -C ~ b18-work`, download it with "Actions, Download file" and unpack it outside Git.
+
+The same command for a computer that can assume the role:
 
 ```bash
 cd /mnt/c/pokusy/project52
